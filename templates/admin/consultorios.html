@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800">Gestión de Consultorios</h1>
+            <p class="text-gray-600 mt-2">Administración de consultorios del Hospital San José</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="/dashboard/admin" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-3 rounded-xl shadow-lg transition">← Regresar</a>
+            <a href="/admin/consultorios/nuevo" class="bg-yellow-500 hover:bg-yellow-600 text-white px-5 py-3 rounded-xl shadow-lg font-semibold transition">+ Nuevo Consultorio</a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="bg-gray-800 text-white px-6 py-4">
+            <h2 class="text-xl font-bold">Lista de Consultorios</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 text-left">ID</th>
+                        <th class="px-6 py-4 text-left">Nombre</th>
+                        <th class="px-6 py-4 text-left">Ubicación</th>
+                        <th class="px-6 py-4 text-left">Capacidad</th>
+                        <th class="px-6 py-4 text-left">Estado</th>
+                        <th class="px-6 py-4 text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for consultorio in consultorios %}
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="px-6 py-4 font-semibold">{{ consultorio[0] }}</td>
+                        <td class="px-6 py-4">{{ consultorio[1] }}</td>
+                        <td class="px-6 py-4">{{ consultorio[2] }}</td>
+                        <td class="px-6 py-4">{{ consultorio[3] }}</td>
+                        <td class="px-6 py-4">
+                            {% if consultorio[4] == 'ACTIVO' %}
+                            <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">ACTIVO</span>
+                            {% elif consultorio[4] == 'MANTENIMIENTO' %}
+                            <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">MANTENIMIENTO</span>
+                            {% else %}
+                            <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">INACTIVO</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex justify-center gap-2">
+                                <a href="/admin/consultorios/editar/{{ consultorio[0] }}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Editar</a>
+                                <a href="/admin/consultorios/eliminar/{{ consultorio[0] }}" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm" onclick="return confirm('¿Eliminar consultorio?')">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

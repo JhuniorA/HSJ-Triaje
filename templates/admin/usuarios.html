@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800">Gestión de Usuarios</h1>
+            <p class="text-gray-600 mt-2">Administración de pacientes, médicos y administradores</p>
+        </div>
+
+        <div class="flex gap-3">
+            <a href="/dashboard/admin" class="bg-gray-700 hover:bg-gray-800 text-white px-6 py-3 rounded-xl shadow-lg font-semibold transition">
+                ← Regresar
+            </a>
+            <a href="/admin/usuarios/nuevo" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-xl shadow-lg font-semibold transition">
+                + Nuevo Usuario
+            </a>
+        </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="bg-gray-800 text-white px-6 py-4">
+            <h2 class="text-xl font-bold">Lista de Usuarios</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 text-left">ID</th>
+                        <th class="px-6 py-4 text-left">Nombres</th>
+                        <th class="px-6 py-4 text-left">Apellidos</th>
+                        <th class="px-6 py-4 text-left">Correo</th>
+                        <th class="px-6 py-4 text-left">Teléfono</th>
+                        <th class="px-6 py-4 text-left">Rol</th>
+                        <th class="px-6 py-4 text-left">Estado</th>
+                        <th class="px-6 py-4 text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="px-6 py-4 font-semibold">{{ usuario[0] }}</td>
+                        <td class="px-6 py-4">{{ usuario[1] }}</td>
+                        <td class="px-6 py-4">{{ usuario[2] }}</td>
+                        <td class="px-6 py-4">{{ usuario[3] }}</td>
+                        <td class="px-6 py-4">{{ usuario[4] }}</td>
+                        <td class="px-6 py-4">
+                            {% if usuario[5] == 'ADMIN' %}
+                                <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">ADMIN</span>
+                            {% elif usuario[5] == 'MEDICO' %}
+                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">MÉDICO</span>
+                            {% else %}
+                                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">PACIENTE</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if usuario[6] == 'ACTIVO' %}
+                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">ACTIVO</span>
+                            {% else %}
+                                <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">INACTIVO</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex justify-center gap-2">
+                                <a href="/admin/usuarios/editar/{{ usuario[0] }}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Editar</a>
+                                <a href="/admin/usuarios/eliminar/{{ usuario[0] }}" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm" onclick="return confirm('¿Eliminar usuario?')">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

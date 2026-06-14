@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Hospital San José de Chincha
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+
+<section class="bg-gradient-to-r from-yellow-50 to-white py-20">
+
+    <div class="container mx-auto px-6">
+
+        <div class="grid md:grid-cols-2 gap-10 items-center">
+
+            <!-- Texto -->
+
+            <div>
+
+                <span class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded-full text-sm font-semibold">
+                    Hospital Público del Estado Peruano
+                </span>
+
+                <h1 class="text-5xl font-bold text-gray-800 mt-6 leading-tight">
+
+                    Hospital San José de Chincha
+
+                </h1>
+
+                <p class="text-gray-600 text-lg mt-6 leading-8">
+
+                    Brindamos atención médica integral, especializada y humanizada,
+                    apoyándonos en tecnologías modernas para mejorar la calidad de vida
+                    de nuestros pacientes.
+
+                </p>
+
+                <div class="mt-8 flex gap-4">
+
+                    <a href="/especialidades"
+                        class="bg-[#D1A93E] hover:bg-[#DFBF44] text-white px-8 py-3 rounded-lg font-semibold transition">
+
+                        Ver Especialidades
+
+                    </a>
+
+                    <a href="/contacto"
+                        class="border-2 border-[#D1A93E] text-[#D1A93E] px-8 py-3 rounded-lg font-semibold hover:bg-[#D1A93E] hover:text-white transition">
+
+                        Contactar
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- Imagen -->
+
+            <div>
+
+                <img
+                      src="{{ url_for('static', filename='img/hospital.png') }}"
+                    alt="Hospital San José"
+                    class="rounded-2xl shadow-xl w-full">
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ESTADÍSTICAS -->
+
+<section class="py-16 bg-white">
+
+    <div class="container mx-auto px-6">
+
+        <div class="grid md:grid-cols-4 gap-8 text-center">
+
+            <div class="bg-white p-8 rounded-xl shadow">
+
+                <h3 class="text-4xl font-bold text-[#D1A93E]">
+                    20+
+                </h3>
+
+                <p class="text-gray-600 mt-2">
+                    Especialidades Médicas
+                </p>
+
+            </div>
+
+            <div class="bg-white p-8 rounded-xl shadow">
+
+                <h3 class="text-4xl font-bold text-[#D1A93E]">
+                    50+
+                </h3>
+
+                <p class="text-gray-600 mt-2">
+                    Médicos Especialistas
+                </p>
+
+            </div>
+
+            <div class="bg-white p-8 rounded-xl shadow">
+
+                <h3 class="text-4xl font-bold text-[#D1A93E]">
+                    24H
+                </h3>
+
+                <p class="text-gray-600 mt-2">
+                    Atención de Emergencia
+                </p>
+
+            </div>
+
+            <div class="bg-white p-8 rounded-xl shadow">
+
+                <h3 class="text-4xl font-bold text-[#D1A93E]">
+                    SIS
+                </h3>
+
+                <p class="text-gray-600 mt-2">
+                    Cobertura Estatal
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MISIÓN Y VISIÓN -->
+
+<section class="bg-gray-50 py-20">
+
+    <div class="container mx-auto px-6">
+
+        <div class="grid md:grid-cols-2 gap-10">
+
+            <!-- Misión -->
+
+            <div class="bg-white p-10 rounded-2xl shadow">
+
+                <h2 class="text-3xl font-bold text-[#D1A93E] mb-4">
+
+                    Nuestra Misión
+
+                </h2>
+
+                <p class="text-gray-600 leading-8">
+
+                    Brindar servicios de salud integrales, oportunos y de calidad,
+                    promoviendo la prevención, recuperación y bienestar de la población,
+                    con personal altamente capacitado y comprometido con la excelencia.
+
+                </p>
+
+            </div>
+
+            <!-- Visión -->
+
+            <div class="bg-white p-10 rounded-2xl shadow">
+
+                <h2 class="text-3xl font-bold text-[#D1A93E] mb-4">
+
+                    Nuestra Visión
+
+                </h2>
+
+                <p class="text-gray-600 leading-8">
+
+                    Ser una institución líder en atención médica en la región,
+                    reconocida por la innovación tecnológica, eficiencia operativa
+                    y calidad humana en todos nuestros servicios.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ESPECIALIDADES -->
+
+<section class="py-20">
+
+    <div class="container mx-auto px-6">
+
+        <div class="text-center mb-12">
+
+            <h2 class="text-4xl font-bold text-gray-800">
+
+                Especialidades Destacadas
+
+            </h2>
+
+            <p class="text-gray-600 mt-4">
+
+                Atención médica especializada para toda la familia.
+
+            </p>
+
+        </div>
+
+        <div class="grid md:grid-cols-4 gap-8">
+
+            <div class="bg-white rounded-xl shadow p-6 text-center">
+
+                <h3 class="font-bold text-xl text-[#D1A93E]">
+                    Medicina General
+                </h3>
+
+                <p class="mt-3 text-gray-600">
+                    Atención integral para pacientes de todas las edades.
+                </p>
+
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6 text-center">
+
+                <h3 class="font-bold text-xl text-[#D1A93E]">
+                    Pediatría
+                </h3>
+
+                <p class="mt-3 text-gray-600">
+                    Cuidado especializado para niños y adolescentes.
+                </p>
+
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6 text-center">
+
+                <h3 class="font-bold text-xl text-[#D1A93E]">
+                    Cardiología
+                </h3>
+
+                <p class="mt-3 text-gray-600">
+                    Diagnóstico y tratamiento cardiovascular.
+                </p>
+
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6 text-center">
+
+                <h3 class="font-bold text-xl text-[#D1A93E]">
+                    Emergencias
+                </h3>
+
+                <p class="mt-3 text-gray-600">
+                    Atención inmediata las 24 horas del día.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CTA -->
+
+<section class="bg-[#D1A93E] py-20">
+
+    <div class="container mx-auto px-6 text-center">
+
+        <h2 class="text-4xl font-bold text-white">
+
+            Agenda tu cita médica hoy mismo
+
+        </h2>
+
+        <p class="text-white mt-4 text-lg">
+
+            Nuestro sistema permite gestionar citas de forma rápida y segura.
+
+        </p>
+
+        <a href="/reservar"
+           class="inline-block mt-8 bg-white text-[#D1A93E] px-8 py-4 rounded-lg font-bold hover:bg-gray-100 transition">
+
+            Reservar Cita
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto px-6 py-8 max-w-3xl">
+    <div class="bg-white rounded-xl shadow-lg p-8">
+        <h2 class="text-3xl font-bold mb-6">Nueva Cita Médica</h2>
+        <form action="/admin/citas/guardar" method="POST">
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Paciente</label>
+                <select name="id_paciente" required class="w-full border rounded-lg p-3">
+                    <option value="">Seleccione un paciente</option>
+                    {% for paciente in pacientes %}
+                    <option value="{{ paciente[0] }}">{{ paciente[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Médico</label>
+                <select name="id_medico" required class="w-full border rounded-lg p-3">
+                    <option value="">Seleccione un médico</option>
+                    {% for medico in medicos %}
+                    <option value="{{ medico[0] }}">{{ medico[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Fecha de la cita</label>
+                <input type="date" name="fecha_cita" required class="w-full border rounded-lg p-3">
+            </div>
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Hora</label>
+                <input type="time" name="hora_cita" required class="w-full border rounded-lg p-3">
+            </div>
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Motivo</label>
+                <textarea name="motivo" rows="4" class="w-full border rounded-lg p-3"></textarea>
+            </div>
+            <div class="mb-6">
+                <label class="block mb-2 font-semibold">Estado</label>
+                <select name="estado" class="w-full border rounded-lg p-3">
+                    <option value="PENDIENTE">PENDIENTE</option>
+                    <option value="ATENDIDA">ATENDIDA</option>
+                    <option value="CANCELADA">CANCELADA</option>
+                </select>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-semibold transition">Guardar Cita</button>
+                <a href="/admin/citas" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg transition">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

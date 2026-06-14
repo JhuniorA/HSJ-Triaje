@@ -1,0 +1,142 @@
+:root{
+    --primary: #D1A93E;
+    --secondary: #DFBF44;
+    --white: #FFFFFF;
+
+    --text-dark: #1F2937;
+    --text-light: #6B7280;
+
+    --success: #22C55E;
+    --danger: #EF4444;
+
+    --shadow:
+        0 4px 12px rgba(0,0,0,0.10);
+}
+
+/* ==========================
+   GENERALES
+========================== */
+
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background-color: var(--white);
+    color: var(--text-dark);
+}
+
+/* ==========================
+   NAVBAR
+========================== */
+
+.navbar-hospital{
+    background-color: var(--white);
+    border-bottom: 3px solid var(--primary);
+    box-shadow: var(--shadow);
+}
+
+.nav-link{
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.nav-link:hover{
+    color: var(--primary);
+}
+
+/* ==========================
+   BOTONES
+========================== */
+
+.btn-hospital{
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    font-weight: bold;
+    transition: .3s;
+}
+
+.btn-hospital:hover{
+    background-color: var(--secondary);
+}
+
+.btn-outline-hospital{
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    background-color: transparent;
+}
+
+.btn-outline-hospital:hover{
+    background-color: var(--primary);
+    color: white;
+}
+
+/* ==========================
+   HERO
+========================== */
+
+.hero-section{
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(
+        135deg,
+        #FFFFFF,
+        #FFF8E7
+    );
+}
+
+/* ==========================
+   TARJETAS
+========================== */
+
+.card-hospital{
+    border: none;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    transition: .3s;
+}
+
+.card-hospital:hover{
+    transform: translateY(-5px);
+}
+
+/* ==========================
+   DASHBOARD
+========================== */
+
+.sidebar{
+    background-color: var(--primary);
+    min-height: 100vh;
+}
+
+.sidebar a{
+    color: white;
+    text-decoration: none;
+    display: block;
+    padding: 15px;
+    font-weight: 600;
+}
+
+.sidebar a:hover{
+    background-color: var(--secondary);
+}
+
+/* ==========================
+   FOOTER
+========================== */   
+
+.footer-hospital{
+    background-color: var(--primary);
+    color: white;
+    padding: 50px 0;
+}
+
+.footer-hospital a{
+    color: white;
+    text-decoration: none;
+}
+
+.footer-hospital a:hover{
+    color: #FFF8E7;
+}

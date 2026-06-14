@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}
+        Hospital San José de Chincha
+        {% endblock %}
+    </title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --primary: #D1A93E;
+            --secondary: #DFBF44;
+            --white: #FFFFFF;
+        }
+
+        body {
+            background-color: #FFFFFF;
+        }
+
+        .btn-hospital {
+            background-color: var(--primary);
+            color: white;
+            transition: .3s;
+        }
+
+        .btn-hospital:hover {
+            background-color: var(--secondary);
+        }
+    </style>
+
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <!-- ===================================== -->
+    <!-- NAVBAR -->
+    <!-- ===================================== -->
+
+    <nav class="bg-white shadow-md border-b-4 border-[#D1A93E]">
+        <div class="container mx-auto px-6">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="/"
+                    class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-[#D1A93E] rounded-full flex items-center justify-center text-white font-bold text-xl">
+                        HS
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg text-gray-800">
+                            Hospital San José
+                        </h1>
+                        <p class="text-xs text-gray-500">
+                            Chincha - Ica
+                        </p>
+                    </div>
+                </a>
+                <!-- Menú -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="/"
+                        class="font-semibold text-gray-700 hover:text-[#D1A93E]">
+                        Inicio
+                    </a>
+                    <a href="/nosotros"
+                        class="font-semibold text-gray-700 hover:text-[#D1A93E]">
+                        Nosotros
+                    </a>
+                    <a href="/especialidades"
+                        class="font-semibold text-gray-700 hover:text-[#D1A93E]">
+                        Especialidades
+                    </a>
+                    <a href="/servicios"
+                        class="font-semibold text-gray-700 hover:text-[#D1A93E]">
+                        Servicios
+                    </a>
+                    <a href="/contacto"
+                        class="font-semibold text-gray-700 hover:text-[#D1A93E]">
+                        Contacto
+                    </a>
+                    <!-- Login Paciente -->
+                    <a href="/login"
+                        class="px-5 py-2 rounded-lg btn-hospital font-semibold">
+                        Iniciar Sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    
+    
+    <!-- ==================================== -->
+    <!-- CONTENIDO DINÁMICO -->
+    <!-- ===================================== -->
+    <main class="flex-grow">
+        {% block content %}
+        {% endblock %}
+    </main>
+    <!-- ===================================== -->
+    <!-- FOOTER -->
+    <!-- ===================================== -->
+    <footer class="bg-[#D1A93E] text-white mt-10">
+        <div class="container mx-auto px-6 py-10">
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- Hospital -->
+                <div>
+                    <h3 class="font-bold text-xl mb-4">
+                        Hospital San José
+                    </h3>
+                    <p class="text-sm leading-6">
+                        Institución de salud comprometida con la atención integral,
+                        innovación tecnológica y bienestar de la población de Chincha.
+                    </p>
+                </div>
+                <!-- Nosotros -->
+                <div>
+                    <h3 class="font-bold text-lg mb-4">
+                        Información
+                    </h3>
+                    <ul class="space-y-2">
+                        <li>
+                            <a href="/nosotros">
+                                Nosotros
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/especialidades">
+                                Especialidades
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/servicios">
+                                Servicios
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/contacto">
+                                Contacto
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Accesos -->
+                <div>
+                    <h3 class="font-bold text-lg mb-4">
+                        Accesos Institucionales
+                    </h3>
+                    <ul class="space-y-2">
+                        <li>
+                            <a href="/login">
+                                Portal Pacientes
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/login-medico">
+                                Portal Médicos
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/login-admin">
+                                Portal Administradores
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Contacto -->
+                <div>
+                    <h3 class="font-bold text-lg mb-4">
+                        Contacto
+                    </h3>
+                    <ul class="space-y-2 text-sm">
+                        <li>
+                            📍 Chincha Alta - Ica - Perú
+                        </li>
+                        <li>
+                            ☎ (056) 123-456
+                        </li>
+                        <li>
+                            ✉ hospital@sanjose.gob.pe
+                        </li>
+                        <li>
+                            🕒 Atención 24 Horas
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-8 border-yellow-200">
+            <div class="text-center text-sm">
+                © 2026 Hospital San José de Chincha |
+                Sistema Web Hospitalario desarrollado en Flask + Oracle 21c.
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</html>

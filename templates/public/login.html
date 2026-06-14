@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="max-w-md mx-auto bg-white p-8 rounded-xl shadow mt-10">
+
+    <h2 class="text-3xl font-bold text-center mb-6">
+        Iniciar Sesión
+    </h2>
+
+    <form action="/validar_login" method="POST">
+
+        <div class="mb-4">
+            <label>Correo</label>
+            <input
+                type="email"
+                name="correo"
+                class="w-full border p-3 rounded"
+                required>
+        </div>
+
+        <div class="mb-4">
+            <label>Contraseña</label>
+            <input
+                type="password"
+                name="clave"
+                class="w-full border p-3 rounded"
+                required>
+        </div>
+
+        <button
+            class="w-full bg-yellow-500 text-white py-3 rounded">
+
+            Ingresar
+
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

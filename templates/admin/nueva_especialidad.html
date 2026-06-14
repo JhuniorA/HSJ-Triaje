@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8 max-w-2xl">
+    <div class="bg-white rounded-xl shadow-lg p-8">
+        <h2 class="text-3xl font-bold mb-6">Nueva Especialidad</h2>
+        
+        <form action="/admin/especialidades/guardar" method="POST">
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Nombre</label>
+                <input type="text" name="nombre" required class="w-full border rounded-lg p-3">
+            </div>
+
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Descripción</label>
+                <textarea name="descripcion" class="w-full border rounded-lg p-3"></textarea>
+            </div>
+
+            <div class="mb-6">
+                <label class="block mb-2 font-semibold">Precio Base</label>
+                <input type="number" step="0.01" name="precio_base" required class="w-full border rounded-lg p-3">
+            </div>
+
+            <div class="flex gap-3">
+                <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-semibold transition">
+                    Guardar Especialidad
+                </button>
+                <a href="/admin/especialidades" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg transition">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800">Facturación</h1>
+            <p class="text-gray-600 mt-2">Gestión de facturas hospitalarias</p>
+        </div>
+        <a href="/dashboard/admin" class="bg-gray-600 text-white px-5 py-3 rounded-lg hover:bg-gray-700">← Regresar</a>
+    </div>
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="p-4">ID</th>
+                    <th class="p-4">Cita</th>
+                    <th class="p-4">Fecha</th>
+                    <th class="p-4">Cobertura</th>
+                    <th class="p-4">Total</th>
+                    <th class="p-4">Cubierto</th>
+                    <th class="p-4">Paciente</th>
+                    <th class="p-4">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for factura in facturas %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-4">{{ factura[0] }}</td>
+                    <td class="p-4">{{ factura[1] }}</td>
+                    <td class="p-4">{{ factura[2] }}</td>
+                    <td class="p-4">{{ factura[3] }}</td>
+                    <td class="p-4">S/. {{ factura[4] }}</td>
+                    <td class="p-4">S/. {{ factura[5] }}</td>
+                    <td class="p-4">S/. {{ factura[6] }}</td>
+                    <td class="p-4">{{ factura[7] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

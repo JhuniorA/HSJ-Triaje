@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8 max-w-3xl">
+    <div class="bg-white rounded-2xl shadow-xl p-8">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Editar Consultorio</h1>
+                <p class="text-gray-600 mt-2">Modifique la información del consultorio</p>
+            </div>
+            <a href="/admin/consultorios" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-3 rounded-xl transition">← Regresar</a>
+        </div>
+        <form action="/admin/consultorios/actualizar" method="POST">
+            <input type="hidden" name="id_consultorio" value="{{ consultorio[0] }}">
+            <div class="mb-5">
+                <label class="block mb-2 font-semibold">Nombre</label>
+                <input type="text" name="nombre" value="{{ consultorio[1] }}" required class="w-full border rounded-lg p-3">
+            </div>
+            <div class="mb-5">
+                <label class="block mb-2 font-semibold">Ubicación</label>
+                <input type="text" name="ubicacion" value="{{ consultorio[2] }}" class="w-full border rounded-lg p-3">
+            </div>
+            <div class="mb-5">
+                <label class="block mb-2 font-semibold">Capacidad</label>
+                <input type="number" name="capacidad" value="{{ consultorio[3] }}" required class="w-full border rounded-lg p-3">
+            </div>
+            <div class="mb-8">
+                <label class="block mb-2 font-semibold">Estado</label>
+                <select name="estado" class="w-full border rounded-lg p-3">
+                    <option value="ACTIVO" {% if consultorio[4] == 'ACTIVO' %}selected{% endif %}>ACTIVO</option>
+                    <option value="INACTIVO" {% if consultorio[4] == 'INACTIVO' %}selected{% endif %}>INACTIVO</option>
+                    <option value="MANTENIMIENTO" {% if consultorio[4] == 'MANTENIMIENTO' %}selected{% endif %}>MANTENIMIENTO</option>
+                </select>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold transition">Guardar Cambios</button>
+                <a href="/admin/consultorios" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl transition">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

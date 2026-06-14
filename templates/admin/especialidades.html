@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800">Gestión de Especialidades</h1>
+            <p class="text-gray-600 mt-2">Administración de especialidades médicas</p>
+        </div>
+
+        <div class="flex gap-3">
+            <a href="/dashboard/admin" 
+               class="bg-gray-700 text-white px-5 py-3 rounded-lg hover:bg-gray-800 transition">
+                ← Regresar
+            </a>
+            <a href="/admin/especialidades/nueva" 
+               class="bg-yellow-500 text-white px-5 py-3 rounded-lg hover:bg-yellow-600 transition">
+                + Nueva Especialidad
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="bg-gray-800 text-white px-6 py-4">
+            <h2 class="text-xl font-bold">Lista de Especialidades</h2>
+        </div>
+
+        <table class="w-full">
+            <thead class="bg-gray-100">
+                <tr>
+                    <th class="p-4 text-left">ID</th>
+                    <th class="p-4 text-left">Nombre</th>
+                    <th class="p-4 text-left">Descripción</th>
+                    <th class="p-4 text-left">Precio Base</th>
+                    <th class="p-4 text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for esp in especialidades %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-4">{{ esp[0] }}</td>
+                    <td class="p-4 font-semibold">{{ esp[1] }}</td>
+                    <td class="p-4">{{ esp[2] }}</td>
+                    <td class="p-4">S/. {{ esp[3] }}</td>
+                    <td class="p-4">
+                        <div class="flex justify-center gap-2">
+                            <a href="/admin/especialidades/editar/{{ esp[0] }}" 
+                                class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm transition">
+                                Editar
+                            </a>
+                            <a href="/admin/especialidades/eliminar/{{ esp[0] }}" 
+                                class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm transition"
+                                onclick="return confirm('¿Eliminar especialidad?')">
+                                Eliminar
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
