@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto px-6 py-8 max-w-3xl">
+    <div class="bg-white rounded-xl shadow-lg p-8">
+        <h2 class="text-3xl font-bold mb-6">Editar Cita</h2>
+        <form action="/admin/citas/actualizar" method="POST">
+            <input type="hidden" name="id_cita" value="{{ cita[0] }}">
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Paciente</label>
+                <select name="id_paciente" class="w-full border rounded-lg p-3" required>
+                    {% for paciente in pacientes %}
+                    <option value="{{ paciente[0] }}" {% if paciente[0] == cita[1] %}selected{% endif %}>{{ paciente[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Médico</label>
+                <select name="id_medico" class="w-full border rounded-lg p-3" required>
+                    {% for medico in medicos %}
+                    <option value="{{ medico[0] }}" {% if medico[0] == cita[2] %}selected{% endif %}>{{ medico[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Fecha</label>
+                <input type="date" name="fecha_cita" value="{{ cita[3] }}" required class="w-full border rounded-lg p-3">
+            </div>
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Hora</label>
+                <input type="time" name="hora_cita" value="{{ cita[4] }}" required class="w-full border rounded-lg p-3">
+            </div>
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Motivo</label>
+                <textarea name="motivo" class="w-full border rounded-lg p-3">{{ cita[5] }}</textarea>
+            </div>
+            <div class="mb-6">
+                <label class="block mb-2 font-semibold">Estado</label>
+                <select name="estado" class="w-full border rounded-lg p-3">
+                    <option value="PENDIENTE" {% if cita[6] == 'PENDIENTE' %}selected{% endif %}>PENDIENTE</option>
+                    <option value="CONFIRMADA" {% if cita[6] == 'CONFIRMADA' %}selected{% endif %}>CONFIRMADA</option>
+                    <option value="ATENDIDA" {% if cita[6] == 'ATENDIDA' %}selected{% endif %}>ATENDIDA</option>
+                    <option value="CANCELADA" {% if cita[6] == 'CANCELADA' %}selected{% endif %}>CANCELADA</option>
+                </select>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-semibold transition">Actualizar</button>
+                <a href="/admin/citas" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg transition">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

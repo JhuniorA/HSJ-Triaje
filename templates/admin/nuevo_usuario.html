@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="bg-white rounded-2xl shadow-xl p-8 max-w-3xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6">Nuevo Usuario</h1>
+        <form action="/admin/usuarios/guardar" method="POST">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label>Nombres</label>
+                    <input type="text" name="nombres" required class="w-full border rounded-lg p-3">
+                </div>
+                <div>
+                    <label>Apellidos</label>
+                    <input type="text" name="apellidos" required class="w-full border rounded-lg p-3">
+                </div>
+                <div>
+                    <label>Correo</label>
+                    <input type="email" name="correo" required class="w-full border rounded-lg p-3">
+                </div>
+                <div>
+                    <label>Contraseña</label>
+                    <input type="password" name="clave" required class="w-full border rounded-lg p-3">
+                </div>
+                <div>
+                    <label>Teléfono</label>
+                    <input type="text" name="telefono" class="w-full border rounded-lg p-3">
+                </div>
+                <div>
+                    <label>Rol</label>
+                    <select name="tipo_usuario" class="w-full border rounded-lg p-3">
+                        <option value="PACIENTE">PACIENTE</option>
+                        <option value="MEDICO">MEDICO</option>
+                        <option value="ADMIN">ADMIN</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-6">
+                <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-xl">Guardar Usuario</button>
+                <a href="/admin/usuarios" class="bg-gray-500 text-white px-6 py-3 rounded-xl ml-2">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

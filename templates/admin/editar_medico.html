@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="bg-white rounded-xl shadow-lg p-8 max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6">Editar Médico</h1>
+        <form action="/admin/medicos/actualizar/{{ medico[0] }}" method="POST">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label>Usuario</label>
+                    <select name="id_usuario" class="w-full border rounded p-3">
+                        {% for usuario in usuarios %}
+                        <option value="{{ usuario[0] }}" {% if usuario[0] == medico[1] %}selected{% endif %}>{{ usuario[1] }} {{ usuario[2] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>Especialidad</label>
+                    <select name="id_especialidad" class="w-full border rounded p-3">
+                        {% for especialidad in especialidades %}
+                        <option value="{{ especialidad[0] }}" {% if especialidad[0] == medico[2] %}selected{% endif %}>{{ especialidad[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>Consultorio</label>
+                    <select name="id_consultorio" class="w-full border rounded p-3">
+                        {% for consultorio in consultorios %}
+                        <option value="{{ consultorio[0] }}" {% if consultorio[0] == medico[3] %}selected{% endif %}>{{ consultorio[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>CMP</label>
+                    <input type="text" name="cmp" value="{{ medico[4] }}" class="w-full border rounded p-3">
+                </div>
+            </div>
+            <div class="mt-6">
+                <button class="bg-yellow-500 text-white px-6 py-3 rounded-lg">Actualizar Médico</button>
+                <a href="/admin/medicos" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

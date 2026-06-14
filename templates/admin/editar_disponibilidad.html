@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto px-6 py-8 max-w-3xl">
+    <div class="bg-white rounded-xl shadow-lg p-8">
+        <h2 class="text-3xl font-bold mb-6">Editar Horario Médico</h2>
+        <form action="/admin/disponibilidad/actualizar" method="POST">
+            <input type="hidden" name="id_disponibilidad" value="{{ horario[0] }}">
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Médico</label>
+                <select name="id_medico" required class="w-full border rounded-lg p-3">
+                    {% for medico in medicos %}
+                    <option value="{{ medico[0] }}" {% if medico[0] == horario[1] %}selected{% endif %}>{{ medico[1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block mb-2 font-semibold">Fecha</label>
+                <input type="date" name="fecha" value="{{ horario[2] }}" required class="w-full border rounded-lg p-3">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block mb-2 font-semibold">Hora Inicio</label>
+                    <input type="time" name="hora_inicio" value="{{ horario[3] }}" required class="w-full border rounded-lg p-3">
+                </div>
+                <div>
+                    <label class="block mb-2 font-semibold">Hora Fin</label>
+                    <input type="time" name="hora_fin" value="{{ horario[4] }}" required class="w-full border rounded-lg p-3">
+                </div>
+            </div>
+            <div class="mt-4 mb-6">
+                <label class="block mb-2 font-semibold">Estado</label>
+                <select name="estado" class="w-full border rounded-lg p-3">
+                    <option value="DISPONIBLE" {% if horario[5] == 'DISPONIBLE' %}selected{% endif %}>DISPONIBLE</option>
+                    <option value="OCUPADO" {% if horario[5] == 'OCUPADO' %}selected{% endif %}>OCUPADO</option>
+                    <option value="INACTIVO" {% if horario[5] == 'INACTIVO' %}selected{% endif %}>INACTIVO</option>
+                </select>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold transition">Actualizar Horario</button>
+                <a href="/admin/disponibilidad" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg transition">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

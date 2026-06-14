@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800">Panel Administrador</h1>
+            <p class="text-gray-600 mt-2">Bienvenido {{ nombre }}</p>
+        </div>
+        <a href="/logout" class="bg-red-500 text-white px-5 py-2 rounded-lg hover:bg-red-600 transition">Cerrar Sesión</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-yellow-500">
+            <h3 class="text-gray-500">Usuarios</h3>
+            <p class="text-4xl font-bold text-gray-800 mt-2">{{ total_usuarios }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+            <h3 class="text-gray-500">Médicos</h3>
+            <p class="text-4xl font-bold text-gray-800 mt-2">{{ total_medicos }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+            <h3 class="text-gray-500">Citas</h3>
+            <p class="text-4xl font-bold text-gray-800 mt-2">{{ total_citas }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-500">
+            <h3 class="text-gray-500">Triajes IA</h3>
+            <p class="text-4xl font-bold text-gray-800 mt-2">{{ total_triajes }}</p>
+        </div>
+    </div>
+    <h2 class="text-2xl font-bold mb-5">Administración del Sistema</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <a href="/admin/usuarios" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition"><h3 class="text-xl font-bold text-yellow-600">👥 Usuarios</h3><p class="text-gray-600 mt-3">Gestionar pacientes, médicos y administradores.</p></a>
+        <a href="/admin/medicos" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition"><h3 class="text-xl font-bold text-green-600">🩺 Médicos</h3><p class="text-gray-600 mt-3">Administrar personal médico.</p></a>
+        <a href="/admin/especialidades" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition"><h3 class="text-xl font-bold text-blue-600">🏥 Especialidades</h3><p class="text-gray-600 mt-3">Gestionar especialidades médicas.</p></a>
+        <a href="/admin/consultorios" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition"><h3 class="text-xl font-bold text-purple-600">🚪 Consultorios</h3><p class="text-gray-600 mt-3">Gestionar consultorios del hospital.</p></a>
+        <a href="/admin/disponibilidad" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition"><h3 class="text-xl font-bold text-cyan-600">🕒 Disponibilidad</h3><p class="text-gray-600 mt-3">Gestionar horarios y disponibilidad de médicos.</p></a>
+        <a href="/admin/citas" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition"><h3 class="text-xl font-bold text-red-600">📅 Citas</h3><p class="text-gray-600 mt-3">Visualizar todas las citas registradas.</p></a>
+        <a href="/admin/facturas" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition"><h3 class="text-xl font-bold text-orange-600">💳 Facturación</h3><p class="text-gray-600 mt-3"> Administrar facturas y pagos.</p></a>
+        <a href="/admin/reportes" class="bg-white shadow-lg rounded-xl p-6 hover:shadow-2xl transition"><h3 class="text-xl font-bold text-indigo-600">📊 Reportes Big Data</h3><p class="text-gray-600 mt-3">Estadísticas y analítica predictiva.</p></a>
+    </div>
+</div>
+{% endblock %}

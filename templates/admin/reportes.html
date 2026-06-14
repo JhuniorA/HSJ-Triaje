@@ -1,0 +1,432 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    
+    <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 text-white rounded-2xl shadow-xl p-8 mb-8">
+        <div class="flex flex-col lg:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-4xl font-bold">📊 Dashboard Big Data y Analytics</h1>
+                <p class="mt-2 text-lg">Sistema Inteligente de Gestión Hospitalaria</p>
+                <p class="text-sm mt-2 opacity-90">Hospital San José de Chincha</p>
+                <p class="text-sm opacity-90">Última actualización: {{ fecha_actualizacion }}</p>
+            </div>
+            <div class="flex gap-3 mt-4 lg:mt-0">
+                <a href="/admin/reportes/pdf" class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-xl shadow-lg">📄 Exportar PDF</a>
+                <a href="/admin/reportes/excel" class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl shadow-lg">📊 Exportar Excel</a>
+                <a href="/dashboard/admin" class="bg-gray-700 hover:bg-gray-800 text-white px-5 py-3 rounded-xl shadow-lg">← Regresar</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-10">
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-yellow-500">
+            <h3 class="text-gray-500">👥 Usuarios</h3>
+            <p class="text-4xl font-bold mt-2">{{ total_usuarios }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+            <h3 class="text-gray-500">👨‍⚕️ Médicos</h3>
+            <p class="text-4xl font-bold mt-2">{{ total_medicos }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+            <h3 class="text-gray-500">📅 Citas</h3>
+            <p class="text-4xl font-bold mt-2">{{ total_citas }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500">
+            <h3 class="text-gray-500">💰 Facturación</h3>
+            <p class="text-4xl font-bold mt-2">{{ total_facturas }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-500">
+            <h3 class="text-gray-500">🤖 Triajes IA</h3>
+            <p class="text-4xl font-bold mt-2">{{ total_triajes }}</p>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+        <h2 class="text-xl font-bold mb-4">
+            🔎 Filtros Analíticos
+        </h2>
+        <form method="GET" action="/admin/reportes">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-2">
+                        Fecha Inicio
+                    </label>
+                    <input
+                        type="date"
+                        name="fecha_inicio"
+                        value="{{ fecha_inicio }}"
+                        class="w-full border rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2">
+                        Fecha Fin
+                    </label>
+                    <input
+                        type="date"
+                        name="fecha_fin"
+                        value="{{ fecha_fin }}"
+                        class="w-full border rounded-lg p-2">
+                </div>
+                <div class="flex items-end">
+                    <button
+                        type="submit"
+                        class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700">
+                        Aplicar Filtro
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="bg-red-50 rounded-xl shadow-lg p-6 mt-8">
+        <h2 class="text-2xl font-bold mb-4">
+            🚨 Alertas Inteligentes
+        </h2>
+        {% if casos_criticos > 0 %}
+            <div class="bg-red-100 border-l-4 border-red-600 p-4 rounded">
+                Se detectaron
+                <strong>{{ casos_criticos }}</strong>
+                pacientes de alta prioridad durante el período seleccionado.
+            </div>
+        {% else %}
+            <div class="bg-green-100 border-l-4 border-green-600 p-4 rounded">
+                No se detectaron casos críticos en el período seleccionado.
+            </div>
+        {% endif %}
+    </div>
+    <h2 class="text-3xl font-bold mt-10 mb-6">🧠 Indicadores Inteligentes</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+            <h3 class="text-gray-500 text-sm">Especialidad Más Demandada</h3>
+            <p class="text-2xl font-bold text-[#D1A93E] mt-3">{{ especialidad_top }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+            <h3 class="text-gray-500 text-sm">Médico con Más Pacientes</h3>
+            <p class="text-2xl font-bold text-[#D1A93E] mt-3">{{ medico_top }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-yellow-500">
+            <h3 class="text-gray-500 text-sm">Disponibilidad Médica</h3>
+            <p class="text-4xl font-bold mt-2">{{ disponibilidad }}%</p>
+            <p class="font-semibold mt-2">{{ estado_disponibilidad }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-500">
+            <h3 class="text-gray-500 text-sm">Prioridad Predominante</h3>
+            <p class="text-2xl font-bold text-[#D1A93E] mt-3">{{ prioridad_top }}</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-600">
+            <h3 class="text-gray-500">Casos Críticos IA</h3>
+            <p class="text-4xl font-bold mt-2 text-red-600">{{ casos_criticos }}</p>
+            <p class="text-sm text-gray-500 mt-2">Pacientes clasificados con prioridad alta</p>
+        </div>
+    </div>
+
+    <div class="bg-gradient-to-r from-blue-50 to-yellow-50 rounded-xl shadow-lg p-6 mt-8">
+        <h2 class="text-2xl font-bold mb-4">📈 Conclusiones Automáticas</h2>
+        <ul class="list-disc pl-6 space-y-3">
+            <li>La especialidad con mayor demanda es <strong>{{ especialidad_top }}</strong>.</li>
+            <li>El médico con más pacientes es <strong>{{ medico_top }}</strong>.</li>
+            <li>La disponibilidad médica actual es de <strong>{{ disponibilidad }}%</strong>.</li>
+            <li>La prioridad predominante en los triajes es <strong>{{ prioridad_top }}</strong>.</li>
+            <li>Se detectaron <strong>{{ casos_criticos }}</strong> casos críticos mediante Inteligencia Artificial.</li>
+        </ul>
+    </div>
+
+    <div class="bg-yellow-50 rounded-xl shadow-lg p-6 mt-8">
+        <h2 class="text-2xl font-bold mb-4">📌 Recomendaciones del Sistema</h2>
+        <div class="space-y-4">
+            <div class="bg-white border-l-4 border-yellow-500 p-4 rounded-lg shadow">
+                Incrementar recursos en la especialidad con mayor demanda.
+            </div>
+            <div class="bg-white border-l-4 border-blue-500 p-4 rounded-lg shadow">
+                Mantener monitoreo continuo de pacientes clasificados como críticos.
+            </div>
+            <div class="bg-white border-l-4 border-green-500 p-4 rounded-lg shadow">
+                Mantener niveles adecuados de disponibilidad médica.
+            </div>
+            <div class="bg-white border-l-4 border-red-500 p-4 rounded-lg shadow">
+                Utilizar indicadores Big Data para optimizar la toma de decisiones.
+            </div>
+        </div>
+    </div>
+    <br>
+
+    <h2 class="text-3xl font-bold mb-6">📊 Reportes Analíticos</h2>
+    <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+        <h2 class="text-2xl font-bold mb-4">
+            📈 Tendencia Mensual de Citas
+        </h2>
+        <div class="h-80">
+            <canvas id="chartTendencia"></canvas>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+        <h2 class="text-2xl font-bold mb-4">📊 Citas por Especialidad</h2>
+        <table class="w-full mb-8">
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="p-3">Especialidad</th>
+                    <th class="p-3">Cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in citas_especialidad %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3">{{ fila[0] }}</td>
+                    <td class="p-3">{{ fila[1] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="h-64">
+            <canvas id="chartEspecialidades"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+        <h2 class="text-2xl font-bold mb-4">💰 Ingresos por Especialidad</h2>
+        <table class="w-full mb-8">
+            <thead class="bg-green-600 text-white">
+                <tr>
+                    <th class="p-3 text-left">Especialidad</th>
+                    <th class="p-3 text-left">Ingresos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ingreso in ingresos_especialidad %}
+                <tr class="border-b">
+                    <td class="p-3">{{ ingreso[0] }}</td>
+                    <td class="p-3 font-bold text-green-700">S/. {{ ingreso[1] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="h-64 w-64 mx-auto">
+            <canvas id="chartIngresos"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+        <h2 class="text-2xl font-bold mb-4">Triajes por Prioridad</h2>
+        <table class="w-full">
+            <thead class="bg-gray-800 text-white">
+                <tr>
+                    <th class="p-3">Prioridad</th>
+                    <th class="p-3">Cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in triajes_prioridad %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3">{{ fila[0] }}</td>
+                    <td class="p-3">{{ fila[1] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="h-64 w-64 mx-auto mt-6">
+            <canvas id="chartTriajes"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+        <h2 class="text-2xl font-bold mb-4">👨‍⚕️ Médicos por Especialidad</h2>
+        <table class="w-full">
+            <thead class="bg-blue-600 text-white">
+                <tr>
+                    <th class="p-3 text-left">Especialidad</th>
+                    <th class="p-3 text-left">Médicos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for medico in medicos_especialidad %}
+                <tr class="border-b">
+                    <td class="p-3">{{ medico[0] }}</td>
+                    <td class="p-3">{{ medico[1] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="h-64 mt-6">
+            <canvas id="chartMedicos"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+        <h2 class="text-2xl font-bold mb-4">📅 Disponibilidad Médica</h2>
+        <table class="w-full">
+            <thead class="bg-green-600 text-white">
+                <tr>
+                    <th class="p-3 text-left">Estado</th>
+                    <th class="p-3 text-left">Cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for estado in disponibilidad_estados %}
+                <tr class="border-b">
+                    <td class="p-3">{{ estado[0] }}</td>
+                    <td class="p-3">{{ estado[1] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="h-64 w-64 mx-auto mt-6">
+            <canvas id="chartDisponibilidad"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg p-6 mt-8">
+        <h2 class="text-2xl font-bold mb-4">🩺 Pacientes Atendidos por Médico</h2>
+        <table class="w-full">
+            <thead class="bg-purple-600 text-white">
+                <tr>
+                    <th class="p-3 text-left">Médico</th>
+                    <th class="p-3 text-left">Pacientes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for medico in pacientes_por_medico %}
+                <tr class="border-b">
+                    <td class="p-3">{{ medico[0] }}</td>
+                    <td class="p-3">{{ medico[1] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="h-64 mt-6">
+            <canvas id="chartPacientes"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    new Chart(document.getElementById('chartEspecialidades'), {
+        type: 'bar',
+        data: {
+            labels: {{ labels_especialidad | tojson }},
+            datasets: [{
+                label: 'Cantidad de Citas',
+                data: {{ datos_especialidad | tojson }},
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('chartIngresos'), {
+        type: 'pie',
+        data: {
+            labels: {{ labels_ingresos | tojson }},
+            datasets: [{
+                data: {{ datos_ingresos | tojson }}
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('chartTriajes'), {
+        type: 'pie',
+        data: {
+            labels: {{ labels_triajes | tojson }},
+            datasets: [{
+                data: {{ datos_triajes | tojson }}
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('chartMedicos'), {
+        type: 'bar',
+        data: {
+            labels: {{ labels_medicos | tojson }},
+            datasets: [{
+                label: 'Médicos',
+                data: {{ datos_medicos | tojson }}
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('chartDisponibilidad'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ labels_disponibilidad | tojson }},
+            datasets: [{
+                data: {{ datos_disponibilidad | tojson }}
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('chartPacientes'), {
+        type: 'bar',
+        data: {
+            labels: {{ labels_pacientes | tojson }},
+            datasets: [{
+                label: 'Pacientes',
+                data: {{ datos_pacientes | tojson }}
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+});
+</script>
+
+<script>
+    new Chart(document.getElementById('chartTendencia'), {
+        type:'line',
+        data:{
+            labels: {{ labels_tendencia | tojson }},
+            datasets:[{
+                label:'Citas',
+                data: {{ datos_tendencia | tojson }},
+                tension:0.4
+            }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false
+        }
+    });
+</script>
+{% endblock %}
