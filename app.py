@@ -164,35 +164,133 @@ def logout():
 def dashboard(perfil):
     if 'rol' not in session:
         return redirect('/login')
+
     rol = perfil.upper()
-    # Validar que el rol en la sesión coincida con el perfil solicitado
     if session['rol'] != rol:
         return redirect('/login')
+
+    # ==================================================
+    # PACIENTE
+    # ==================================================
     if rol == "PACIENTE":
-        return render_template('paciente/dashboard.html', rol=rol, nombre=session['nombre'])
+        conn = get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT id_paciente
+                FROM paciente
+                WHERE id_usuario = :1
+            """, [session['id_usuario']])
+            paciente = cursor.fetchone()
+
+            if not paciente:
+                return "Paciente no encontrado"
+
+            id_paciente = paciente[0]
+
+            # Total citas
+            cursor.execute("""
+                SELECT COUNT(*)
+                FROM cita
+                WHERE id_paciente = :1
+            """, [id_paciente])
+            total_citas = cursor.fetchone()[0]
+
+            # Historial médico
+            cursor.execute("""
+                SELECT COUNT(*)
+                FROM historial_cita hc
+                JOIN cita c
+                    ON hc.id_cita = c.id_cita
+                WHERE c.id_paciente = :1
+            """, [id_paciente])
+            total_historial = cursor.fetchone()[0]
+
+            # Total triajes
+            cursor.execute("""
+                SELECT COUNT(*)
+                FROM triaje_chatbot
+                WHERE id_paciente = :1
+            """, [id_paciente])
+            total_triajes = cursor.fetchone()[0]
+
+            # Última prioridad IA
+            cursor.execute("""
+                SELECT prioridad_ia
+                FROM triaje_chatbot
+                WHERE id_paciente = :1
+                ORDER BY fecha_interaccion DESC
+                FETCH FIRST 1 ROWS ONLY
+            """, [id_paciente])
+            ultimo_triaje = cursor.fetchone()
+
+            if ultimo_triaje:
+                prioridad_actual = ultimo_triaje[0]
+            else:
+                prioridad_actual = "Sin registros"
+
+            # Próxima cita
+            cursor.execute("""
+                SELECT
+                    fecha_cita,
+                    hora_cita
+                FROM cita
+                WHERE id_paciente = :1
+                ORDER BY fecha_cita ASC
+                FETCH FIRST 1 ROWS ONLY
+            """, [id_paciente])
+            proxima_cita = cursor.fetchone()
+
+            return render_template(
+                'paciente/dashboard.html',
+                nombre=session['nombre'],
+                total_citas=total_citas,
+                total_historial=total_historial,
+                total_triajes=total_triajes,
+                prioridad_actual=prioridad_actual,
+                proxima_cita=proxima_cita
+            )
+        except Exception as e:
+            return f"Error Oracle: {e}"
+        finally:
+            conn.close()
+
+    # ==================================================
+    # MEDICO
+    # ==================================================
     elif rol == "MEDICO":
-        return render_template('doctor/dashboard.html', rol=rol, nombre=session['nombre'])
+        return render_template(
+            'doctor/dashboard.html',
+            rol=rol,
+            nombre=session['nombre']
+        )
+
+    # ==================================================
+    # ADMIN
+    # ==================================================
     elif rol == "ADMIN":
         conn = get_connection()
         try:
             cursor = conn.cursor()
-            # Ejecución de consultas para métricas del dashboard
             cursor.execute("SELECT COUNT(*) FROM usuario")
             total_usuarios = cursor.fetchone()[0]
+
             cursor.execute("SELECT COUNT(*) FROM medico")
             total_medicos = cursor.fetchone()[0]
+
             cursor.execute("SELECT COUNT(*) FROM cita")
             total_citas = cursor.fetchone()[0]
+
             cursor.execute("SELECT COUNT(*) FROM triaje_chatbot")
             total_triajes = cursor.fetchone()[0]
-            
+
             return render_template(
-                'admin/dashboard.html', 
-                rol=rol, 
-                nombre=session['nombre'], 
-                total_usuarios=total_usuarios, 
-                total_medicos=total_medicos, 
-                total_citas=total_citas, 
+                'admin/dashboard.html',
+                rol=rol,
+                nombre=session['nombre'],
+                total_usuarios=total_usuarios,
+                total_medicos=total_medicos,
+                total_citas=total_citas,
                 total_triajes=total_triajes
             )
         except Exception as e:
@@ -207,11 +305,99 @@ def dashboard(perfil):
 # PACIENTE
 # =====================================================
 
-@app.route('/reservar')
-def reservar_page():
-    return render_template('paciente/reservar.html')
+@app.route('/reservar', methods=['GET', 'POST'])
+def reservar():
+    if 'id_usuario' not in session:
+        return redirect('/login')
 
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
 
+        # Obtener paciente logueado
+        cursor.execute("""
+            SELECT id_paciente
+            FROM paciente
+            WHERE id_usuario = :1
+        """, [session['id_usuario']])
+        paciente = cursor.fetchone()
+
+        if not paciente:
+            return "Paciente no encontrado"
+
+        id_paciente = paciente[0]
+
+        # Especialidades
+        cursor.execute("""
+            SELECT
+                id_especialidad,
+                nombre
+            FROM especialidad
+            ORDER BY nombre
+        """)
+        especialidades = cursor.fetchall()
+
+        # Médicos
+        cursor.execute("""
+            SELECT
+                m.id_medico,
+                u.nombres || ' ' || u.apellidos,
+                e.nombre
+            FROM medico m
+            JOIN usuario u
+                ON m.id_usuario = u.id_usuario
+            JOIN especialidad e
+                ON m.id_especialidad = e.id_especialidad
+            ORDER BY u.nombres
+        """)
+        medicos = cursor.fetchall()
+
+        if request.method == 'POST':
+            id_medico = request.form['id_medico']
+            fecha_cita = request.form['fecha_cita']
+            hora_cita = request.form['hora_cita']
+            motivo = request.form['motivo']
+
+            cursor.execute("""
+                INSERT INTO cita
+                (
+                    id_paciente,
+                    id_medico,
+                    fecha_cita,
+                    hora_cita,
+                    motivo,
+                    estado
+                )
+                VALUES
+                (
+                    :1,
+                    :2,
+                    TO_DATE(:3,'YYYY-MM-DD'),
+                    :4,
+                    :5,
+                    'PENDIENTE'
+                )
+            """, [
+                id_paciente,
+                id_medico,
+                fecha_cita,
+                hora_cita,
+                motivo
+            ])
+            conn.commit()
+            return redirect('/mis-citas')
+
+        return render_template(
+            'paciente/reservar.html',
+            especialidades=especialidades,
+            medicos=medicos
+        )
+
+    except Exception as e:
+        return f"Error Oracle: {e}"
+    finally:
+        conn.close()
+        
 @app.route('/chatbot')
 def chatbot_page():
     return render_template('paciente/chatbot.html')
@@ -219,7 +405,49 @@ def chatbot_page():
 
 @app.route('/mis-citas')
 def mis_citas():
-    return render_template('paciente/citas.html')
+    if 'id_usuario' not in session:
+        return redirect('/login')
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT id_paciente
+            FROM paciente
+            WHERE id_usuario = :1
+        """, [session['id_usuario']])
+
+        paciente = cursor.fetchone()
+        if not paciente:
+            return "Paciente no encontrado"
+
+        id_paciente = paciente[0]
+        cursor.execute("""
+            SELECT
+                c.id_cita,
+                c.fecha_cita,
+                c.hora_cita,
+                u.nombres || ' ' || u.apellidos medico,
+                e.nombre especialidad,
+                c.estado
+            FROM cita c
+            JOIN medico m
+                ON c.id_medico = m.id_medico
+            JOIN usuario u
+                ON m.id_usuario = u.id_usuario
+            JOIN especialidad e
+                ON m.id_especialidad = e.id_especialidad
+            WHERE c.id_paciente = :1
+            ORDER BY c.fecha_cita DESC
+        """, [id_paciente])
+
+        citas = cursor.fetchall()
+        return render_template('paciente/citas.html', citas=citas)
+
+    except Exception as e:
+        return f"Error Oracle: {e}"
+    finally:
+        conn.close()
 
 
 @app.route('/historial')
