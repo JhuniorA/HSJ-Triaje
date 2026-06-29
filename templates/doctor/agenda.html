@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mx-auto px-6 py-8">
+
+    <h1 class="text-4xl font-bold mb-6">
+        👨‍⚕️ Mis Citas
+    </h1>
+
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+
+        <table class="w-full">
+
+            <thead class="bg-[#D1A93E] text-white">
+                <tr>
+                    <th class="p-4">ID</th>
+                    <th class="p-4">Fecha</th>
+                    <th class="p-4">Hora</th>
+                    <th class="p-4">Paciente</th>
+                    <th class="p-4">DNI</th>
+                    <th class="p-4">Motivo</th>
+                    <th class="p-4">Estado</th>
+                    <th class="p-4">Acción</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for cita in citas %}
+
+                <tr class="border-b hover:bg-gray-50">
+
+                    <td class="p-4">{{ cita[0] }}</td>
+
+                    <td class="p-4">
+                        {{ cita[1].strftime('%d/%m/%Y') }}
+                    </td>
+
+                    <td class="p-4">
+                        {{ cita[2] }}
+                    </td>
+
+                    <td class="p-4">
+                        {{ cita[3] }}
+                    </td>
+
+                    <td class="p-4">
+                        {{ cita[4] }}
+                    </td>
+
+                    <td class="p-4">
+                        {{ cita[5] }}
+                    </td>
+
+                    <td class="p-4 font-bold">
+                        {{ cita[6] }}
+                    </td>
+
+                    <td class="p-4">
+
+                        {% if cita[6] == 'PENDIENTE' %}
+
+                        <a
+                            href="/medico/atender/{{ cita[0] }}"
+                            class="bg-blue-600 text-white px-4 py-2 rounded"
+                        >
+                            Atender
+                        </a>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

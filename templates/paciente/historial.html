@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto p-8">
+    <h1 class="text-3xl font-bold mb-6">📋 Historial del Paciente</h1>
+
+    <div class="bg-white shadow rounded p-6 mb-8">
+        <h2 class="text-2xl font-bold mb-4">🤖 Historial de Triajes IA</h2>
+        <div class="overflow-x-auto">
+            <table class="table-auto w-full border">
+                <thead class="bg-blue-600 text-white">
+                    <tr>
+                        <th class="p-2">Fecha</th>
+                        <th class="p-2">Consulta</th>
+                        <th class="p-2">Síntomas</th>
+                        <th class="p-2">Prioridad</th>
+                        <th class="p-2">Especialidad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in triajes %}
+                    <tr class="border">
+                        <td class="p-2">{{ t[0] }}</td>
+                        <td class="p-2">{{ t[1] }}</td>
+                        <td class="p-2">{{ t[2] }}</td>
+                        <td class="p-2">{{ t[3] }}</td>
+                        <td class="p-2">{{ t[4] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bg-white shadow rounded p-6 mb-8">
+        <h2 class="text-2xl font-bold mb-4">📅 Historial de Citas</h2>
+        <div class="overflow-x-auto">
+            <table class="table-auto w-full border">
+                <thead class="bg-green-600 text-white">
+                    <tr>
+                        <th class="p-2">Fecha</th>
+                        <th class="p-2">Hora</th>
+                        <th class="p-2">Médico</th>
+                        <th class="p-2">Especialidad</th>
+                        <th class="p-2">Motivo</th>
+                        <th class="p-2">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in citas %}
+                    <tr class="border">
+                        <td class="p-2">{{ c[1] }}</td>
+                        <td class="p-2">{{ c[2] }}</td>
+                        <td class="p-2">{{ c[5] }}</td>
+                        <td class="p-2">{{ c[6] }}</td>
+                        <td class="p-2">{{ c[4] }}</td>
+                        <td class="p-2">{{ c[3] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bg-white shadow rounded p-6">
+        <h2 class="text-2xl font-bold mb-4">🩺 Historial Clínico</h2>
+        <div class="overflow-x-auto">
+            <table class="table-auto w-full border">
+                <thead class="bg-purple-600 text-white">
+                    <tr>
+                        <th class="p-2">Cita</th>
+                        <th class="p-2">Diagnóstico</th>
+                        <th class="p-2">Tratamiento</th>
+                        <th class="p-2">Observaciones</th>
+                        <th class="p-2">Calificación</th>
+                        <th class="p-2">Comentarios</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in historial_medico %}
+                    <tr class="border">
+                        <td class="p-2">{{ h[0] }}</td>
+                        <td class="p-2">{{ h[1] }}</td>
+                        <td class="p-2">{{ h[2] }}</td>
+                        <td class="p-2">{{ h[3] }}</td>
+                        <td class="p-2">{{ h[4] }}</td>
+                        <td class="p-2">{{ h[5] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}s

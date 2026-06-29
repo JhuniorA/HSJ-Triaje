@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mx-auto px-6 py-8">
+
+    <h1 class="text-4xl font-bold mb-8">
+        🩺 Atender Cita
+    </h1>
+
+    <div class="bg-white shadow-lg rounded-xl p-6">
+
+        <p><strong>Paciente:</strong> {{ cita[3] }}</p>
+        <p><strong>DNI:</strong> {{ cita[4] }}</p>
+        <p><strong>Fecha:</strong> {{ cita[1].strftime('%d/%m/%Y') }}</p>
+        <p><strong>Hora:</strong> {{ cita[2] }}</p>
+        <p><strong>Motivo:</strong> {{ cita[5] }}</p>
+
+        <hr class="my-4">
+
+        <form method="POST"
+              action="/doctor/guardar_atencion">
+
+            <input
+                type="hidden"
+                name="id_cita"
+                value="{{ cita[0] }}"
+            >
+
+            <div class="mb-4">
+                <label class="font-bold">
+                    Diagnóstico
+                </label>
+
+                <textarea
+                    name="diagnostico"
+                    required
+                    class="w-full border rounded p-3"
+                    rows="3"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="font-bold">
+                    Tratamiento
+                </label>
+
+                <textarea
+                    name="tratamiento"
+                    required
+                    class="w-full border rounded p-3"
+                    rows="3"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="font-bold">
+                    Observaciones
+                </label>
+
+                <textarea
+                    name="observaciones"
+                    class="w-full border rounded p-3"
+                    rows="3"></textarea>
+            </div>
+
+            <button
+                type="submit"
+                class="bg-green-600 text-white px-6 py-3 rounded-lg">
+
+                Guardar Atención
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

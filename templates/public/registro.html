@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-lg mt-10">
+    <h1 class="text-3xl font-bold mb-6 text-center">Registro de Paciente</h1>
+
+    <form method="POST">
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label>Nombres</label>
+                <input type="text" name="nombres" required class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>Apellidos</label>
+                <input type="text" name="apellidos" required class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>Correo</label>
+                <input type="email" name="correo" required class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>Teléfono</label>
+                <input type="text" name="telefono" class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>DNI</label>
+                <input type="text" name="dni" maxlength="8" required class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>Fecha Nacimiento</label>
+                <input type="date" name="fecha_nacimiento" required class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>Sexo</label>
+                <select name="sexo" required class="w-full border p-2 rounded">
+                    <option value="MASCULINO">Masculino</option>
+                    <option value="FEMENINO">Femenino</option>
+                </select>
+            </div>
+            <div>
+                <label>Tipo Seguro</label>
+                <select name="tipo_seguro" id="tipo_seguro" onchange="mostrarSeguro()" class="w-full border p-2 rounded">
+                    <option value="PARTICULAR">Particular</option>
+                    <option value="SIS">SIS</option>
+                    <option value="ESSALUD">EsSalud</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <label>Dirección</label>
+            <input type="text" name="direccion" class="w-full border p-2 rounded">
+        </div>
+
+        <div class="mt-4" id="seguroDiv" style="display:none;">
+            <label>Número de Seguro</label>
+            <input type="text" name="nro_seguro" class="w-full border p-2 rounded">
+        </div>
+
+        <div class="mt-4">
+            <label>Contraseña</label>
+            <input type="password" name="clave" required class="w-full border p-2 rounded">
+        </div>
+
+        <div class="mt-6 text-center">
+            <button class="bg-blue-600 text-white px-8 py-3 rounded-lg">Registrarse</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function mostrarSeguro(){
+    let tipo = document.getElementById("tipo_seguro").value;
+    if(tipo === "PARTICULAR") {
+        document.getElementById("seguroDiv").style.display = "none";
+    } else {
+        document.getElementById("seguroDiv").style.display = "block";
+    }
+}
+</script>
+{% endblock %}

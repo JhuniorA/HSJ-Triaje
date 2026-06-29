@@ -9,11 +9,15 @@
     </h2>
 
     <form action="/validar_login" method="POST">
-
+        {% if error %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-6 text-center font-semibold shadow-sm animate-pulse">
+            {{ error }}
+        </div>
+        {% endif %}
         <div class="mb-4">
             <label>Correo</label>
             <input
-                type="email"
+                type="email"    
                 name="correo"
                 class="w-full border p-3 rounded"
                 required>
@@ -34,7 +38,12 @@
             Ingresar
 
         </button>
-
+        <div class="text-center mt-4">  
+            <a href="/registro"
+            class="text-blue-600 font-semibold">
+                ¿No tienes cuenta? Regístrate aquí
+            </a>
+        </div>
     </form>
 
 </div>
