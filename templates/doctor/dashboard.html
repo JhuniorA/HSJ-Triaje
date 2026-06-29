@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <h1 class="text-4xl font-bold mb-8">👨‍⚕️ Panel del Doctor</h1>
+
+    <div class="grid grid-cols-3 gap-6">
+        <div class="bg-blue-600 text-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-xl font-bold">Total Citas</h2>
+            <p class="text-4xl mt-4">{{ total_citas }}</p>
+        </div>
+
+        <div class="bg-yellow-500 text-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-xl font-bold">Pendientes</h2>
+            <p class="text-4xl mt-4">{{ pendientes }}</p>
+        </div>
+
+        <div class="bg-green-600 text-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-xl font-bold">Atendidas</h2>
+            <p class="text-4xl mt-4">{{ atendidas }}</p>
+        </div>
+    </div>
+
+    <div class="mt-10">
+        <a href="/doctor/citas" class="bg-blue-700 text-white px-6 py-3 rounded-lg">Ver Mis Citas</a>
+    </div>
+</div>
+{% endblock %}

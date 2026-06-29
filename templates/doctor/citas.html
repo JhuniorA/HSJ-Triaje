@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-8">
+    <h1 class="text-4xl font-bold mb-8">📅 Mis Citas</h1>
+
+    <table class="w-full bg-white shadow-lg rounded-xl overflow-hidden">
+        <thead class="bg-[#D1A93E] text-white">
+            <tr>
+                <th class="p-4">Fecha</th>
+                <th class="p-4">Hora</th>
+                <th class="p-4">Paciente</th>
+                <th class="p-4">DNI</th>
+                <th class="p-4">Motivo</th>
+                <th class="p-4">Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for cita in citas %}
+            <tr class="border-b">
+                <td class="p-4">{{ cita[1].strftime('%d/%m/%Y') }}</td>
+                <td class="p-4">{{ cita[2] }}</td>
+                <td class="p-4">{{ cita[3] }}</td>
+                <td class="p-4">{{ cita[4] }}</td>
+                <td class="p-4">{{ cita[5] }}</td>
+                <td class="p-4 font-bold">{{ cita[6] }}</td>
+                <td>
+                {% if cita[6] != 'ATENDIDA' %}
+                    <a href="/doctor/atender/{{ cita[0] }}"
+                    class="btn btn-success btn-sm">
+                        Atender
+                    </a>
+                {% else %}
+                    <span class="badge bg-success">
+                        Finalizada
+                    </span>
+                {% endif %}
+            </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
