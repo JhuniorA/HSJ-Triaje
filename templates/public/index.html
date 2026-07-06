@@ -7,293 +7,312 @@ Hospital San José de Chincha
 {% block content %}
 
 <!-- HERO -->
+<section class="relative bg-gradient-to-br from-yellow-50 via-white to-gray-50 py-24 overflow-hidden">
+    <!-- Decoración de fondo -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-yellow-100/50 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-80 h-80 bg-yellow-200/20 rounded-full blur-3xl"></div>
+    </div>
 
-<section class="bg-gradient-to-r from-yellow-50 to-white py-20">
-
-    <div class="container mx-auto px-6">
-
-        <div class="grid md:grid-cols-2 gap-10 items-center">
-
+    <div class="container relative z-10 mx-auto px-6">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            
             <!-- Texto -->
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 bg-yellow-100/80 border border-yellow-200 text-yellow-800 px-5 py-2.5 rounded-full text-sm font-semibold mb-6 shadow-sm">
+                    <svg class="w-4 h-4 text-[#D1A93E]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path></svg>
+                    Establecimiento de Salud Categoría II-1 · DIRESA Ica
+                </div>
 
-            <div>
-
-                <span class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded-full text-sm font-semibold">
-                    Hospital Público del Estado Peruano
-                </span>
-
-                <h1 class="text-5xl font-bold text-gray-800 mt-6 leading-tight">
-
-                    Hospital San José de Chincha
-
+                <h1 class="text-5xl lg:text-6xl font-extrabold text-gray-900 leading-tight tracking-tight">
+                    Hospital San José <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#D1A93E] to-[#B38F32]">de Chincha</span>
                 </h1>
 
-                <p class="text-gray-600 text-lg mt-6 leading-8">
-
-                    Brindamos atención médica integral, especializada y humanizada,
-                    apoyándonos en tecnologías modernas para mejorar la calidad de vida
-                    de nuestros pacientes.
-
+                <p class="text-gray-600 text-lg lg:text-xl mt-6 leading-relaxed">
+                    Institución pública de salud de la Unidad Ejecutora 401, comprometida desde 1911 con la atención médica integral, oportuna y humanizada para toda la provincia y zonas aledañas.
                 </p>
 
-                <div class="mt-8 flex gap-4">
-
+                <div class="mt-10 flex flex-col sm:flex-row gap-4">
                     <a href="/especialidades"
-                        class="bg-[#D1A93E] hover:bg-[#DFBF44] text-white px-8 py-3 rounded-lg font-semibold transition">
-
+                        class="flex items-center justify-center gap-2 bg-[#D1A93E] hover:bg-[#B38F32] text-white px-8 py-4 rounded-xl font-semibold shadow-lg shadow-yellow-500/30 transition-all duration-300 hover:-translate-y-1">
                         Ver Especialidades
-
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                     </a>
 
                     <a href="/contacto"
-                        class="border-2 border-[#D1A93E] text-[#D1A93E] px-8 py-3 rounded-lg font-semibold hover:bg-[#D1A93E] hover:text-white transition">
-
+                        class="flex items-center justify-center gap-2 border-2 border-gray-200 hover:border-[#D1A93E] text-gray-700 hover:text-[#D1A93E] bg-white px-8 py-4 rounded-xl font-semibold shadow-sm transition-all duration-300 hover:-translate-y-1">
                         Contactar
-
                     </a>
-
                 </div>
-
             </div>
 
             <!-- Imagen -->
-
-            <div>
-
-                <img
-                      src="{{ url_for('static', filename='img/hospital.png') }}"
-                    alt="Hospital San José"
-                    class="rounded-2xl shadow-xl w-full">
-
+            <div class="relative">
+                <div class="absolute inset-0 bg-gradient-to-tr from-[#D1A93E]/20 to-transparent rounded-3xl transform translate-x-4 translate-y-4 -z-10"></div>
+                <img src="{{ url_for('static', filename='img/Hospital.png') }}"
+                    alt="Fachada del Hospital San José de Chincha"
+                    class="rounded-3xl shadow-2xl w-full object-cover border border-gray-100">
             </div>
 
         </div>
-
     </div>
-
 </section>
 
 <!-- ESTADÍSTICAS -->
-
-<section class="py-16 bg-white">
-
+<section class="py-16 bg-white relative -mt-10 z-20">
     <div class="container mx-auto px-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
 
-        <div class="grid md:grid-cols-4 gap-8 text-center">
-
-            <div class="bg-white p-8 rounded-xl shadow">
-
-                <h3 class="text-4xl font-bold text-[#D1A93E]">
-                    20+
-                </h3>
-
-                <p class="text-gray-600 mt-2">
-                    Especialidades Médicas
-                </p>
-
+            <div class="bg-white p-8 rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-50 hover:-translate-y-1 transition-transform duration-300">
+                <div class="flex justify-center mb-4 text-[#D1A93E]">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                </div>
+                <h3 class="text-4xl font-black text-gray-900">1911</h3>
+                <p class="text-gray-500 mt-2 font-medium">Año de Fundación</p>
             </div>
 
-            <div class="bg-white p-8 rounded-xl shadow">
-
-                <h3 class="text-4xl font-bold text-[#D1A93E]">
-                    50+
-                </h3>
-
-                <p class="text-gray-600 mt-2">
-                    Médicos Especialistas
-                </p>
-
+            <div class="bg-white p-8 rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-50 hover:-translate-y-1 transition-transform duration-300">
+                <div class="flex justify-center mb-4 text-[#D1A93E]">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                </div>
+                <h3 class="text-4xl font-black text-gray-900">22</h3>
+                <p class="text-gray-500 mt-2 font-medium">Especialidades</p>
             </div>
 
-            <div class="bg-white p-8 rounded-xl shadow">
-
-                <h3 class="text-4xl font-bold text-[#D1A93E]">
-                    24H
-                </h3>
-
-                <p class="text-gray-600 mt-2">
-                    Atención de Emergencia
-                </p>
-
+            <div class="bg-white p-8 rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-50 hover:-translate-y-1 transition-transform duration-300">
+                <div class="flex justify-center mb-4 text-[#D1A93E]">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-4xl font-black text-gray-900">24H</h3>
+                <p class="text-gray-500 mt-2 font-medium">Emergencias</p>
             </div>
 
-            <div class="bg-white p-8 rounded-xl shadow">
-
-                <h3 class="text-4xl font-bold text-[#D1A93E]">
-                    SIS
-                </h3>
-
-                <p class="text-gray-600 mt-2">
-                    Cobertura Estatal
-                </p>
-
+            <div class="bg-white p-8 rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-50 hover:-translate-y-1 transition-transform duration-300">
+                <div class="flex justify-center mb-4 text-[#D1A93E]">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-4xl font-black text-gray-900">II-1</h3>
+                <p class="text-gray-500 mt-2 font-medium">Categoría Oficial</p>
             </div>
 
         </div>
-
     </div>
+</section>
 
+<!-- QUIÉNES SOMOS -->
+<section class="bg-gray-50 py-24">
+    <div class="container mx-auto px-6">
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            
+            <div class="order-2 lg:order-1">
+                <div class="bg-white p-8 md:p-10 rounded-3xl shadow-xl shadow-gray-200/60 space-y-6 border-t-4 border-[#D1A93E]">
+                    <div class="flex items-start gap-4">
+                        <div class="p-3 bg-yellow-50 rounded-lg text-[#D1A93E]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 uppercase tracking-wider font-semibold">RUC</p>
+                            <p class="text-gray-900 font-medium mt-1">20171812787</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-4">
+                        <div class="p-3 bg-yellow-50 rounded-lg text-[#D1A93E]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 uppercase tracking-wider font-semibold">Dirección</p>
+                            <p class="text-gray-900 font-medium mt-1">Av. Abelardo Alva Maurtua N° 600, Chincha Alta, Ica</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-4">
+                        <div class="p-3 bg-yellow-50 rounded-lg text-[#D1A93E]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 uppercase tracking-wider font-semibold">Historia</p>
+                            <p class="text-gray-900 font-medium mt-1">Fundado: 19/03/1911 <br><span class="text-gray-500 text-sm">Inicio de actividades: 30/07/1912</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start gap-4">
+                        <div class="p-3 bg-yellow-50 rounded-lg text-[#D1A93E]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 uppercase tracking-wider font-semibold">Gestión</p>
+                            <p class="text-gray-900 font-medium mt-1">Unidad Ejecutora 401 Salud Chincha - GORE Ica</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-1 lg:order-2">
+                <span class="text-[#D1A93E] font-bold tracking-wider uppercase text-sm">Conócenos</span>
+                <h2 class="text-4xl font-extrabold text-gray-900 mt-2 mb-6">
+                    ¿Quiénes Somos?
+                </h2>
+                <div class="space-y-4 text-gray-600 text-lg leading-relaxed">
+                    <p>
+                        El Hospital San José de Chincha es un establecimiento de salud público perteneciente a la Dirección Regional de Salud (DIRESA) Ica, encargado de brindar servicios médicos integrales a la población de la provincia de Chincha y zonas aledañas.
+                    </p>
+                    <p>
+                        Como establecimiento de <strong class="text-gray-800">Categoría II-1</strong>, contamos con servicios especializados básicos, capacidad de internamiento y atención médica continua. Esto nos permite atender casos de mediana complejidad en consulta externa, hospitalización, emergencias, laboratorio clínico, diagnóstico por imágenes y farmacia.
+                    </p>
+                </div>
+                
+                <a href="/nosotros"
+                   class="inline-flex items-center gap-2 mt-8 text-[#D1A93E] font-bold hover:text-[#B38F32] group transition-colors">
+                    Descubre nuestra historia completa
+                    <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                </a>
+            </div>
+
+        </div>
+    </div>
 </section>
 
 <!-- MISIÓN Y VISIÓN -->
-
-<section class="bg-gray-50 py-20">
-
+<section class="py-24 bg-white">
     <div class="container mx-auto px-6">
-
         <div class="grid md:grid-cols-2 gap-10">
 
             <!-- Misión -->
-
-            <div class="bg-white p-10 rounded-2xl shadow">
-
-                <h2 class="text-3xl font-bold text-[#D1A93E] mb-4">
-
-                    Nuestra Misión
-
-                </h2>
-
-                <p class="text-gray-600 leading-8">
-
-                    Brindar servicios de salud integrales, oportunos y de calidad,
-                    promoviendo la prevención, recuperación y bienestar de la población,
-                    con personal altamente capacitado y comprometido con la excelencia.
-
-                </p>
-
+            <div class="bg-gray-50 p-10 lg:p-12 rounded-3xl border border-gray-100 relative overflow-hidden group hover:shadow-xl transition-all duration-300">
+                <div class="absolute top-0 right-0 p-8 opacity-5 transform group-hover:scale-110 transition-transform duration-500">
+                    <svg class="w-32 h-32 text-[#D1A93E]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path></svg>
+                </div>
+                <div class="relative z-10">
+                    <div class="w-14 h-14 bg-[#D1A93E]/10 text-[#D1A93E] rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Nuestra Misión</h2>
+                    <p class="text-gray-600 leading-relaxed text-lg">
+                        Brindar servicios de salud integrales, oportunos y de calidad a la población de la provincia de Chincha y zonas aledañas, contribuyendo a la prevención, diagnóstico, tratamiento y rehabilitación de enfermedades, con un enfoque humanizado y equitativo.
+                    </p>
+                </div>
             </div>
 
             <!-- Visión -->
-
-            <div class="bg-white p-10 rounded-2xl shadow">
-
-                <h2 class="text-3xl font-bold text-[#D1A93E] mb-4">
-
-                    Nuestra Visión
-
-                </h2>
-
-                <p class="text-gray-600 leading-8">
-
-                    Ser una institución líder en atención médica en la región,
-                    reconocida por la innovación tecnológica, eficiencia operativa
-                    y calidad humana en todos nuestros servicios.
-
-                </p>
-
+            <div class="bg-gray-50 p-10 lg:p-12 rounded-3xl border border-gray-100 relative overflow-hidden group hover:shadow-xl transition-all duration-300">
+                <div class="absolute top-0 right-0 p-8 opacity-5 transform group-hover:scale-110 transition-transform duration-500">
+                    <svg class="w-32 h-32 text-[#D1A93E]" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path></svg>
+                </div>
+                <div class="relative z-10">
+                    <div class="w-14 h-14 bg-[#D1A93E]/10 text-[#D1A93E] rounded-2xl flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Nuestra Visión</h2>
+                    <p class="text-gray-600 leading-relaxed text-lg">
+                        Ser un hospital público líder en la región Ica, reconocido por la calidad de sus servicios de salud, la mejora continua, la innovación en la atención y el sólido compromiso con el bienestar y desarrollo de nuestra población.
+                    </p>
+                </div>
             </div>
 
         </div>
-
     </div>
-
 </section>
 
-<!-- ESPECIALIDADES -->
-
-<section class="py-20">
-
+<!-- ESPECIALIDADES DESTACADAS -->
+<section class="py-24 bg-gray-50">
     <div class="container mx-auto px-6">
-
-        <div class="text-center mb-12">
-
-            <h2 class="text-4xl font-bold text-gray-800">
-
+        <div class="text-center max-w-2xl mx-auto mb-16">
+            <span class="text-[#D1A93E] font-bold tracking-wider uppercase text-sm">Servicios Médicos</span>
+            <h2 class="text-4xl font-extrabold text-gray-900 mt-2">
                 Especialidades Destacadas
-
             </h2>
-
-            <p class="text-gray-600 mt-4">
-
-                Atención médica especializada para toda la familia.
-
+            <p class="text-gray-600 mt-4 text-lg">
+                Contamos con un equipo médico altamente calificado para brindar atención especializada a toda tu familia.
             </p>
-
         </div>
 
-        <div class="grid md:grid-cols-4 gap-8">
-
-            <div class="bg-white rounded-xl shadow p-6 text-center">
-
-                <h3 class="font-bold text-xl text-[#D1A93E]">
-                    Medicina General
-                </h3>
-
-                <p class="mt-3 text-gray-600">
-                    Atención integral para pacientes de todas las edades.
-                </p>
-
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Card 1 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+                <div class="w-16 h-16 mx-auto bg-yellow-50 text-[#D1A93E] rounded-full flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                </div>
+                <h3 class="font-bold text-xl text-gray-900">Medicina General</h3>
+                <p class="mt-3 text-gray-500 text-sm">Atención primaria, evaluación integral y derivación oportuna.</p>
             </div>
 
-            <div class="bg-white rounded-xl shadow p-6 text-center">
-
-                <h3 class="font-bold text-xl text-[#D1A93E]">
-                    Pediatría
-                </h3>
-
-                <p class="mt-3 text-gray-600">
-                    Cuidado especializado para niños y adolescentes.
-                </p>
-
+            <!-- Card 2 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+                <div class="w-16 h-16 mx-auto bg-yellow-50 text-[#D1A93E] rounded-full flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="font-bold text-xl text-gray-900">Pediatría</h3>
+                <p class="mt-3 text-gray-500 text-sm">Cuidado especializado y seguimiento del desarrollo infantil.</p>
             </div>
 
-            <div class="bg-white rounded-xl shadow p-6 text-center">
-
-                <h3 class="font-bold text-xl text-[#D1A93E]">
-                    Cardiología
-                </h3>
-
-                <p class="mt-3 text-gray-600">
-                    Diagnóstico y tratamiento cardiovascular.
-                </p>
-
+            <!-- Card 3 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+                <div class="w-16 h-16 mx-auto bg-yellow-50 text-[#D1A93E] rounded-full flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                </div>
+                <h3 class="font-bold text-xl text-gray-900">Cardiología</h3>
+                <p class="mt-3 text-gray-500 text-sm">Diagnóstico, tratamiento y prevención de enfermedades cardíacas.</p>
             </div>
 
-            <div class="bg-white rounded-xl shadow p-6 text-center">
-
-                <h3 class="font-bold text-xl text-[#D1A93E]">
-                    Emergencias
-                </h3>
-
-                <p class="mt-3 text-gray-600">
-                    Atención inmediata las 24 horas del día.
-                </p>
-
+            <!-- Card 4 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
+                <div class="w-16 h-16 mx-auto bg-yellow-50 text-[#D1A93E] rounded-full flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                </div>
+                <h3 class="font-bold text-xl text-gray-900">Ginecología</h3>
+                <p class="mt-3 text-gray-500 text-sm">Cuidado integral de la salud femenina y control gestacional.</p>
             </div>
-
         </div>
 
+        <div class="text-center mt-12">
+            <a href="/especialidades"
+               class="inline-flex items-center gap-2 text-[#D1A93E] font-bold text-lg hover:text-[#B38F32] transition-colors group">
+                Explorar las 22 especialidades
+                <svg class="w-5 h-5 transform group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+            </a>
+        </div>
     </div>
-
 </section>
+<section class="bg-white py-24 border-t border-gray-100">
+    <div class="container mx-auto px-6">
+        <div class="max-w-4xl mx-auto bg-gray-50 rounded-3xl p-10 md:p-16 text-center shadow-sm border border-gray-200">
+            
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-yellow-50 text-[#D1A93E] rounded-full mb-6">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            </div>
 
-<!-- CTA -->
+            <h2 class="text-3xl md:text-5xl font-extrabold text-gray-900 mb-6 tracking-tight">
+                Agenda tu cita médica sin complicaciones
+            </h2>
+            
+            <p class="text-gray-600 text-lg mb-10 max-w-2xl mx-auto leading-relaxed">
+                Reserva tu consulta en pocos minutos a través de nuestro sistema web seguro. Recibe la atención oportuna que tú y tu familia merecen, eligiendo el especialista y horario de tu preferencia.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="/reservar" class="bg-[#D1A93E] hover:bg-[#b59030] text-white px-10 py-4 rounded-xl text-lg font-bold transition-all shadow-lg hover:shadow-xl hover:-translate-y-1">
+                    Reservar Cita Ahora
+                </a>
+                <a href="/contacto" class="bg-white text-gray-700 border-2 border-gray-200 hover:border-[#D1A93E] hover:text-[#D1A93E] px-10 py-4 rounded-xl text-lg font-bold transition-all">
+                    Necesito Ayuda
+                </a>
+            </div>
 
-<section class="bg-[#D1A93E] py-20">
+            <div class="flex flex-wrap justify-center gap-8 mt-12 text-sm text-gray-500 font-medium">
+                <span class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    Atención rápida
+                </span>
+                <span class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    Datos 100% protegidos
+                </span>
+            </div>
 
-    <div class="container mx-auto px-6 text-center">
-
-        <h2 class="text-4xl font-bold text-white">
-
-            Agenda tu cita médica hoy mismo
-
-        </h2>
-
-        <p class="text-white mt-4 text-lg">
-
-            Nuestro sistema permite gestionar citas de forma rápida y segura.
-
-        </p>
-
-        <a href="/reservar"
-           class="inline-block mt-8 bg-white text-[#D1A93E] px-8 py-4 rounded-lg font-bold hover:bg-gray-100 transition">
-
-            Reservar Cita
-
-        </a>
-
+        </div>
     </div>
-
 </section>
 
 {% endblock %}

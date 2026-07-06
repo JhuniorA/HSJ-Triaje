@@ -1,65 +1,181 @@
 {% extends 'base.html' %}
+{% block title %}Mi Panel — Hospital San José{% endblock %}
 
 {% block content %}
-<div class="container mx-auto px-6 py-8">
-    <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 text-white rounded-xl p-8 shadow-lg mb-8">
-        <h1 class="text-4xl font-bold">👋 Bienvenido {{ nombre }}</h1>
-        <p class="mt-2">Hospital San José de Chincha</p>
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Bienvenida -->
+    <div class="bg-gradient-to-r from-[#D1A93E] to-yellow-500 text-white rounded-2xl p-8 shadow-lg mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-black">👋 Bienvenido, {{ nombre.split()[0] }}</h1>
+            <p class="mt-1 text-yellow-100 text-sm">Hospital San José de Chincha · {{ fecha_hoy }}</p>
+        </div>
+        <a href="/reservar"
+            class="bg-white text-[#D1A93E] font-black px-6 py-3 rounded-xl text-sm
+                    hover:bg-yellow-50 transition shadow text-center whitespace-nowrap">
+            + Reservar Cita
+        </a>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white shadow-lg rounded-xl p-6 border-l-4 border-blue-500">
-            <h3 class="text-gray-500">📅 Próxima Cita</h3>
+    <!-- Estadísticas -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+
+        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-blue-500">
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">📅 Próxima Cita</p>
             {% if proxima_cita %}
-                <p class="text-xl font-bold mt-2">{{ proxima_cita[0].strftime('%d/%m/%Y') }}</p>
-                <p>{{ proxima_cita[1] }}</p>
+                <p class="text-lg font-black text-gray-800 leading-tight">
+                    {{ proxima_cita[0].strftime('%d/%m/%Y') if proxima_cita[0] else '—' }}
+                </p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ proxima_cita[1] }}</p>
             {% else %}
-                <p class="mt-2">Sin citas</p>
+                <p class="text-sm text-gray-400 mt-1">Sin citas pendientes</p>
+                <a href="/reservar" class="text-xs text-blue-500 hover:underline">Reservar ahora</a>
             {% endif %}
         </div>
 
-        <div class="bg-white shadow-lg rounded-xl p-6 border-l-4 border-green-500">
-            <h3 class="text-gray-500">🩺 Total Citas</h3>
-            <p class="text-4xl font-bold mt-2">{{ total_citas }}</p>
+        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-green-500">
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">🩺 Total Citas</p>
+            <p class="text-4xl font-black text-gray-800">{{ total_citas }}</p>
+            <p class="text-xs text-gray-400 mt-1">histórico</p>
         </div>
 
-        <div class="bg-white shadow-lg rounded-xl p-6 border-l-4 border-purple-500">
-            <h3 class="text-gray-500">📖 Historial Médico</h3>
-            <p class="text-4xl font-bold mt-2">{{ total_historial }}</p>
+        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-purple-500">
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">📖 Historial</p>
+            <p class="text-4xl font-black text-gray-800">{{ total_historial }}</p>
+            <p class="text-xs text-gray-400 mt-1">atenciones</p>
         </div>
 
-        <div class="bg-white shadow-lg rounded-xl p-6 border-l-4 border-red-500">
-            <h3 class="text-gray-500">🤖 Triajes IA</h3>
-            <p class="text-4xl font-bold mt-2">{{ total_triajes }}</p>
+        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-red-500">
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">🤖 Triajes IA</p>
+            <p class="text-4xl font-black text-gray-800">{{ total_triajes }}</p>
+            <p class="text-xs text-gray-400 mt-1">realizados</p>
         </div>
-        <div class="bg-white shadow-lg rounded-xl p-6 border-l-4 border-orange-500">
-            <h3 class="text-gray-500">
-                🚨 Última Prioridad IA
-            </h3>
-            <p class="text-3xl font-bold mt-2 text-orange-600">
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+        <!-- Prioridad IA + gráfico de estados -->
+        <div class="bg-white rounded-xl shadow p-5 border-l-4
+            {% if prioridad_actual == 'CRITICA' %}border-red-600
+            {% elif prioridad_actual == 'ALTA' %}border-orange-500
+            {% elif prioridad_actual == 'MEDIA' %}border-yellow-500
+            {% else %}border-green-500{% endif %}">
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-2">🚨 Última Prioridad IA</p>
+            <p class="text-3xl font-black
+                {% if prioridad_actual == 'CRITICA' %}text-red-600
+                {% elif prioridad_actual == 'ALTA' %}text-orange-500
+                {% elif prioridad_actual == 'MEDIA' %}text-yellow-600
+                {% else %}text-green-600{% endif %}">
                 {{ prioridad_actual }}
             </p>
+            {% if prioridad_actual in ['ALTA','CRITICA'] %}
+            <p class="text-xs text-red-500 mt-2 font-semibold">
+                ⚠️ Se recomienda atención prioritaria
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- Estado de citas -->
+        <div class="bg-white rounded-xl shadow p-5">
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-3">📊 Estado de Citas</p>
+            {% if estados_citas %}
+                <div class="space-y-2">
+                {% for estado, cnt in estados_citas %}
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full
+                            {% if estado=='PENDIENTE' %}bg-yellow-100 text-yellow-700
+                            {% elif estado=='CONFIRMADA' %}bg-blue-100 text-blue-700
+                            {% elif estado=='ATENDIDA' %}bg-green-100 text-green-700
+                            {% elif estado=='CANCELADA' %}bg-red-100 text-red-700
+                            {% else %}bg-gray-100 text-gray-600{% endif %}">
+                            {{ estado }}
+                        </span>
+                        <span class="font-black text-gray-800">{{ cnt }}</span>
+                    </div>
+                    <div class="w-full bg-gray-100 rounded-full h-1.5">
+                        <div class="h-1.5 rounded-full
+                            {% if estado=='PENDIENTE' %}bg-yellow-400
+                            {% elif estado=='CONFIRMADA' %}bg-blue-400
+                            {% elif estado=='ATENDIDA' %}bg-green-400
+                            {% elif estado=='CANCELADA' %}bg-red-400
+                            {% else %}bg-gray-400{% endif %}"
+                            style="width: {{ (cnt / total_citas * 100)|round|int if total_citas > 0 else 0 }}%">
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-sm text-gray-400">Sin citas registradas</p>
+            {% endif %}
+        </div>
+
+        <!-- Seguro -->
+        <div class="bg-white rounded-xl shadow p-5">
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-3">🏥 Mi Cobertura</p>
+            <div class="flex items-center gap-3 mb-3">
+                <span class="text-3xl">
+                    {% if tipo_seguro == 'SIS' %}🛡️{% else %}💳{% endif %}
+                </span>
+                <div>
+                    <p class="font-black text-lg text-gray-800">{{ tipo_seguro }}</p>
+                    <p class="text-xs text-gray-500">
+                        {% if tipo_seguro == 'SIS' %}Seguro Integral de Salud{% else %}Pago particular{% endif %}
+                    </p>
+                </div>
+            </div>
+            {% if tipo_seguro == 'SIS' %}
+            <p class="text-xs bg-blue-50 text-blue-700 rounded-lg p-2 font-semibold">
+                ✅ Tus atenciones son cubiertas por el SIS
+            </p>
+            {% else %}
+            <p class="text-xs bg-amber-50 text-amber-700 rounded-lg p-2 font-semibold">
+                💡 Considera solicitar información sobre el SIS
+            </p>
+            {% endif %}
         </div>
     </div>
 
-    <div class="bg-white shadow-lg rounded-xl p-8 mt-8">
-        <h2 class="text-2xl font-bold mb-6">🚀 Acciones Rápidas</h2>
-        <div class="grid md:grid-cols-4 gap-4">
-            <a href="/reservar" class="bg-blue-600 text-white p-4 rounded-lg text-center hover:bg-blue-700">📅 Reservar Cita</a>
-            <a href="/mis-citas" class="bg-green-600 text-white p-4 rounded-lg text-center hover:bg-green-700">🩺 Mis Citas</a>
-            <a href="/historial" class="bg-purple-600 text-white p-4 rounded-lg text-center hover:bg-purple-700">📖 Historial</a>
-            <a href="/chatbot" class="bg-red-600 text-white p-4 rounded-lg text-center hover:bg-red-700">🤖 Triaje IA</a>
+    <!-- Acciones rápidas -->
+    <div class="bg-white rounded-xl shadow p-6 mb-6">
+        <h2 class="text-lg font-black text-gray-800 mb-4">🚀 Acciones Rápidas</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <a href="/reservar"
+                class="flex flex-col items-center gap-2 p-4 bg-blue-50 hover:bg-blue-100
+                        rounded-xl transition text-center group">
+                <span class="text-2xl">📅</span>
+                <span class="text-xs font-bold text-blue-700">Reservar Cita</span>
+            </a>
+            <a href="/mis-citas"
+                class="flex flex-col items-center gap-2 p-4 bg-green-50 hover:bg-green-100
+                        rounded-xl transition text-center">
+                <span class="text-2xl">🩺</span>
+                <span class="text-xs font-bold text-green-700">Mis Citas</span>
+            </a>
+            <a href="/historial"
+                class="flex flex-col items-center gap-2 p-4 bg-purple-50 hover:bg-purple-100
+                        rounded-xl transition text-center">
+                <span class="text-2xl">📖</span>
+                <span class="text-xs font-bold text-purple-700">Historial</span>
+            </a>
+            <a href="/chatbot"
+                class="flex flex-col items-center gap-2 p-4 bg-red-50 hover:bg-red-100
+                        rounded-xl transition text-center">
+                <span class="text-2xl">🤖</span>
+                <span class="text-xs font-bold text-red-700">Triaje IA</span>
+            </a>
         </div>
     </div>
 
-    <div class="bg-blue-50 rounded-xl shadow-lg p-6 mt-8">
-        <h2 class="text-2xl font-bold mb-4">📢 Recomendaciones</h2>
-        <ul class="list-disc pl-6 space-y-2">
-            <li>Llegar 15 minutos antes de su cita.</li>
-            <li>Mantener actualizado su historial médico.</li>
-            <li>Realizar controles preventivos periódicamente.</li>
-            <li>Utilizar el Triaje IA antes de solicitar una cita.</li>
+    <!-- Recomendaciones -->
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-6">
+        <h2 class="text-lg font-black text-amber-800 mb-3">💡 Recomendaciones</h2>
+        <ul class="space-y-2 text-sm text-amber-900">
+            <li class="flex items-start gap-2"><span>✔</span> Llegar 15 minutos antes de su cita médica.</li>
+            <li class="flex items-start gap-2"><span>✔</span> Mantener actualizado su historial médico.</li>
+            <li class="flex items-start gap-2"><span>✔</span> Realizar controles preventivos periódicamente.</li>
+            <li class="flex items-start gap-2"><span>✔</span> Usar el Triaje IA antes de solicitar una cita.</li>
         </ul>
     </div>
+
 </div>
 {% endblock %}

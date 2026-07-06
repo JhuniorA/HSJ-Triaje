@@ -1,48 +1,37 @@
 {% extends 'base.html' %}
-
+{% block title %}Nuevo Médico — Admin{% endblock %}
 {% block content %}
-<div class="container mx-auto px-6 py-8">
-    <div class="bg-white rounded-xl shadow-lg p-8 max-w-4xl mx-auto">
-        <h1 class="text-3xl font-bold mb-6 text-gray-800">Registrar Médico</h1>
-        <form action="/admin/medicos/guardar" method="POST">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block mb-2 font-semibold">Usuario Médico</label>
-                    <select name="id_usuario" class="w-full border rounded-lg p-3" required>
-                        <option value="">Seleccione un usuario</option>
-                        {% for usuario in usuarios %}
-                        <option value="{{ usuario[0] }}">{{ usuario[1] }} {{ usuario[2] }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div>
-                    <label class="block mb-2 font-semibold">Especialidad</label>
-                    <select name="id_especialidad" class="w-full border rounded-lg p-3" required>
-                        <option value="">Seleccione especialidad</option>
-                        {% for especialidad in especialidades %}
-                        <option value="{{ especialidad[0] }}">{{ especialidad[1] }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div>
-                    <label class="block mb-2 font-semibold">Consultorio</label>
-                    <select name="id_consultorio" class="w-full border rounded-lg p-3" required>
-                        <option value="">Seleccione consultorio</option>
-                        {% for consultorio in consultorios %}
-                        <option value="{{ consultorio[0] }}">{{ consultorio[1] }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div>
-                    <label class="block mb-2 font-semibold">CMP</label>
-                    <input type="text" name="cmp" class="w-full border rounded-lg p-3" placeholder="CMP del médico" required>
-                </div>
-            </div>
-            <div class="mt-8 flex gap-4">
-                <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-lg font-semibold">Guardar Médico</button>
-                <a href="/admin/medicos" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg">Cancelar</a>
-            </div>
-        </form>
-    </div>
+<div class="max-w-3xl mx-auto px-4 py-8">
+  <p class="text-xs text-gray-400 mb-4"><a href="/dashboard/admin" class="hover:text-amber-500">Panel</a> › <a href="/admin/medicos" class="hover:text-amber-500">Médicos</a> › Nuevo</p>
+  <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+    <div class="bg-slate-800 text-white px-6 py-4 flex items-center gap-3"><span class="text-xl">🩺</span><h1 class="text-lg font-black">Registrar Médico</h1></div>
+    <form action="/admin/medicos/guardar" method="POST" class="p-6 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">Usuario Médico</label>
+          <select name="id_usuario" required class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition">
+            <option value="">Seleccione un usuario</option>
+            {% for u in usuarios %}<option value="{{ u[0] }}">{{ u[1] }} {{ u[2] }}</option>{% endfor %}
+          </select></div>
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">Especialidad</label>
+          <select name="id_especialidad" required class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition">
+            <option value="">Seleccione especialidad</option>
+            {% for e in especialidades %}<option value="{{ e[0] }}">{{ e[1] }}</option>{% endfor %}
+          </select></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">Consultorio</label>
+          <select name="id_consultorio" required class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition">
+            <option value="">Seleccione consultorio</option>
+            {% for c in consultorios %}<option value="{{ c[0] }}">{{ c[1] }}</option>{% endfor %}
+          </select></div>
+        <div><label class="block text-sm font-semibold text-gray-700 mb-1">CMP (Código Médico)</label>
+          <input type="text" name="cmp" required placeholder="Ej: CMP-12345" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition"></div>
+      </div>
+      <div class="flex gap-3 pt-2 border-t border-gray-100">
+        <button type="submit" class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold px-6 py-2.5 rounded-xl transition shadow text-sm">💾 Guardar</button>
+        <a href="/admin/medicos" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-6 py-2.5 rounded-xl transition text-sm">Cancelar</a>
+      </div>
+    </form>
+  </div>
 </div>
 {% endblock %}
