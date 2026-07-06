@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Mis Horarios — Doctor{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs text-gray-400 mb-1">
+        <a href="/dashboard/medico" class="hover:text-amber-500">Panel</a> › Horarios
+      </p>
+      <h1 class="text-2xl font-black text-gray-800">🕒 Mis Horarios</h1>
+      <p class="text-sm text-gray-500 mt-0.5">
+        Disponibilidad de atención registrada en el sistema
+      </p>
+    </div>
+    <a href="/dashboard/medico"
+       class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-5 py-2.5
+              rounded-xl transition text-sm whitespace-nowrap">
+      ← Volver al Panel
+    </a>
+  </div>
+
+  {% if horarios %}
+  <!-- Resumen de disponibilidad -->
+  {% set disponibles = horarios | selectattr(4, 'equalto', 'DISPONIBLE') | list | length %}
+  {% set ocupados    = horarios | selectattr(4, 'equalto', 'OCUPADO')    | list | length %}
+  <div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-xl shadow p-4 border-l-4 border-green-400">
+      <p class="text-xs text-gray-500 uppercase font-semibold">Disponibles</p>
+      <p class="text-3xl font-black text-green-600">{{ disponibles }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow p-4 border-l-4 border-yellow-400">
+      <p class="text-xs text-gray-500 uppercase font-semibold">Ocupados</p>
+      <p class="text-3xl font-black text-yellow-600">{{ ocupados }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow p-4 border-l-4 border-slate-400">
+      <p class="text-xs text-gray-500 uppercase font-semibold">Total</p>
+      <p class="text-3xl font-black text-gray-800">{{ horarios|length }}</p>
+    </div>
+  </div>
+
+  <!-- Tabla de horarios -->
+  <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-slate-800 text-white text-xs uppercase">
+            <th class="px-4 py-3 text-left">#</th>
+            <th class="px-4 py-3 text-left">Fecha</th>
+            <th class="px-4 py-3 text-left">Hora Inicio</th>
+            <th class="px-4 py-3 text-left">Hora Fin</th>
+            <th class="px-4 py-3 text-left">Duración</th>
+            <th class="px-4 py-3 text-left">Estado</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for h in horarios %}
+          <tr class="hover:bg-amber-50 transition">
+            <td class="px-4 py-3 text-gray-400 font-mono text-xs">{{ h[0] }}</td>
+            <td class="px-4 py-3 font-semibold text-gray-800 whitespace-nowrap">
+              {{ h[1] }}
+            </td>
+            <td class="px-4 py-3 font-mono text-gray-700 font-semibold">
+              🕐 {{ h[2] }}
+            </td>
+            <td class="px-4 py-3 font-mono text-gray-700 font-semibold">
+              🕓 {{ h[3] }}
+            </td>
+            <td class="px-4 py-3 text-gray-500 text-xs">
+              {{ h[2] }} – {{ h[3] }}
+            </td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                {% if h[4]=='DISPONIBLE' %}bg-green-100  text-green-700
+                {% elif h[4]=='OCUPADO'  %}bg-yellow-100 text-yellow-700
+                {% else                  %}bg-red-100    text-red-700{% endif %}">
+                {{ h[4] }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="px-4 py-3 bg-gray-50 border-t text-xs text-gray-500">
+      {{ horarios|length }} horario(s) registrados ·
+      Para modificarlos contacta al administrador
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Estado vacío -->
+  <div class="bg-white rounded-xl shadow p-16 text-center">
+    <div class="text-6xl mb-4">🗓️</div>
+    <h2 class="text-xl font-black text-gray-800 mb-2">Sin horarios registrados</h2>
+    <p class="text-gray-500 text-sm max-w-sm mx-auto">
+      El administrador del hospital debe registrar tu disponibilidad
+      para que los pacientes puedan reservar citas contigo.
+    </p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

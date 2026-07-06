@@ -1,95 +1,202 @@
 {% extends 'base.html' %}
-
+{% block title %}Mi Historial — Paciente{% endblock %}
 {% block content %}
-<div class="container mx-auto p-8">
-    <h1 class="text-3xl font-bold mb-6">📋 Historial del Paciente</h1>
+<div class="max-w-6xl mx-auto px-4 py-8">
 
-    <div class="bg-white shadow rounded p-6 mb-8">
-        <h2 class="text-2xl font-bold mb-4">🤖 Historial de Triajes IA</h2>
-        <div class="overflow-x-auto">
-            <table class="table-auto w-full border">
-                <thead class="bg-blue-600 text-white">
-                    <tr>
-                        <th class="p-2">Fecha</th>
-                        <th class="p-2">Consulta</th>
-                        <th class="p-2">Síntomas</th>
-                        <th class="p-2">Prioridad</th>
-                        <th class="p-2">Especialidad</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for t in triajes %}
-                    <tr class="border">
-                        <td class="p-2">{{ t[0] }}</td>
-                        <td class="p-2">{{ t[1] }}</td>
-                        <td class="p-2">{{ t[2] }}</td>
-                        <td class="p-2">{{ t[3] }}</td>
-                        <td class="p-2">{{ t[4] }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div>
+      <p class="text-xs text-gray-400 mb-1">
+        <a href="/dashboard/paciente" class="hover:text-amber-500">Panel</a> › Historial
+      </p>
+      <h1 class="text-2xl font-black text-gray-800">📖 Mi Historial Médico</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Registro completo de triajes, citas y atenciones</p>
+    </div>
+    <a href="/chatbot"
+       class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold px-5 py-2.5
+              rounded-xl shadow transition text-sm whitespace-nowrap">
+      🤖 Nuevo Triaje IA
+    </a>
+  </div>
+
+  <!-- ── SECCIÓN 1: Historial Clínico ─────────────────────────────────── -->
+  <section class="mb-8">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="w-1 h-6 bg-purple-500 rounded-full"></div>
+      <h2 class="text-lg font-black text-gray-800">🩺 Historial Clínico</h2>
+      <span class="bg-purple-100 text-purple-700 text-xs font-bold px-2 py-0.5 rounded-full">
+        {{ historial_medico|length }}
+      </span>
     </div>
 
-    <div class="bg-white shadow rounded p-6 mb-8">
-        <h2 class="text-2xl font-bold mb-4">📅 Historial de Citas</h2>
-        <div class="overflow-x-auto">
-            <table class="table-auto w-full border">
-                <thead class="bg-green-600 text-white">
-                    <tr>
-                        <th class="p-2">Fecha</th>
-                        <th class="p-2">Hora</th>
-                        <th class="p-2">Médico</th>
-                        <th class="p-2">Especialidad</th>
-                        <th class="p-2">Motivo</th>
-                        <th class="p-2">Estado</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for c in citas %}
-                    <tr class="border">
-                        <td class="p-2">{{ c[1] }}</td>
-                        <td class="p-2">{{ c[2] }}</td>
-                        <td class="p-2">{{ c[5] }}</td>
-                        <td class="p-2">{{ c[6] }}</td>
-                        <td class="p-2">{{ c[4] }}</td>
-                        <td class="p-2">{{ c[3] }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    {% if historial_medico %}
+    <div class="space-y-4">
+      {% for h in historial_medico %}
+      <div class="bg-white rounded-xl shadow border-l-4 border-purple-400 p-5">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+          <div>
+            <p class="text-xs text-gray-400 font-semibold uppercase">Cita #{{ h[0] }}</p>
+          </div>
+          {% if h[4] %}
+          <div class="flex items-center gap-1">
+            {% for i in range(5) %}
+            <span class="text-{{ 'amber' if i < h[4] else 'gray' }}-400 text-lg">
+              {{ '★' if i < h[4] else '☆' }}
+            </span>
+            {% endfor %}
+          </div>
+          {% endif %}
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="bg-purple-50 rounded-lg p-3">
+            <p class="text-xs font-bold text-purple-700 uppercase mb-1">Diagnóstico</p>
+            <p class="text-gray-700 leading-relaxed">{{ h[1] or 'No registrado' }}</p>
+          </div>
+          <div class="bg-blue-50 rounded-lg p-3">
+            <p class="text-xs font-bold text-blue-700 uppercase mb-1">Tratamiento</p>
+            <p class="text-gray-700 leading-relaxed">{{ h[2] or 'No registrado' }}</p>
+          </div>
+        </div>
+        {% if h[3] %}
+        <div class="mt-3 bg-gray-50 rounded-lg p-3 text-sm">
+          <p class="text-xs font-bold text-gray-500 uppercase mb-1">Observaciones</p>
+          <p class="text-gray-600">{{ h[3] }}</p>
+        </div>
+        {% endif %}
+        {% if h[5] %}
+        <div class="mt-3 bg-amber-50 rounded-lg p-3 text-sm">
+          <p class="text-xs font-bold text-amber-700 uppercase mb-1">💬 Tu comentario</p>
+          <p class="text-gray-600 italic">"{{ h[5] }}"</p>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-xl shadow p-10 text-center text-gray-400">
+      <div class="text-4xl mb-2">🩺</div>
+      <p class="font-semibold">Sin atenciones médicas registradas</p>
+      <p class="text-xs mt-1">Las atenciones aparecerán aquí después de ser atendido</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ── SECCIÓN 2: Historial de Citas ─────────────────────────────────── -->
+  <section class="mb-8">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="w-1 h-6 bg-green-500 rounded-full"></div>
+      <h2 class="text-lg font-black text-gray-800">📅 Historial de Citas</h2>
+      <span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">
+        {{ citas|length }}
+      </span>
     </div>
 
-    <div class="bg-white shadow rounded p-6">
-        <h2 class="text-2xl font-bold mb-4">🩺 Historial Clínico</h2>
-        <div class="overflow-x-auto">
-            <table class="table-auto w-full border">
-                <thead class="bg-purple-600 text-white">
-                    <tr>
-                        <th class="p-2">Cita</th>
-                        <th class="p-2">Diagnóstico</th>
-                        <th class="p-2">Tratamiento</th>
-                        <th class="p-2">Observaciones</th>
-                        <th class="p-2">Calificación</th>
-                        <th class="p-2">Comentarios</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for h in historial_medico %}
-                    <tr class="border">
-                        <td class="p-2">{{ h[0] }}</td>
-                        <td class="p-2">{{ h[1] }}</td>
-                        <td class="p-2">{{ h[2] }}</td>
-                        <td class="p-2">{{ h[3] }}</td>
-                        <td class="p-2">{{ h[4] }}</td>
-                        <td class="p-2">{{ h[5] }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+    {% if citas %}
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-slate-800 text-white text-xs uppercase">
+              <th class="px-4 py-3 text-left">Fecha</th>
+              <th class="px-4 py-3 text-left">Hora</th>
+              <th class="px-4 py-3 text-left">Médico</th>
+              <th class="px-4 py-3 text-left">Especialidad</th>
+              <th class="px-4 py-3 text-left">Motivo</th>
+              <th class="px-4 py-3 text-left">Estado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for c in citas %}
+            <tr class="hover:bg-amber-50 transition">
+              <td class="px-4 py-3 font-medium text-gray-800 whitespace-nowrap">
+                {{ c[1] }}
+              </td>
+              <td class="px-4 py-3 font-mono text-gray-600">{{ c[2] }}</td>
+              <td class="px-4 py-3 font-semibold text-gray-800">{{ c[5] }}</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
+                  {{ c[6] }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-gray-500 text-xs max-w-xs truncate">{{ c[4] or '—' }}</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                  {% if c[3]=='PENDIENTE'   %}bg-yellow-100 text-yellow-700
+                  {% elif c[3]=='CONFIRMADA' %}bg-blue-100   text-blue-700
+                  {% elif c[3]=='ATENDIDA'   %}bg-green-100  text-green-700
+                  {% else                     %}bg-red-100    text-red-700{% endif %}">
+                  {{ c[3] }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
+    {% else %}
+    <div class="bg-white rounded-xl shadow p-10 text-center text-gray-400">
+      <div class="text-4xl mb-2">📅</div>
+      <p class="font-semibold">Sin citas registradas</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ── SECCIÓN 3: Triajes IA ──────────────────────────────────────────── -->
+  <section class="mb-8">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="w-1 h-6 bg-blue-500 rounded-full"></div>
+      <h2 class="text-lg font-black text-gray-800">🤖 Historial de Triajes IA</h2>
+      <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full">
+        {{ triajes|length }}
+      </span>
+    </div>
+
+    {% if triajes %}
+    <div class="space-y-3">
+      {% for t in triajes %}
+      <div class="bg-white rounded-xl shadow p-5 border-l-4
+        {% if t[3]=='CRITICA' %}border-red-500
+        {% elif t[3]=='ALTA'  %}border-orange-500
+        {% elif t[3]=='MEDIA' %}border-yellow-400
+        {% else               %}border-green-400{% endif %}">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <p class="text-xs text-gray-400 font-mono">{{ t[0] }}</p>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold
+              {% if t[3]=='CRITICA' %}bg-red-100    text-red-700
+              {% elif t[3]=='ALTA'  %}bg-orange-100 text-orange-700
+              {% elif t[3]=='MEDIA' %}bg-yellow-100 text-yellow-700
+              {% else               %}bg-green-100  text-green-700{% endif %}">
+              {{ t[3] }}
+            </span>
+            {% if t[4] %}
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
+              → {{ t[4] }}
+            </span>
+            {% endif %}
+          </div>
+        </div>
+        {% if t[2] %}
+        <p class="text-xs text-gray-500 bg-gray-50 rounded-lg p-2">
+          <span class="font-bold text-gray-600">Síntomas:</span> {{ t[2] }}
+        </p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-xl shadow p-10 text-center text-gray-400">
+      <div class="text-4xl mb-2">🤖</div>
+      <p class="font-semibold">Sin triajes realizados</p>
+      <a href="/chatbot"
+         class="inline-block mt-4 bg-[#D1A93E] hover:bg-yellow-500 text-white
+                font-bold px-5 py-2 rounded-xl text-sm transition">
+        Realizar primer triaje
+      </a>
+    </div>
+    {% endif %}
+  </section>
+
 </div>
-{% endblock %}s
+{% endblock %}

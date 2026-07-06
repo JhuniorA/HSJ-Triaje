@@ -1,54 +1,60 @@
 {% extends 'base.html' %}
+{% block title %}Disponibilidad — Admin{% endblock %}
 {% block content %}
-<div class="container mx-auto px-6 py-8">
-    <div class="flex justify-between items-center mb-8">
-        <div>
-            <h1 class="text-4xl font-bold text-gray-800">Disponibilidad Médica</h1>
-            <p class="text-gray-600 mt-2">Gestión de horarios médicos</p>
-        </div>
-        <div class="flex gap-3">
-            <a href="/dashboard/admin" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-3 rounded-xl transition">← Regresar</a>
-            <a href="/admin/disponibilidad/nueva" class="bg-yellow-500 hover:bg-yellow-600 text-white px-5 py-3 rounded-xl font-semibold transition">+ Nuevo Horario</a>
-        </div>
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs text-gray-400 mb-1"><a href="/dashboard/admin" class="hover:text-amber-500">Panel</a> › Disponibilidad</p>
+      <h1 class="text-2xl font-black text-gray-800">🕒 Disponibilidad Médica</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Horarios de atención por médico</p>
     </div>
-    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-        <table class="w-full">
-            <thead class="bg-gray-800 text-white">
-                <tr>
-                    <th class="p-4 text-left">ID</th>
-                    <th class="p-4 text-left">Médico</th>
-                    <th class="p-4 text-left">Fecha</th>
-                    <th class="p-4 text-left">Inicio</th>
-                    <th class="p-4 text-left">Fin</th>
-                    <th class="p-4 text-left">Estado</th>
-                    <th class="p-4 text-center">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for d in disponibilidad %}
-                <tr class="border-b hover:bg-gray-50">
-                    <td class="p-4">{{ d[0] }}</td>
-                    <td class="p-4">{{ d[2] }} {{ d[3] }}</td>
-                    <td class="p-4">{{ d[4] }}</td>
-                    <td class="p-4">{{ d[5] }}</td>
-                    <td class="p-4">{{ d[6] }}</td>
-                    <td class="p-4">
-                        {% if d[7] == 'DISPONIBLE' %}
-                        <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">DISPONIBLE</span>
-                        {% elif d[7] == 'OCUPADO' %}
-                        <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-semibold">OCUPADO</span>
-                        {% else %}
-                        <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">INACTIVO</span>
-                        {% endif %}
-                    </td>
-                    <td class="p-4 text-center">
-                        <a href="/admin/disponibilidad/editar/{{ d[0] }}" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg text-sm">Editar</a>
-                        <a href="/admin/disponibilidad/eliminar/{{ d[0] }}" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm" onclick="return confirm('¿Eliminar horario?')">Eliminar</a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <a href="/admin/disponibilidad/nueva" class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold px-5 py-2.5 rounded-xl shadow transition text-sm whitespace-nowrap">+ Nuevo Horario</a>
+  </div>
+  <div class="bg-white rounded-xl shadow p-4 mb-4">
+    <input type="text" id="buscar" placeholder="🔍  Buscar por médico o fecha..." oninput="filtrarTabla()" class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+  </div>
+  <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm" id="tabla">
+        <thead><tr class="bg-slate-800 text-white text-xs uppercase">
+          <th class="px-4 py-3 text-left">#</th>
+          <th class="px-4 py-3 text-left">Médico</th>
+          <th class="px-4 py-3 text-left">Fecha</th>
+          <th class="px-4 py-3 text-left">Inicio</th>
+          <th class="px-4 py-3 text-left">Fin</th>
+          <th class="px-4 py-3 text-left">Estado</th>
+          <th class="px-4 py-3 text-center">Acciones</th>
+        </tr></thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for d in disponibilidad %}
+          <tr class="hover:bg-amber-50 transition fila">
+            <td class="px-4 py-3 text-gray-400 font-mono text-xs">{{ d[0] }}</td>
+            <td class="px-4 py-3 font-semibold text-gray-800">{{ d[2] }} {{ d[3] }}</td>
+            <td class="px-4 py-3 text-gray-600">{{ d[4] }}</td>
+            <td class="px-4 py-3 text-gray-600 font-mono">{{ d[5] }}</td>
+            <td class="px-4 py-3 text-gray-600 font-mono">{{ d[6] }}</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                {% if d[7]=='DISPONIBLE' %}bg-green-100 text-green-700
+                {% elif d[7]=='OCUPADO' %}bg-yellow-100 text-yellow-700
+                {% else %}bg-red-100 text-red-700{% endif %}">
+                {{ d[7] }}
+              </span>
+            </td>
+            <td class="px-4 py-3"><div class="flex justify-center gap-2">
+              <a href="/admin/disponibilidad/editar/{{ d[0] }}" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">✏️ Editar</a>
+              <button onclick="confirmarEliminar('/admin/disponibilidad/eliminar/{{ d[0] }}','este horario')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">🗑 Eliminar</button>
+            </div></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center py-12 text-gray-400"><div class="text-4xl mb-2">🕒</div><p>No hay horarios registrados</p></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
+    <div class="px-4 py-3 bg-gray-50 border-t text-xs text-gray-500">{{ disponibilidad|length }} horario(s) en total</div>
+  </div>
 </div>
+{% include 'admin/_modal_eliminar.html' %}
+<script>function filtrarTabla(){const q=document.getElementById('buscar').value.toLowerCase();document.querySelectorAll('.fila').forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';});}</script>
 {% endblock %}

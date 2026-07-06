@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for, session, flash, send_file
+from flask import Flask, render_template, request, jsonify, redirect, url_for, session, flash, send_file, Blueprint
 from werkzeug.security import generate_password_hash, check_password_hash
 from connection import get_connection
 from datetime import datetime
@@ -9,13 +9,21 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.chart import BarChart, PieChart, Reference
 import oracledb
+import random
+import string
+from datetime import datetime, timedelta
 
 # ── Módulos propios ────────────────────────────────────────────────────────────
 from auth import login_required, role_required, admin_required, medico_required, paciente_required
 from ia.motor_triaje import analizar_triaje, guardar_triaje_clob
 
+
 # ──────────────────────────────────────────────────────────────────────────────
 app = Flask(__name__)
+# ==========================================
+# RECUPERACIÓN DE CONTRASEÑA
+# ==========================================
+
 app.secret_key = "HospitalSanJose2026"
 
 
@@ -40,6 +48,7 @@ def _mensaje_oracle(db_error: oracledb.DatabaseError) -> str:
 # ══════════════════════════════════════════════════════════════════════════════
 # PÁGINAS PÚBLICAS
 # ══════════════════════════════════════════════════════════════════════════════
+
 
 @app.route('/')
 def index():
@@ -102,7 +111,7 @@ def registro():
             cursor.execute("""
                 INSERT INTO usuario
                     (nombres, apellidos, correo, clave, telefono,
-                     tipo_usuario, estado, fecha_registro)
+                        tipo_usuario, estado, fecha_registro)
                 VALUES
                     (:1, :2, :3, :4, :5, 'PACIENTE', 'ACTIVO', SYSTIMESTAMP)
             """, [nombres, apellidos, correo, clave_hash, telefono])
@@ -116,13 +125,15 @@ def registro():
             cursor.execute("""
                 INSERT INTO paciente
                     (id_usuario, dni, fecha_nacimiento, sexo,
-                     direccion, tipo_seguro, nro_seguro)
+                        direccion, tipo_seguro, nro_seguro)
                 VALUES
                     (:1, :2, TO_DATE(:3,'YYYY-MM-DD'), :4, :5, :6, :7)
             """, [id_usuario, dni, fecha_nacimiento, sexo,
-                  direccion, tipo_seguro, nro_seguro])
+                    direccion, tipo_seguro, nro_seguro])
 
             conn.commit()
+            registrar_log('REGISTRO_PACIENTE', id_usuario=id_usuario,
+                          detalle=f'Correo: {correo}')
             flash("Registro exitoso. Ahora puedes iniciar sesión.", "success")
             return redirect('/login')
 
@@ -170,6 +181,8 @@ def validar_login():
             session['nombre']     = fila[1]
             session['rol']        = fila[2]
 
+            registrar_log('LOGIN_EXITOSO', id_usuario=fila[0],
+                          detalle=f'Rol: {fila[2]}')
             flash(f"¡Bienvenido de nuevo, {fila[1]}!", "success")
 
             if fila[2] == 'PACIENTE':
@@ -179,6 +192,8 @@ def validar_login():
             elif fila[2] == 'ADMIN':
                 return redirect('/dashboard/admin')
 
+        registrar_log('LOGIN_FALLIDO', id_usuario=None,
+                      detalle=f'Correo: {correo}')
         return render_template(
             'public/login.html',
             error='Correo o contraseña incorrectos.'
@@ -192,7 +207,7 @@ def validar_login():
         return redirect('/login')
     finally:
         if conn: conn.close()
-
+        
 
 @app.route('/logout')
 def logout():
@@ -255,15 +270,31 @@ def dashboard(perfil):
                 FETCH FIRST 1 ROWS ONLY
             """, [id_paciente])
             ut = cursor.fetchone()
-            prioridad_actual = ut[0] if ut else "Sin registros"
+            prioridad_actual = ut[0] if ut else "BAJA"
 
             cursor.execute("""
                 SELECT fecha_cita, hora_cita FROM cita
-                WHERE id_paciente = :1
+                WHERE id_paciente = :1 AND estado NOT IN ('CANCELADA','ATENDIDA')
                 ORDER BY fecha_cita ASC
                 FETCH FIRST 1 ROWS ONLY
             """, [id_paciente])
             proxima_cita = cursor.fetchone()
+
+            # Estados de citas para barra de progreso
+            cursor.execute("""
+                SELECT estado, COUNT(*) FROM cita
+                WHERE id_paciente = :1
+                GROUP BY estado ORDER BY COUNT(*) DESC
+            """, [id_paciente])
+            estados_citas = cursor.fetchall()
+
+            # Tipo de seguro
+            cursor.execute(
+                "SELECT tipo_seguro FROM paciente WHERE id_paciente = :1",
+                [id_paciente]
+            )
+            ts = cursor.fetchone()
+            tipo_seguro = ts[0] if ts else 'PARTICULAR'
 
             return render_template(
                 'paciente/dashboard.html',
@@ -272,7 +303,10 @@ def dashboard(perfil):
                 total_historial=total_historial,
                 total_triajes=total_triajes,
                 prioridad_actual=prioridad_actual,
-                proxima_cita=proxima_cita
+                proxima_cita=proxima_cita,
+                estados_citas=estados_citas,
+                tipo_seguro=tipo_seguro,
+                fecha_hoy=datetime.now().strftime('%d/%m/%Y')
             )
         except oracledb.DatabaseError as e:
             flash(_mensaje_oracle(e), 'danger')
@@ -316,12 +350,41 @@ def dashboard(perfil):
             )
             atendidas = cursor.fetchone()[0]
 
+            cursor.execute(
+                "SELECT COUNT(*) FROM cita WHERE id_medico=:1 AND estado='CANCELADA'",
+                [id_medico]
+            )
+            canceladas = cursor.fetchone()[0]
+
+            cursor.execute(
+                "SELECT COUNT(*) FROM cita WHERE id_medico=:1 AND estado='CONFIRMADA'",
+                [id_medico]
+            )
+            confirmadas = cursor.fetchone()[0]
+
+            # Citas de hoy
+            cursor.execute("""
+                SELECT c.id_cita, c.fecha_cita, c.hora_cita,
+                       u.nombres || ' ' || u.apellidos, p.dni, c.motivo, c.estado
+                FROM cita c
+                JOIN paciente p ON c.id_paciente = p.id_paciente
+                JOIN usuario u  ON p.id_usuario = u.id_usuario
+                WHERE c.id_medico = :1
+                  AND TRUNC(c.fecha_cita) = TRUNC(SYSDATE)
+                ORDER BY c.hora_cita
+            """, [id_medico])
+            citas_hoy = cursor.fetchall()
+
             return render_template(
                 'doctor/dashboard.html',
                 nombre=session['nombre'],
                 total_citas=total_citas,
                 pendientes=pendientes,
-                atendidas=atendidas
+                atendidas=atendidas,
+                canceladas=canceladas,
+                confirmadas=confirmadas,
+                citas_hoy=citas_hoy,
+                fecha_hoy=datetime.now().strftime('%d/%m/%Y')
             )
         except oracledb.DatabaseError as e:
             flash(_mensaje_oracle(e), 'danger')
@@ -345,6 +408,52 @@ def dashboard(perfil):
             total_citas = cursor.fetchone()[0]
             cursor.execute("SELECT COUNT(*) FROM triaje_chatbot")
             total_triajes = cursor.fetchone()[0]
+            cursor.execute("SELECT COUNT(*) FROM factura")
+            total_facturas = cursor.fetchone()[0]
+
+            # Citas de hoy
+            cursor.execute("""
+                SELECT COUNT(*) FROM cita
+                WHERE TRUNC(fecha_cita) = TRUNC(SYSDATE)
+            """)
+            citas_hoy = cursor.fetchone()[0]
+
+            cursor.execute("""
+                SELECT COUNT(*) FROM cita
+                WHERE TRUNC(fecha_cita) = TRUNC(SYSDATE) AND estado='PENDIENTE'
+            """)
+            citas_hoy_pendientes = cursor.fetchone()[0]
+
+            cursor.execute("""
+                SELECT COUNT(*) FROM cita
+                WHERE TRUNC(fecha_cita) = TRUNC(SYSDATE) AND estado='ATENDIDA'
+            """)
+            citas_hoy_atendidas = cursor.fetchone()[0]
+
+            # Triajes urgentes
+            cursor.execute("""
+                SELECT COUNT(*) FROM triaje_chatbot
+                WHERE UPPER(prioridad_ia) IN ('ALTA','CRITICA')
+            """)
+            total_triajes_urgentes = cursor.fetchone()[0]
+
+            # Estados de citas para gráfico de barras
+            cursor.execute("""
+                SELECT estado, COUNT(*) FROM cita
+                GROUP BY estado ORDER BY COUNT(*) DESC
+            """)
+            estados_rows = cursor.fetchall()
+            estados_labels = [r[0] for r in estados_rows]
+            estados_datos  = [r[1] for r in estados_rows]
+
+            # Facturas por cobertura para gráfico doughnut
+            cursor.execute("""
+                SELECT estado, COUNT(*) FROM factura
+                GROUP BY estado ORDER BY COUNT(*) DESC
+            """)
+            fact_rows = cursor.fetchall()
+            facturas_labels = [r[0] for r in fact_rows]
+            facturas_datos  = [r[1] for r in fact_rows]
 
             return render_template(
                 'admin/dashboard.html',
@@ -352,7 +461,17 @@ def dashboard(perfil):
                 total_usuarios=total_usuarios,
                 total_medicos=total_medicos,
                 total_citas=total_citas,
-                total_triajes=total_triajes
+                total_triajes=total_triajes,
+                total_facturas=total_facturas,
+                citas_hoy=citas_hoy,
+                citas_hoy_pendientes=citas_hoy_pendientes,
+                citas_hoy_atendidas=citas_hoy_atendidas,
+                total_triajes_urgentes=total_triajes_urgentes,
+                estados_labels=estados_labels,
+                estados_datos=estados_datos,
+                facturas_labels=facturas_labels,
+                facturas_datos=facturas_datos,
+                fecha_hoy=datetime.now().strftime('%d/%m/%Y')
             )
         except oracledb.DatabaseError as e:
             flash(_mensaje_oracle(e), 'danger')
@@ -539,6 +658,12 @@ def cancelar_cita(id_cita):
         """, [cita[0], cita[1], cita[2]])
 
         conn.commit()
+        registrar_log('CANCELAR_CITA', detalle=f'ID cita: {id_cita}')
+        crear_notificacion(
+            session['id_usuario'],
+            f'❌ Tu cita #{id_cita} fue cancelada.',
+            'cancelacion'
+        )
         flash("Cita cancelada correctamente.", "success")
         return redirect('/mis-citas')
 
@@ -772,7 +897,13 @@ def confirmar_cita():
                monto_cubierto, monto_paciente, estado_factura))
 
         conn.commit()
-
+        registrar_log('CREAR_CITA',
+                      detalle=f'ID cita: {id_cita} | Médico: {id_medico} | Monto: {monto_total}')
+        crear_notificacion(
+            session['id_usuario'],
+            f'✅ Tu cita fue registrada. Monto a pagar: S/. {monto_paciente:.2f}',
+            'cita'
+        )
         flash(
             f'¡Cita registrada! '
             f'Monto cubierto por seguro: S/. {monto_cubierto:.2f} — '
@@ -964,6 +1095,12 @@ def guardar_atencion():
         )
 
         conn.commit()
+        registrar_log('REGISTRAR_ATENCION', detalle=f'ID cita: {id_cita}')
+        crear_notificacion(
+            session['id_usuario'],
+            f'📋 Atención de la cita #{id_cita} registrada correctamente.',
+            'info'
+        )
         flash("Atención registrada exitosamente.", "success")
         return redirect('/doctor/citas')
 
@@ -1044,6 +1181,12 @@ def guardar_usuario():
             VALUES (:1, :2, :3, :4, :5, :6, 'ACTIVO')
         """, (nombres, apellidos, correo, clave_hash, telefono, tipo_usuario))
         conn.commit()
+        registrar_log('CREAR_USUARIO', detalle=f'Correo: {correo} | Rol: {tipo_usuario}')
+        crear_notificacion(
+            session['id_usuario'],
+            f'👤 Usuario {nombres} {apellidos} ({tipo_usuario}) creado correctamente.',
+            'admin'
+        )
         flash('Usuario creado correctamente.', 'success')
         return redirect('/admin/usuarios')
 
@@ -1141,6 +1284,7 @@ def eliminar_usuario(id_usuario):
         cursor = conn.cursor()
         cursor.execute("DELETE FROM usuario WHERE id_usuario = :1", [id_usuario])
         conn.commit()
+        registrar_log('ELIMINAR_USUARIO', detalle=f'ID eliminado: {id_usuario}')
         flash('Usuario eliminado correctamente.', 'success')
         return redirect('/admin/usuarios')
     except oracledb.DatabaseError as e:
@@ -2033,6 +2177,7 @@ def anular_factura(id_factura):
             WHERE id_factura = :1
         """, [id_factura])
         conn.commit()
+        registrar_log('ANULAR_FACTURA', detalle=f'ID factura: {id_factura}')
         flash('Factura anulada correctamente.', 'success')
         return redirect('/admin/facturas')
     except oracledb.DatabaseError as e:
@@ -2488,6 +2633,21 @@ def exportar_excel():
     finally:
         if conn: conn.close()
 
+# ===============================
+# BLUEPRINTS
+# ===============================
+
+from routes.recuperar import recuperar_bp
+app.register_blueprint(recuperar_bp)
+
+from routes.perfil import perfil_bp
+app.register_blueprint(perfil_bp)
+
+from routes.auditoria import auditoria_bp, registrar_log
+app.register_blueprint(auditoria_bp)
+
+from routes.notificaciones import notif_bp, crear_notificacion
+app.register_blueprint(notif_bp)
 
 # ══════════════════════════════════════════════════════════════════════════════
 # INICIO
