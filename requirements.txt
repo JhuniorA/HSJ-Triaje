@@ -1,0 +1,12 @@
+Flask
+oracledb
+python-dotenv
+Werkzeug
+reportlab
+openpyxl
+
+# Motor de Triaje Inteligente (ia/)
+scikit-learn
+joblib
+openai 
+pandas

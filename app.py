@@ -2649,9 +2649,12 @@ app.register_blueprint(auditoria_bp)
 from routes.notificaciones import notif_bp, crear_notificacion
 app.register_blueprint(notif_bp)
 
+from routes.sqlgpt import sqlgpt_bp
+app.register_blueprint(sqlgpt_bp)
 # ══════════════════════════════════════════════════════════════════════════════
 # INICIO
 # ══════════════════════════════════════════════════════════════════════════════
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
+    
