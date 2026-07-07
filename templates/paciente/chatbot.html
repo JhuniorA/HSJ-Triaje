@@ -172,16 +172,17 @@ function escapeHtml(s) {
           .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
-function appendBot(html, prioridad = null) {
+function appendBot(html, prioridad = null, confianza = null) {
   const colores = {
     BAJA:   'bg-green-50 border-green-200 text-green-800',
     MEDIA:  'bg-yellow-50 border-yellow-200 text-yellow-800',
     ALTA:   'bg-orange-50 border-orange-200 text-orange-800',
     CRITICA:'bg-red-50 border-red-200 text-red-800'
   };
+  const pctTexto = (confianza !== null && confianza > 0) ? ` · confianza IA: ${Math.round(confianza * 100)}%` : '';
   const badge = prioridad ? `
     <div class="mt-2 px-3 py-1.5 rounded-lg border text-xs font-bold ${colores[prioridad] || colores['BAJA']}">
-      ⚡ Prioridad: ${prioridad} → ${estado.nombre_especialidad}
+      ⚡ Prioridad: ${prioridad} → ${estado.nombre_especialidad}${pctTexto}
     </div>` : '';
 
   chatBox().insertAdjacentHTML('beforeend', `
@@ -239,11 +240,19 @@ async function enviarMensaje() {
   input.value = '';
   setLoading(true);
 
+  // Historial de mensajes previos del PACIENTE en esta sesión: se envía
+  // como contexto adicional para que el modelo de IA clasifique mejor
+  // conforme la conversación avanza, en vez de analizar cada mensaje aislado.
+  const historial = estado.mensajes
+    .filter(m => m.rol === 'user')
+    .map(m => m.texto)
+    .join('. ');
+
   try {
     const res  = await fetch('/procesar_triaje', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mensaje })
+      body: JSON.stringify({ mensaje, historial })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
@@ -255,7 +264,7 @@ async function enviarMensaje() {
       estado.interacciones++;
       estado.mensajes.push({ rol: 'bot', texto: data.respuesta_bot });
 
-      appendBot(data.respuesta_bot, data.prioridad);
+      appendBot(data.respuesta_bot, data.prioridad, data.confianza);
       actualizarBadgePrioridad(data.prioridad);
 
       if (estado.interacciones >= 1) {
