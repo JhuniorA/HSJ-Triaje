@@ -20,6 +20,7 @@ en vez de una respuesta binaria de "coincide o no coincide".
 """
 
 import os
+import re
 import json
 import oracledb
 import joblib
@@ -68,8 +69,13 @@ def _extraer_sintomas_detectados(texto_normalizado: str):
     for _, info in base.items():
         for sintoma in info.get('palabras', []):
             sintoma_norm = normalizar(sintoma)
-            if sintoma_norm and sintoma_norm in texto_normalizado:
-                idx = texto_normalizado.find(sintoma_norm)
+            if not sintoma_norm:
+                continue
+            # \b = límite de palabra real, evita que "tos" coincida
+            # dentro de "vomitos" (bug del matching por substring plano).
+            match = re.search(r'\b' + re.escape(sintoma_norm) + r'\b', texto_normalizado)
+            if match:
+                idx = match.start()
                 prefijo = texto_normalizado[:idx].split()[-3:]
                 if 'no' in prefijo or 'sin' in prefijo:
                     continue  # negado, se ignora
@@ -142,10 +148,19 @@ def analizar_triaje(mensaje: str, historial: str = ""):
     elif sintomas_detectados:
         lista = ", ".join(f"<strong>{s}</strong>" for s in sintomas_detectados[:4])
         pct = f"{confianza:.0%}" if confianza else "moderada"
-        respuesta_bot = (
-            f"He detectado: {lista}. Según el análisis, te recomiendo "
-            f"<strong>{nombre_especialidad}</strong> (confianza del modelo: {pct})."
-        )
+        UMBRAL_CONFIANZA_BAJA = 0.35
+        if confianza and confianza < UMBRAL_CONFIANZA_BAJA:
+            respuesta_bot = (
+                f"He detectado: {lista}, pero no tengo suficiente certeza "
+                f"({pct}) para recomendarte una especialidad todavía. "
+                f"¿Puedes contarme un poco más sobre cómo empezó y si tienes "
+                f"otras molestias asociadas?"
+            )
+        else:
+            respuesta_bot = (
+                f"He detectado: {lista}. Según el análisis, te recomiendo "
+                f"<strong>{nombre_especialidad}</strong> (confianza del modelo: {pct})."
+            )
     else:
         respuesta_bot = (
             "Entendido. Por favor, descríbeme si presentas algún otro síntoma "
