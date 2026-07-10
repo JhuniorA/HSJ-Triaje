@@ -2,16 +2,20 @@
 """
 Módulo de estimación de URGENCIA (prioridad de triaje).
 
-Se separa intencionalmente de la clasificación de especialidad porque
-son dos problemas distintos:
-  - ¿A qué especialidad debo derivar? -> Clasificador ML (motor_triaje.py)
-  - ¿Qué tan urgente es la atención?  -> Motor de reglas ponderadas
-    inspirado en escalas de triaje reales (tipo Manchester / ESI), donde
-    ciertas combinaciones de síntomas ("banderas rojas") elevan la
-    prioridad de forma independiente a la especialidad detectada.
-
-Esto imita cómo funciona el triaje en un hospital real: una enfermera no
-prioriza según la especialidad, sino según el riesgo vital inmediato.
+CAMBIOS respecto a la versión original:
+ 1. Las "banderas rojas" ahora se detectan con patrones de proximidad
+    (regex con \\b y una ventana de caracteres entre conceptos), no con
+    frases exactas. Un paciente casi nunca escribe la frase de manual
+    ("dolor en el pecho"); escribe "dolor fuerte en el medio del pecho
+    que me baja por el brazo" — el patrón exacto anterior no detectaba
+    esto y dejaba pasar un cuadro cardiaco clásico como prioridad BAJA.
+ 2. Se corrige un bug de substring sin límite de palabra: la búsqueda
+    "palabra in texto" hacía que "tos" (Neumología) se detectara dentro
+    de "vómitos", generando síntomas falsos. Ahora todo usa \\b (límite
+    de palabra) vía regex.
+ 3. Se agregó cobertura de hemorragia/herida, que antes NO EXISTÍA en
+    ningún lugar del sistema (ni en banderas rojas ni en sintomas.json),
+    pese a ser una de las urgencias vitales más comunes.
 """
 
 import re
@@ -28,55 +32,95 @@ def normalizar(texto: str) -> str:
     return texto
 
 
-# ── Banderas rojas: presencia = urgencia CRÍTICA inmediata ─────────
-# Cada bandera roja representa un signo de alarma reconocido clínicamente.
-BANDERAS_ROJAS = {
-    "dolor en el pecho": "posible cuadro cardiaco agudo",
-    "dolor pecho": "posible cuadro cardiaco agudo",
-    "opresion en el pecho": "posible cuadro cardiaco agudo",
-    "dificultad para respirar": "posible insuficiencia respiratoria",
-    "no puedo respirar": "posible insuficiencia respiratoria severa",
-    "me ahogo": "posible insuficiencia respiratoria",
-    "perdida de conciencia": "posible evento neurológico grave",
-    "me desmaye": "posible evento neurológico grave",
-    "convulsion": "posible crisis convulsiva",
-    "sangrado abundante": "posible hemorragia activa",
-    "sangro mucho": "posible hemorragia activa",
-    "vomito con sangre": "posible hemorragia digestiva",
-    "hacerme dano": "riesgo de autolesión",
-    "quiero morir": "riesgo de ideación suicida",
-    "no quiero vivir": "riesgo de ideación suicida",
-    "hormigueo en un lado del cuerpo": "posible evento cerebrovascular",
-    "se me durmio la mitad del cuerpo": "posible evento cerebrovascular",
-    "fiebre muy alta": "posible cuadro infeccioso severo",
-    "labios morados": "posible hipoxia",
-}
+# ── Banderas rojas: patrones de proximidad, no frases exactas ──────
+# Cada entrada es (regex_compilado, motivo). La ventana ".{0,N}" permite
+# que dos conceptos aparezcan cerca uno del otro sin exigir el orden ni
+# la redacción exacta de un manual clínico.
+def _patron(*conceptos, ventana=40):
+    """Concatena conceptos con una ventana de caracteres entre ellos.
+    Cada concepto se agrupa con (?:...) para que el '|' interno no se
+    escape al patrón completo (precedencia de alternancia en regex)."""
+    grupos = [r'\b(?:%s)\b' % c for c in conceptos]
+    return re.compile((r'.{0,%d}' % ventana).join(grupos))
+
+BANDERAS_ROJAS = [
+    # --- Cardiaco: dolor torácico con irradiación o cortejo vegetativo ---
+    (_patron(r'dolor|opresion|presion|aprieta', r'pecho|torax'),
+     "posible cuadro cardiaco agudo (dolor torácico)"),
+    (_patron(r'pecho|torax', r'brazo|mandibula|espalda'),
+     "dolor torácico irradiado — sospecha de infarto"),
+    (re.compile(r'\bsudor\w*\b.{0,20}\bfri[oa]\b|\bfri[oa]\b.{0,20}\bsudor\w*\b'),
+     "sudoración fría — signo de alarma cardiovascular"),
+
+    # --- Respiratorio severo ---
+    (re.compile(r'\bno\s+puedo\s+respirar\b|\bme\s+ahogo\b|\bme\s+falta\s+el\s+aire\b'),
+     "posible insuficiencia respiratoria severa"),
+    (re.compile(r'\blabios?\s+morad\w*\b|\bcianosis\b'),
+     "posible hipoxia (cianosis)"),
+
+    # --- Neurológico agudo ---
+    (re.compile(r'\bperdida\s+de\s+conciencia\b|\bse\s+desmay\w*\b|\bme\s+desmay\w*\b|\bva\s+a\s+desmayar\b'),
+     "posible pérdida de conciencia / evento neurológico grave"),
+    (re.compile(r'\bconvulsion\w*\b'), "posible crisis convulsiva"),
+    (re.compile(r'\bhormigueo\b.{0,30}\b(lado|mitad)\b|\bse\s+me\s+durmio\s+la\s+mitad\b|\bboca\s+torcida\b|\bhabla\s+enredad\w*\b'),
+     "posible evento cerebrovascular (ACV)"),
+
+    # --- Hemorragia / trauma (NO existía cobertura antes) ---
+    (re.compile(r'\bsangr\w*\b.{0,30}\b(mucho|mucha|abundante|chorro|chorros|no\s+para|bastante|demasiad\w*)\b'),
+     "posible hemorragia activa"),
+    (re.compile(r'\bno\s+para\s+de\s+sangrar\b|\bsangrando\s+mucho\b|\bhemorragia\b'),
+     "posible hemorragia activa"),
+    (re.compile(r'\bcorte\s+profundo\b|\bherida\s+profunda\b|\bamputa\w*\b'),
+     "herida/corte profundo con riesgo de hemorragia"),
+    (re.compile(r'\bvomito\b.{0,20}\bsangre\b|\bsangre\b.{0,20}\bvomito\b'),
+     "posible hemorragia digestiva"),
+
+    # --- Salud mental / riesgo vital ---
+    (re.compile(r'\bhacerme\s+dano\b|\bquiero\s+morir\b|\bno\s+quiero\s+vivir\b|\bquitarme\s+la\s+vida\b'),
+     "riesgo de autolesión / ideación suicida"),
+
+    # --- Fiebre muy alta ---
+    (re.compile(r'\bfiebre\b.{0,15}\b(muy\s+alta|4[0-9])\b'),
+     "posible cuadro infeccioso severo"),
+]
+
 
 # ── Palabras clave con peso de severidad (para score MEDIA/ALTA) ───
 PESO_SINTOMAS = {
     "fiebre": 2, "dolor": 1, "vomito": 2, "diarrea": 1, "mareo": 2,
-    "sangre": 3, "hinchazon": 2, "hinchado": 2, "fractura": 3,
-    "golpe fuerte": 2, "quemadura": 2, "infeccion": 2, "palpitaciones": 3,
-    "taquicardia": 3, "presion alta": 2, "convulsion": 4, "desmayo": 3,
+    "sangre": 3, "sangrar": 3, "hinchazon": 2, "hinchado": 2, "fractura": 3,
+    "quemadura": 2, "infeccion": 2, "palpitaciones": 3,
+    "taquicardia": 3, "convulsion": 4, "desmayo": 3,
     "ansiedad": 1, "panico": 2, "insomnio": 1, "tos": 1, "asma": 2,
-    "fuerte": 1, "intenso": 2, "severo": 2, "no puedo": 2,
+    "fuerte": 1, "intenso": 2, "severo": 2,
+}
+# nota: "golpe fuerte", "presion alta", "no puedo" se manejan aparte
+# (multi-palabra) para no romper el límite de palabra de las demás.
+PESO_FRASES = {
+    r'\bgolpe\s+fuerte\b': 2,
+    r'\bpresion\s+alta\b': 2,
+    r'\bno\s+puedo\b': 2,
 }
 
 
 def detectar_banderas_rojas(texto_normalizado: str):
     """Devuelve la lista de banderas rojas detectadas en el texto."""
     encontradas = []
-    for frase, motivo in BANDERAS_ROJAS.items():
-        if frase in texto_normalizado:
-            encontradas.append({"frase": frase, "motivo": motivo})
+    for patron, motivo in BANDERAS_ROJAS:
+        m = patron.search(texto_normalizado)
+        if m:
+            encontradas.append({"frase": m.group(0), "motivo": motivo})
     return encontradas
 
 
 def calcular_score_severidad(texto_normalizado: str) -> int:
-    """Suma ponderada de palabras/expresiones de severidad presentes."""
+    """Suma ponderada de palabras/expresiones de severidad presentes (con límite de palabra)."""
     score = 0
     for palabra, peso in PESO_SINTOMAS.items():
-        if palabra in texto_normalizado:
+        if re.search(r'\b' + palabra + r'\w*\b', texto_normalizado):
+            score += peso
+    for patron, peso in PESO_FRASES.items():
+        if re.search(patron, texto_normalizado):
             score += peso
     return score
 

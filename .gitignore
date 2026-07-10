@@ -1,4 +1,12 @@
-.env
+# Entornos virtuales
+.venv/
+
+# Caché compilada de Python
 __pycache__/
 *.pyc
-.venv/
+
+# Variables de entorno (¡CRÍTICO!)
+.env
+
+# Modelos entrenados de IA (Opcional, descomentar si son pesados)
+# ia/model/

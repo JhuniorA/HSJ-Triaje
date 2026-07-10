@@ -1,112 +1,279 @@
 {
-"1": {
-"nombre": "Pediatría",
-"palabras": ["niño","niña","bebé","bebe","hijo","infantil","vacunas","crecimiento"]
-},
-
-"2": {
+  "1": {
+    "nombre": "Pediatría",
+    "palabras": [
+      "niño",
+      "niña",
+      "bebé",
+      "bebe",
+      "hijo",
+      "infantil",
+      "vacunas",
+      "crecimiento"
+    ]
+  },
+  "2": {
     "nombre": "Neumología",
-    "palabras": ["tos","asma","bronquitis","pulmón","pulmon","falta de aire","respirar","dificultad respiratoria","ahogo","falta oxígeno"]
-},
-
-"3": {
+    "palabras": [
+      "tos",
+      "asma",
+      "bronquitis",
+      "pulmón",
+      "pulmon",
+      "falta de aire",
+      "respirar",
+      "dificultad respiratoria",
+      "ahogo",
+      "falta oxígeno"
+    ]
+  },
+  "3": {
     "nombre": "Medicina Física y Rehabilitación",
-    "palabras": ["rehabilitación","rehabilitacion","fisioterapia","recuperación","recuperacion","movilidad","terapia física","terapia fisica"]
-},
-
-"4": {
+    "palabras": [
+      "rehabilitación",
+      "rehabilitacion",
+      "fisioterapia",
+      "recuperación",
+      "recuperacion",
+      "movilidad",
+      "terapia física",
+      "terapia fisica"
+    ]
+  },
+  "4": {
     "nombre": "Otorrinolaringología",
-    "palabras": ["garganta","oído","oido","nariz","sinusitis","ronquera","amígdalas","amigdalas","otitis"]
-},
-
-"5": {
+    "palabras": [
+      "garganta",
+      "oído",
+      "oido",
+      "nariz",
+      "sinusitis",
+      "ronquera",
+      "amígdalas",
+      "amigdalas",
+      "otitis"
+    ]
+  },
+  "5": {
     "nombre": "Infectología",
-    "palabras": ["fiebre","virus","infección","infeccion","covid","gripe","gripa","resfrío","resfrio"]
-},
-
-"6": {
+    "palabras": [
+      "fiebre",
+      "virus",
+      "infección",
+      "infeccion",
+      "covid",
+      "gripe",
+      "gripa",
+      "resfrío",
+      "resfrio"
+    ]
+  },
+  "6": {
     "nombre": "Gastroenterología",
-    "palabras": ["diarrea","vómito","vomito","dolor abdominal","gastritis","estómago","estomago","náuseas","nauseas","colon"]
-},
-
-"7": {
+    "palabras": [
+      "diarrea",
+      "vómito",
+      "vomito",
+      "dolor abdominal",
+      "gastritis",
+      "estómago",
+      "estomago",
+      "náuseas",
+      "nauseas",
+      "colon"
+    ]
+  },
+  "7": {
     "nombre": "Endocrinología",
-    "palabras": ["diabetes","azúcar","azucar","tiroides","hormonas","insulina","glucosa"]
-},
-
-"8": {
+    "palabras": [
+      "diabetes",
+      "azúcar",
+      "azucar",
+      "tiroides",
+      "hormonas",
+      "insulina",
+      "glucosa"
+    ]
+  },
+  "8": {
     "nombre": "Medicina General",
-    "palabras": ["malestar","cansancio","fatiga","consulta médica","consulta medica","dolor general"]
-},
-
-"9": {
+    "palabras": [
+      "malestar",
+      "cansancio",
+      "fatiga",
+      "consulta médica",
+      "consulta medica",
+      "dolor general"
+    ]
+  },
+  "9": {
     "nombre": "Medicina Interna",
-    "palabras": ["adulto","hipertensión","hipertension","enfermedad crónica","enfermedad cronica","control médico"]
-},
-
-"10": {
+    "palabras": [
+      "adulto",
+      "hipertensión",
+      "hipertension",
+      "enfermedad crónica",
+      "enfermedad cronica",
+      "control médico"
+    ]
+  },
+  "10": {
     "nombre": "Traumatología",
-    "palabras": ["fractura","golpe","esguince","hueso","rodilla","tobillo","brazo roto","caída","caida","luxación","luxacion"]
-},
-
-"11": {
+    "palabras": [
+      "fractura",
+      "golpe",
+      "esguince",
+      "hueso",
+      "rodilla",
+      "tobillo",
+      "brazo roto",
+      "caída",
+      "caida",
+      "luxación",
+      "luxacion",
+      "corte",
+      "sangrado",
+      "herida abierta"
+    ]
+  },
+  "11": {
     "nombre": "Oncología",
-    "palabras": ["cáncer","cancer","tumor","quimioterapia","metástasis","metastasis"]
-},
-
-"12": {
+    "palabras": [
+      "cáncer",
+      "cancer",
+      "tumor",
+      "quimioterapia",
+      "metástasis",
+      "metastasis"
+    ]
+  },
+  "12": {
     "nombre": "Nefrología",
-    "palabras": ["riñón","riñon","orina","renal","insuficiencia renal","piedras","cálculos"]
-},
-
-"13": {
+    "palabras": [
+      "riñón",
+      "riñon",
+      "orina",
+      "renal",
+      "insuficiencia renal",
+      "piedras",
+      "cálculos"
+    ]
+  },
+  "13": {
     "nombre": "Cardiología",
-    "palabras": ["dolor pecho","palpitaciones","corazón","corazon","presión alta","presion alta","taquicardia","hipertensión"]
-},
-
-"14": {
+    "palabras": [
+      "dolor pecho",
+      "palpitaciones",
+      "corazón",
+      "corazon",
+      "presión alta",
+      "presion alta",
+      "taquicardia",
+      "hipertensión"
+    ]
+  },
+  "14": {
     "nombre": "Psiquiatría",
-    "palabras": ["ansiedad","depresión","depresion","estrés","estres","pánico","panico","insomnio"]
-},
-
-"15": {
+    "palabras": [
+      "ansiedad",
+      "depresión",
+      "depresion",
+      "estrés",
+      "estres",
+      "pánico",
+      "panico",
+      "insomnio"
+    ]
+  },
+  "15": {
     "nombre": "Cirugía General",
-    "palabras": ["apendicitis","cirugía","cirugia","hernia","operación","operacion"]
-},
-
-"16": {
+    "palabras": [
+      "apendicitis",
+      "cirugía",
+      "cirugia",
+      "hernia",
+      "operación",
+      "operacion",
+      "herida",
+      "corte profundo",
+      "hemorragia",
+      "sangrado"
+    ]
+  },
+  "16": {
     "nombre": "Cirugía Plástica",
-    "palabras": ["quemadura","reconstrucción","reconstruccion","cicatriz","cirugía estética","cirugia estetica"]
-},
-
-"17": {
+    "palabras": [
+      "quemadura",
+      "reconstrucción",
+      "reconstruccion",
+      "cicatriz",
+      "cirugía estética",
+      "cirugia estetica"
+    ]
+  },
+  "17": {
     "nombre": "Oftalmología",
-    "palabras": ["ojo","ojos","visión","vision","vista borrosa","lagrimeo","conjuntivitis"]
-},
-
-"18": {
+    "palabras": [
+      "ojo",
+      "ojos",
+      "visión",
+      "vision",
+      "vista borrosa",
+      "lagrimeo",
+      "conjuntivitis"
+    ]
+  },
+  "18": {
     "nombre": "Neurología",
-    "palabras": ["dolor cabeza","migraña","migraña","convulsión","convulsion","desmayo","mareo","hormigueo"]
-},
-
-"19": {
+    "palabras": [
+      "dolor cabeza",
+      "migraña",
+      "migraña",
+      "convulsión",
+      "convulsion",
+      "desmayo",
+      "mareo",
+      "hormigueo"
+    ]
+  },
+  "19": {
     "nombre": "Anestesiología",
-    "palabras": ["anestesia","sedación","sedacion","procedimiento quirúrgico"]
-},
-
-"20": {
+    "palabras": [
+      "anestesia",
+      "sedación",
+      "sedacion",
+      "procedimiento quirúrgico"
+    ]
+  },
+  "20": {
     "nombre": "Urología",
-    "palabras": ["orinar","próstata","prostata","ardor al orinar","infección urinaria"]
-},
-
-"21": {
+    "palabras": [
+      "orinar",
+      "próstata",
+      "prostata",
+      "ardor al orinar",
+      "infección urinaria"
+    ]
+  },
+  "21": {
     "nombre": "Ginecología",
-    "palabras": ["embarazo","menstruación","menstruacion","ovarios","flujo vaginal","dolor menstrual"]
-},
-
-"22": {
+    "palabras": [
+      "embarazo",
+      "menstruación",
+      "menstruacion",
+      "ovarios",
+      "flujo vaginal",
+      "dolor menstrual"
+    ]
+  },
+  "22": {
     "nombre": "CRED",
-    "palabras": ["crecimiento","desarrollo infantil","control infantil","vacunas","peso del niño"]
-}
-
+    "palabras": [
+      "crecimiento",
+      "desarrollo infantil",
+      "control infantil",
+      "vacunas",
+      "peso del niño"
+    ]
+  }
 }
