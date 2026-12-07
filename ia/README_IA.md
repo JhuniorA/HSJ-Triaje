@@ -1,5 +1,8 @@
 # Motor de Triaje Inteligente — Documentación técnica
 
+El motor se expone mediante el microservicio FastAPI de `ai_service.py`.
+Spring Boot consume sus endpoints internos; la aplicación web no usa Flask.
+
 ## Problema con la versión anterior
 El motor original (`motor_triaje.py`) solo hacía búsqueda literal:
 `if palabra in mensaje.lower()`. Eso **no es un sistema inteligente**: no
@@ -22,7 +25,7 @@ ningún grado de confianza en la recomendación.
   - Accuracy actual en test: **~95%** sobre 22 especialidades.
 - **Modelo entrenado:** se serializa con `joblib` en
   `ia/model/modelo_triaje.joblib` y se carga una sola vez en memoria
-  (carga perezosa) cuando arranca la aplicación Flask.
+  (carga perezosa) cuando arranca el microservicio Python de IA.
 - Para reentrenar tras editar el dataset:
   ```bash
   cd Hospital_San_Jose
@@ -47,7 +50,7 @@ El motor no solo devuelve una etiqueta: devuelve también
 `sintomas_detectados` (con manejo simple de negación: "no tengo
 fiebre" no cuenta como síntoma) y `banderas_rojas` (motivo clínico de
 cada alarma activada). Todo esto se muestra en el chat
-(`templates/paciente/chatbot.html`) para que el paciente entienda
+(`backend-spring/src/main/resources/templates/paciente/chatbot.html`) para que el paciente entienda
 *por qué* el sistema recomienda lo que recomienda.
 
 ### 4. Contexto conversacional

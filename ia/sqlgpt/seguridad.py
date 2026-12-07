@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Seguridad del SQL generado por IA — equivalente a security.py de la guía,
-adaptado a Oracle (la guía original bloqueaba palabras de T-SQL/SQL Server).
+Seguridad del SQL generado por IA para MySQL.
 
 Regla de oro: la IA JAMÁS debe poder ejecutar nada que no sea SELECT.
 Esta capa es la última línea de defensa, independiente de lo que el
@@ -10,11 +9,19 @@ prompt le "pida" al modelo — nunca hay que confiar solo en el prompt.
 
 import re
 
+MENSAJE_RECHAZO_DOMINIO = (
+    "Error: Solo se permiten consultas sobre la base de datos y gestión "
+    "del Hospital San José."
+)
+SQL_RECHAZO_DOMINIO = (
+    f"SELECT '{MENSAJE_RECHAZO_DOMINIO}' AS error_sistema"
+)
+
 BLOCKED_KEYWORDS = [
     "INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "TRUNCATE",
     "MERGE", "CREATE", "GRANT", "REVOKE", "EXECUTE", "EXEC", "CALL",
-    "BEGIN", "DECLARE",              # bloques PL/SQL
-    "DBMS_", "UTL_",                 # paquetes Oracle sensibles
+    "BEGIN", "DECLARE",
+    "INTO OUTFILE", "INTO DUMPFILE", "LOAD_FILE",
 ]
 
 
@@ -26,6 +33,13 @@ def limpiar_sql(sql: str) -> str:
     if sql.endswith(';'):
         sql = sql[:-1].strip()
     return sql
+
+
+def es_rechazo_dominio(sql: str) -> bool:
+    """Recognize the exact refusal SELECT so the backend never runs it."""
+    normalizado = " ".join(limpiar_sql(sql).split()).casefold()
+    esperado = " ".join(SQL_RECHAZO_DOMINIO.split()).casefold()
+    return normalizado == esperado
 
 
 def validar_sql_seguro(sql: str):

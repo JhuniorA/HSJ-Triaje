@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
-Ejecutor de SQL — equivalente a sql_executor.py de la guía original,
-pero usando oracledb + la función get_connection() que ya existe en
-connection.py (en vez de pyodbc + SQL Server).
-"""
+"""Ejecuta consultas SQL validadas y devuelve un DataFrame de pandas."""
 
 import pandas as pd
 from connection import get_connection
@@ -16,8 +12,12 @@ def ejecutar_sql(sql: str) -> pd.DataFrame:
     """
     conn = get_connection()
     if not conn:
-        raise RuntimeError("No se pudo conectar a la base de datos Oracle.")
+        raise RuntimeError("No se pudo conectar a la base de datos MySQL.")
     try:
-        return pd.read_sql(sql, conn)
+        cursor = conn.cursor()
+        cursor.execute(sql)
+        rows = cursor.fetchall()
+        columns = [column[0] for column in cursor.description]
+        return pd.DataFrame(rows, columns=columns)
     finally:
         conn.close()

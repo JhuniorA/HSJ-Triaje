@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reservar cita · Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<main class="mx-auto max-w-4xl px-4 py-8">
+    <a href="/mis-citas" class="text-sm font-semibold text-amber-700">← Mis citas</a>
+    <h1 class="mt-4 text-2xl font-black">Reservar cita médica</h1>
+    <p class="mb-6 text-sm text-slate-500">Elige una especialidad y un horario disponible.</p>
+
+    <section class="rounded-xl bg-white p-5 shadow">
+        <form method="get" action="/reservar">
+            <label class="block text-sm font-semibold" for="especialidad">Especialidad</label>
+            <div class="mt-2 flex gap-2">
+                <select id="especialidad" name="id_especialidad" required
+                        class="min-w-0 flex-1 rounded-lg border px-3 py-2">
+                    <option th:each="e : ${especialidades}" th:value="${e.id}"
+                            th:selected="${e.id == idEspecialidad}" th:text="${e.nombre}">
+                        Medicina General
+                    </option>
+                </select>
+                <button class="rounded-lg bg-slate-800 px-4 py-2 font-semibold text-white">Ver horarios</button>
+            </div>
+        </form>
+
+        <div th:if="${#lists.isEmpty(horarios)}" class="mt-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+            No hay horarios disponibles para esta especialidad.
+        </div>
+        <form th:unless="${#lists.isEmpty(horarios)}" method="post" th:action="@{/reservar}" class="mt-6 space-y-4">
+            <label class="block text-sm font-semibold" for="horario">Horario</label>
+            <select id="horario" name="id_disponibilidad" required class="w-full rounded-lg border px-3 py-3">
+                <option th:each="h : ${horarios}" th:value="${h.id}"
+                        th:text="|${h.medico} · ${h.fecha} · ${h.horaInicio}–${h.horaFin}|">
+                    Médico · fecha · horario
+                </option>
+            </select>
+            <label class="block text-sm font-semibold" for="motivo">Motivo de consulta (opcional)</label>
+            <textarea id="motivo" name="motivo" maxlength="255" rows="4"
+                      class="w-full rounded-lg border px-3 py-2"></textarea>
+            <button class="rounded-lg bg-amber-500 px-5 py-3 font-bold text-white">
+                Reservar cita
+            </button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

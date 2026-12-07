@@ -22,7 +22,6 @@ en vez de una respuesta binaria de "coincide o no coincide".
 import os
 import re
 import json
-import oracledb
 import joblib
 
 from .urgencia import normalizar, calcular_prioridad
@@ -178,18 +177,39 @@ def analizar_triaje(mensaje: str, historial: str = ""):
     }
 
 
+def resolver_id_especialidad_db(conn, id_modelo: int) -> int:
+    """Translate a model label to the matching MySQL specialty primary key."""
+    especialidad = _cargar_sintomas().get(str(id_modelo))
+    if not especialidad:
+        raise ValueError(f"El modelo devolvió una especialidad desconocida: {id_modelo}")
+
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "SELECT id_especialidad FROM especialidad WHERE nombre = %s",
+            [especialidad["nombre"]]
+        )
+        fila = cursor.fetchone()
+    finally:
+        cursor.close()
+
+    if not fila:
+        raise LookupError(
+            f"No existe la especialidad '{especialidad['nombre']}' en MySQL."
+        )
+    return fila[0]
+
+
 def guardar_triaje_clob(conn, id_paciente, transcripcion, sintomas_texto, prioridad, id_especialidad):
     """
-    Inserta el texto gigante de la conversación usando el truco del CLOB en Oracle.
+    Guarda la conversación en la columna LONGTEXT de MySQL.
     (sin cambios respecto al comportamiento original)
     """
     cursor = conn.cursor()
     try:
-        cursor.setinputsizes(None, oracledb.DB_TYPE_CLOB, None, None, None)
-
         sql = """
             INSERT INTO triaje_chatbot (id_paciente, transcripcion_raw, sintomas_clave, prioridad_ia, recomendacion_especialidad, fecha_interaccion)
-            VALUES (:1, :2, :3, :4, :5, SYSTIMESTAMP)
+            VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
         """
 
         cursor.execute(sql, [id_paciente, transcripcion, sintomas_texto, prioridad, id_especialidad])

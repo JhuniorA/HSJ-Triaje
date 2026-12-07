@@ -1,33 +1,31 @@
 import os
-import oracledb
+
+import mysql.connector
 from dotenv import load_dotenv
 
-# Cargar las variables de entorno del archivo .env
 load_dotenv()
+
 
 def get_connection():
     try:
-        # Iniciamos la conexión en modo 'Thin' (Directo a la IP y puerto)
-        connection = oracledb.connect(
-            user=os.getenv("DB_USER"),
+        return mysql.connector.connect(
+            user=os.getenv("DB_USER", "root"),
             password=os.getenv("DB_PASSWORD"),
-            host=os.getenv("DB_HOST"),
-            port=os.getenv("DB_PORT"),
-            sid=os.getenv("DB_SID")
+            host=os.getenv("DB_HOST", "127.0.0.1"),
+            port=int(os.getenv("DB_PORT", "3306")),
+            database=os.getenv("DB_NAME", "hospital_san_jose"),
+            charset="utf8mb4",
         )
-        return connection
-    except Exception as e:
-        print(f"❌ Error crítico de conexión local a Oracle: {e}")
+    except mysql.connector.Error as e:
+        print(f"Error de conexión a MySQL: {e}")
         return None
 
-# =====================================================
-# AGREGA ESTE BLOQUE AL FINAL PARA HACER LA PRUEBA REAL
-# =====================================================
+
 if __name__ == "__main__":
-    print("Probando conexión con Oracle 21c local...")
+    print("Probando conexión a MySQL...")
     conn = get_connection()
     if conn:
-        print("¡Conexión exitosa! Tu base de datos local responde perfectamente.")
+        print("Conexión exitosa.")
         conn.close()
     else:
-        print("❌ La prueba falló. Revisa tu archivo .env o los servicios de Oracle.")
+        print("La prueba falló. Revisa las variables de entorno y el servicio MySQL.")

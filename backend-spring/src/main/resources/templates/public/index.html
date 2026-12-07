@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hospital San José de Chincha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>window.HOSPITAL_API_BASE = window.location.origin;</script>
+    <script th:src="@{/js/hospital-api.js}" defer></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<header class="border-b-4 border-amber-500 bg-white">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <a class="text-xl font-bold" href="/">Hospital San José</a>
+        <div class="flex items-center gap-4">
+            <a class="hidden text-sm font-semibold text-slate-600 sm:inline" href="/nosotros">Nosotros</a>
+            <a class="hidden text-sm font-semibold text-slate-600 sm:inline" href="/especialidades">Especialidades</a>
+            <a class="hidden text-sm font-semibold text-slate-600 sm:inline" href="/servicios">Servicios</a>
+            <a class="hidden text-sm font-semibold text-slate-600 sm:inline" href="/contacto">Contacto</a>
+            <span th:if="${nombreUsuario}" class="text-sm text-slate-600">
+                Hola, <span th:text="${nombreUsuario}">Usuario</span>
+            </span>
+            <a th:unless="${nombreUsuario}" class="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-white"
+               href="/login">Iniciar sesión</a>
+            <a th:unless="${nombreUsuario}" class="text-sm font-semibold text-amber-700"
+               href="/registro">Registrarme</a>
+            <button th:if="${nombreUsuario}" id="logout-button"
+                    class="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white">
+                Salir
+            </button>
+        </div>
+    </nav>
+</header>
+<main class="mx-auto max-w-6xl px-6 py-20">
+    <p class="mb-4 font-semibold uppercase tracking-wide text-amber-700">
+        Establecimiento de Salud Categoría II-1 · DIRESA Ica
+    </p>
+    <h1 class="max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
+        Hospital San José de Chincha
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">
+        Atención médica integral, oportuna y humanizada para la provincia de
+        Chincha y zonas aledañas.
+    </p>
+    <p th:if="${rolUsuario}" class="mt-8 rounded-xl bg-white p-5 shadow">
+        Sesión iniciada como <strong th:text="${rolUsuario}">PACIENTE</strong>.
+        <a th:href="${rutaPanel}" class="ml-2 font-semibold text-amber-700">Ir a mi panel</a>
+        <a href="/perfil" class="ml-3 font-semibold text-amber-700">Mi perfil</a>
+        <a th:if="${rolUsuario == 'PACIENTE'}" href="/historial"
+           class="ml-3 font-semibold text-amber-700">Mi historial</a>
+        <a th:if="${rolUsuario == 'PACIENTE'}" href="/chatbot"
+           class="ml-3 font-semibold text-amber-700">Triaje digital</a>
+        <a th:if="${rolUsuario == 'MEDICO'}" href="/doctor/citas"
+           class="ml-3 font-semibold text-amber-700">Citas médicas</a>
+        <a th:if="${rolUsuario == 'MEDICO'}" href="/doctor/horarios"
+           class="ml-3 font-semibold text-amber-700">Mis horarios</a>
+    </p>
+</main>
+<script>
+    document.getElementById('logout-button')?.addEventListener('click', async () => {
+        try {
+            await window.hospitalApi.request('/api/auth/logout', { method: 'POST' });
+            window.location.assign('/');
+        } catch (error) {
+            window.alert(error.message || 'No se pudo cerrar la sesión.');
+        }
+    });
+</script>
+</body>
+</html>

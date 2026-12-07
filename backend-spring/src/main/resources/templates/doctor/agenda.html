@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agenda médica · Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<main class="mx-auto max-w-6xl px-4 py-8">
+    <nav class="mb-6 flex flex-wrap gap-4 text-sm font-semibold">
+        <a href="/doctor/agenda" class="text-amber-700">Agenda próxima</a>
+        <a href="/doctor/citas">Todas las citas</a>
+        <a href="/doctor/horarios">Mis horarios</a>
+    </nav>
+    <h1 class="mb-5 text-2xl font-black">Agenda médica</h1>
+    <div class="overflow-x-auto rounded-xl bg-white shadow">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-slate-800 text-white">
+            <tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Hora</th>
+                <th class="px-4 py-3">Paciente</th><th class="px-4 py-3">DNI</th>
+                <th class="px-4 py-3">Motivo</th><th class="px-4 py-3">Estado</th><th class="px-4 py-3"></th></tr>
+            </thead>
+            <tbody class="divide-y">
+            <tr th:each="cita : ${citas}">
+                <td class="px-4 py-3" th:text="${cita.fecha}">2026-01-01</td>
+                <td class="px-4 py-3" th:text="${cita.hora}">09:00</td>
+                <td class="px-4 py-3" th:text="${cita.persona}">Paciente</td>
+                <td class="px-4 py-3" th:text="${cita.dni}">00000000</td>
+                <td class="px-4 py-3" th:text="${cita.motivo != null ? cita.motivo : '—'}">Motivo</td>
+                <td class="px-4 py-3" th:text="${cita.estado}">PENDIENTE</td>
+                <td class="px-4 py-3">
+                    <a th:if="${cita.estado == 'PENDIENTE' or cita.estado == 'CONFIRMADA'}"
+                       th:href="@{/doctor/atender/{id}(id=${cita.id})}"
+                       class="rounded bg-emerald-600 px-3 py-1 text-white">Atender</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(citas)}">
+                <td colspan="7" class="px-4 py-12 text-center text-slate-500">No tienes citas próximas.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registrar atención · Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<main class="mx-auto max-w-3xl px-4 py-8">
+    <a href="/doctor/citas" class="text-sm font-semibold text-amber-700">← Citas</a>
+    <h1 class="my-4 text-2xl font-black">Registrar atención médica</h1>
+    <section class="mb-5 rounded-xl bg-white p-5 shadow">
+        <p><strong>Paciente:</strong> <span th:text="${cita.persona}">Paciente</span></p>
+        <p><strong>DNI:</strong> <span th:text="${cita.dni}">00000000</span></p>
+        <p><strong>Fecha y hora:</strong> <span th:text="|${cita.fecha} ${cita.hora}|">Fecha</span></p>
+        <p><strong>Motivo:</strong> <span th:text="${cita.motivo != null ? cita.motivo : 'No especificado'}">Motivo</span></p>
+    </section>
+    <form method="post" th:action="@{/doctor/guardar_atencion}"
+          class="space-y-4 rounded-xl bg-white p-5 shadow">
+        <input type="hidden" name="id_cita" th:value="${cita.id}">
+        <label class="block text-sm font-semibold">Diagnóstico
+            <textarea name="diagnostico" required maxlength="255" rows="4"
+                      class="mt-1 w-full rounded-lg border px-3 py-2"></textarea>
+        </label>
+        <label class="block text-sm font-semibold">Tratamiento
+            <textarea name="tratamiento" required maxlength="255" rows="4"
+                      class="mt-1 w-full rounded-lg border px-3 py-2"></textarea>
+        </label>
+        <label class="block text-sm font-semibold">Observaciones
+            <textarea name="observaciones" maxlength="500" rows="3"
+                      class="mt-1 w-full rounded-lg border px-3 py-2"></textarea>
+        </label>
+        <button class="rounded-lg bg-emerald-600 px-5 py-3 font-bold text-white">
+            Guardar atención
+        </button>
+    </form>
+</main>
+</body>
+</html>

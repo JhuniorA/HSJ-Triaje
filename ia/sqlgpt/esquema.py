@@ -1,152 +1,60 @@
 # -*- coding: utf-8 -*-
-"""
-Descripción del esquema de la base de datos SJ_HOSPITAL_USER (Oracle).
-
-Equivale a SCHEMA_SQLGPT de la guía original, pero con las tablas reales
-del Hospital San José en lugar de Clientes/Productos/Ventas.
-
-Esta descripción se inyecta en el prompt para que la IA sepa exactamente
-qué tablas y columnas existen — sin esto, el modelo "alucina" columnas
-que no existen y el SQL generado falla al ejecutarse.
-"""
+"""Descripción del esquema MySQL usada por SQLGPT."""
 
 ESQUEMA_HOSPITAL = """
-Tabla USUARIO:
-- id_usuario NUMBER (PK)
-- nombres VARCHAR2
-- apellidos VARCHAR2
-- correo VARCHAR2
-- telefono VARCHAR2
-- tipo_usuario VARCHAR2  (valores: 'PACIENTE', 'MEDICO', 'ADMIN')
-- estado VARCHAR2        (valores: 'ACTIVO', 'INACTIVO')
-- fecha_registro TIMESTAMP
+Tabla usuario:
+- id_usuario INT (PK)
+- nombres, apellidos, correo, clave, telefono
+- tipo_usuario ('PACIENTE', 'MEDICO', 'ADMIN')
+- estado ('ACTIVO', 'INACTIVO'), fecha_registro
 
-Tabla PACIENTE:
-- id_paciente NUMBER (PK)
-- id_usuario NUMBER (FK -> USUARIO)
-- dni VARCHAR2
-- fecha_nacimiento DATE
-- sexo VARCHAR2           (valores: 'MASCULINO', 'FEMENINO', 'OTRO')
-- direccion VARCHAR2
-- tipo_seguro VARCHAR2    (valores: 'SIS', 'PARTICULAR')
-- nro_seguro VARCHAR2
+Tabla paciente:
+- id_paciente INT (PK), id_usuario INT (FK -> usuario)
+- dni, fecha_nacimiento, sexo, direccion, tipo_seguro, nro_seguro
 
-Tabla MEDICO:
-- id_medico NUMBER (PK)
-- id_usuario NUMBER (FK -> USUARIO)
-- id_especialidad NUMBER (FK -> ESPECIALIDAD)
-- id_consultorio NUMBER (FK -> CONSULTORIO)
-- cmp VARCHAR2 (colegiatura medica)
+Tabla medico:
+- id_medico INT (PK), id_usuario INT (FK -> usuario)
+- id_especialidad INT (FK -> especialidad)
+- id_consultorio INT (FK -> consultorio, nullable), cmp
 
-Tabla ESPECIALIDAD:
-- id_especialidad NUMBER (PK)
-- nombre VARCHAR2         (ej: 'Pediatria', 'Cardiologia', 'Traumatologia')
-- descripcion VARCHAR2
-- precio_base NUMBER(10,2)
+Tabla especialidad:
+- id_especialidad INT (PK), nombre, descripcion, precio_base
 
-Tabla CONSULTORIO:
-- id_consultorio NUMBER (PK)
-- nombre VARCHAR2
-- ubicacion VARCHAR2
-- capacidad NUMBER
-- estado VARCHAR2         (valores: 'ACTIVO', 'INACTIVO', 'MANTENIMIENTO')
+Tabla consultorio:
+- id_consultorio INT (PK), nombre, ubicacion, capacidad, estado
 
-Tabla SERVICIO:
-- id_servicio NUMBER (PK)
-- nombre VARCHAR2
-- descripcion VARCHAR2
-- precio NUMBER(10,2)
+Tabla disponibilidad:
+- id_disponibilidad INT (PK), id_medico INT (FK -> medico)
+- fecha, hora_inicio, hora_fin, estado
 
-Tabla CITA:
-- id_cita NUMBER (PK)
-- id_paciente NUMBER (FK -> PACIENTE)
-- id_medico NUMBER (FK -> MEDICO)
-- fecha_cita DATE
-- hora_cita VARCHAR2      (formato 'HH24:MI:SS')
-- motivo VARCHAR2
-- estado VARCHAR2         (valores: 'PENDIENTE', 'CONFIRMADA', 'ATENDIDA', 'CANCELADA')
+Tabla cita:
+- id_cita INT (PK), id_paciente INT (FK -> paciente)
+- id_medico INT (FK -> medico), fecha_cita, hora_cita, motivo, estado
 
-Tabla CITA_SERVICIO (tabla puente):
-- id_cita_servicio NUMBER (PK)
-- id_cita NUMBER (FK -> CITA)
-- id_servicio NUMBER (FK -> SERVICIO)
+Tabla factura:
+- id_factura INT (PK), id_cita INT (FK -> cita, unique)
+- fecha_factura, tipo_cobertura, monto_total, monto_cubierto,
+  monto_paciente, estado
 
-Tabla DISPONIBILIDAD:
-- id_disponibilidad NUMBER (PK)
-- id_medico NUMBER (FK -> MEDICO)
-- fecha DATE
-- hora_inicio VARCHAR2
-- hora_fin VARCHAR2
-- estado VARCHAR2         (valores: 'DISPONIBLE', 'OCUPADO', 'INACTIVO')
+Tabla historial_cita:
+- id_historial INT (PK), id_cita INT (FK -> cita, unique)
+- diagnostico, tratamiento, observaciones, calificacion, comentarios
 
-Tabla FACTURA:
-- id_factura NUMBER (PK)
-- id_cita NUMBER (FK -> CITA, UNIQUE)
-- fecha_factura DATE
-- tipo_cobertura VARCHAR2 (valores: 'SIS', 'PARTICULAR')
-- monto_total NUMBER(10,2)
-- monto_cubierto NUMBER(10,2)
-- monto_paciente NUMBER(10,2)
-- estado VARCHAR2         (valores: 'PENDIENTE', 'PAGADA', 'ANULADA')
+Tabla triaje_chatbot:
+- id_triaje INT (PK), id_paciente INT (FK -> paciente)
+- fecha_interaccion, transcripcion_raw, sintomas_clave, prioridad_ia
+- recomendacion_especialidad INT (FK -> especialidad)
 
-Tabla PAGO:
-- id_pago NUMBER (PK)
-- id_factura NUMBER (FK -> FACTURA)
-- fecha_pago DATE
-- metodo_pago VARCHAR2    (valores: 'EFECTIVO', 'YAPE', 'TRANSFERENCIA', 'TARJETA')
-- monto_pagado NUMBER(10,2)
-- estado_pago VARCHAR2    (valores: 'PAGADO', 'PENDIENTE', 'RECHAZADO')
+Tabla notificacion:
+- id_notificacion INT (PK), id_usuario INT (FK -> usuario)
+- mensaje, tipo, leida, fecha
 
-Tabla HISTORIAL_CITA:
-- id_historial NUMBER (PK)
-- id_cita NUMBER (FK -> CITA, UNIQUE)
-- diagnostico VARCHAR2
-- tratamiento VARCHAR2
-- observaciones VARCHAR2
-- calificacion NUMBER     (1 a 5)
-- comentarios VARCHAR2
+Tabla log_sistema:
+- id_log INT (PK), id_usuario INT (FK -> usuario, nullable)
+- accion, detalle, ip, fecha
 
-Tabla TRIAJE_CHATBOT (triaje generado por el motor de IA del chatbot):
-- id_triaje NUMBER (PK)
-- id_paciente NUMBER (FK -> PACIENTE)
-- fecha_interaccion TIMESTAMP
-- transcripcion_raw CLOB
-- sintomas_clave VARCHAR2
-- prioridad_ia VARCHAR2   (valores: 'BAJA', 'MEDIA', 'ALTA', 'CRITICA')
-- recomendacion_especialidad NUMBER (FK -> ESPECIALIDAD)
-
-Tabla NOTIFICACION:
-- id_notificacion NUMBER (PK)
-- id_usuario NUMBER (FK -> USUARIO)
-- mensaje VARCHAR2
-- tipo VARCHAR2
-- leida NUMBER(1)
-- fecha TIMESTAMP
-
-Tabla LOG_SISTEMA:
-- id_log NUMBER (PK)
-- id_usuario NUMBER (FK -> USUARIO, puede ser NULL)
-- accion VARCHAR2
-- detalle VARCHAR2
-- ip VARCHAR2
-- fecha TIMESTAMP
-
-Tabla SOLICITUD_INFORMACION (formulario publico de contacto):
-- id_solicitud NUMBER (PK)
-- nombres VARCHAR2
-- apellidos VARCHAR2
-- correo VARCHAR2
-- telefono VARCHAR2
-- mensaje VARCHAR2
-- fecha_envio TIMESTAMP
-- estado VARCHAR2         (valores: 'PENDIENTE', 'ATENDIDO')
-
-Vista recomendada para consultas analiticas de citas (usarla cuando sea posible
-en vez de hacer JOIN manual, para simplificar el SQL generado):
-
-VW_CITAS_DETALLE(
-    ID_CITA, FECHA_CITA, HORA_CITA, PACIENTE, DNI_PACIENTE, TIPO_SEGURO,
-    MEDICO, ESPECIALIDAD, MOTIVO, ESTADO_CITA,
-    MONTO_TOTAL, MONTO_PACIENTE, ESTADO_FACTURA
-)
+La vista vw_citas_detalle contiene:
+id_cita, fecha_cita, hora_cita, paciente, dni_paciente, tipo_seguro,
+medico, especialidad, motivo, estado_cita, monto_total, monto_paciente,
+estado_factura.
 """

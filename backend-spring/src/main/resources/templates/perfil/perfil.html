@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi perfil · Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>window.HOSPITAL_API_BASE = window.location.origin;</script>
+    <script th:src="@{/js/hospital-api.js}" defer></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<main class="mx-auto max-w-3xl px-4 py-10">
+    <a href="/" class="font-semibold text-amber-700">← Inicio</a>
+    <h1 class="mt-4 text-3xl font-black">Mi perfil</h1>
+    <p id="profile-status" class="mt-4 hidden rounded-lg p-3 text-sm" role="status"></p>
+    <section class="mt-6 rounded-2xl bg-white p-6 shadow">
+        <h2 class="text-xl font-bold">Datos personales</h2>
+        <form id="profile-form" class="mt-5 grid gap-4 sm:grid-cols-2">
+            <label class="text-sm font-semibold">Nombres
+                <input id="nombres" name="nombres" required maxlength="100" class="mt-1 w-full rounded-lg border px-3 py-2">
+            </label>
+            <label class="text-sm font-semibold">Apellidos
+                <input id="apellidos" name="apellidos" required maxlength="100" class="mt-1 w-full rounded-lg border px-3 py-2">
+            </label>
+            <label class="text-sm font-semibold">Correo
+                <input id="correo" name="correo" type="email" required maxlength="120" class="mt-1 w-full rounded-lg border px-3 py-2">
+            </label>
+            <label class="text-sm font-semibold">Teléfono
+                <input id="telefono" name="telefono" maxlength="20" class="mt-1 w-full rounded-lg border px-3 py-2">
+            </label>
+            <label id="direccion-field" class="hidden text-sm font-semibold sm:col-span-2">Dirección
+                <input id="direccion" name="direccion" maxlength="200" class="mt-1 w-full rounded-lg border px-3 py-2">
+            </label>
+            <label id="insurance-field" class="hidden text-sm font-semibold">Número de seguro
+                <input id="numeroSeguro" name="numeroSeguro" maxlength="50" class="mt-1 w-full rounded-lg border px-3 py-2">
+            </label>
+            <p id="role-details" class="text-sm text-slate-600 sm:col-span-2"></p>
+            <button class="rounded-lg bg-amber-500 px-5 py-3 font-bold text-white sm:col-span-2">
+                Guardar cambios
+            </button>
+        </form>
+    </section>
+    <section class="mt-6 rounded-2xl bg-white p-6 shadow">
+        <h2 class="text-xl font-bold">Cambiar contraseña</h2>
+        <form id="password-form" class="mt-5 grid gap-4">
+            <label class="text-sm font-semibold">Contraseña actual
+                <input name="contrasenaActual" type="password" required autocomplete="current-password"
+                       class="mt-1 w-full rounded-lg border px-3 py-2">
+            </label>
+            <label class="text-sm font-semibold">Nueva contraseña
+                <input name="contrasenaNueva" type="password" required minlength="6" autocomplete="new-password"
+                       class="mt-1 w-full rounded-lg border px-3 py-2">
+            </label>
+            <label class="text-sm font-semibold">Confirmar nueva contraseña
+                <input name="confirmarContrasena" type="password" required minlength="6" autocomplete="new-password"
+                       class="mt-1 w-full rounded-lg border px-3 py-2">
+            </label>
+            <button class="rounded-lg border border-amber-600 px-5 py-3 font-bold text-amber-700">
+                Actualizar contraseña
+            </button>
+        </form>
+    </section>
+</main>
+<script>
+const statusBox = document.getElementById('profile-status');
+function showStatus(text, success) {
+    statusBox.textContent = text;
+    statusBox.className = `mt-4 rounded-lg p-3 text-sm ${success
+        ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`;
+}
+
+async function loadProfile() {
+    try {
+        const profile = await window.hospitalApi.request('/api/perfil');
+        for (const field of ['nombres', 'apellidos', 'correo', 'telefono']) {
+            document.getElementById(field).value = profile[field] || '';
+        }
+        if (profile.paciente) {
+            document.getElementById('direccion-field').classList.remove('hidden');
+            document.getElementById('insurance-field').classList.remove('hidden');
+            document.getElementById('direccion').value = profile.paciente.direccion || '';
+            document.getElementById('numeroSeguro').value = profile.paciente.numeroSeguro || '';
+            document.getElementById('role-details').textContent =
+                `Paciente · DNI ${profile.paciente.dni || 'no registrado'} · Seguro ${profile.paciente.tipoSeguro || 'no registrado'}`;
+        } else if (profile.medico) {
+            document.getElementById('role-details').textContent =
+                `Médico · CMP ${profile.medico.cmp || 'no registrado'} · ${profile.medico.especialidad || ''}`;
+        } else {
+            document.getElementById('role-details').textContent = `Rol: ${profile.tipoUsuario}`;
+        }
+    } catch (error) {
+        showStatus(error.message || 'No se pudo cargar el perfil.', false);
+    }
+}
+
+document.getElementById('profile-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    try {
+        await window.hospitalApi.request('/api/perfil', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nombres: form.elements.nombres.value.trim(),
+                apellidos: form.elements.apellidos.value.trim(),
+                correo: form.elements.correo.value.trim(),
+                telefono: form.elements.telefono.value.trim(),
+                direccion: form.elements.direccion.value.trim(),
+                numeroSeguro: form.elements.numeroSeguro.value.trim()
+            })
+        });
+        showStatus('Perfil actualizado correctamente.', true);
+    } catch (error) {
+        showStatus(error.message || 'No se pudo actualizar el perfil.', false);
+    }
+});
+
+document.getElementById('password-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    try {
+        await window.hospitalApi.request('/api/perfil/password', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contrasenaActual: form.elements.contrasenaActual.value,
+                contrasenaNueva: form.elements.contrasenaNueva.value,
+                confirmarContrasena: form.elements.confirmarContrasena.value
+            })
+        });
+        form.reset();
+        showStatus('Contraseña actualizada correctamente.', true);
+    } catch (error) {
+        showStatus(error.message || 'No se pudo cambiar la contraseña.', false);
+    }
+});
+
+loadProfile();
+</script>
+</body>
+</html>
