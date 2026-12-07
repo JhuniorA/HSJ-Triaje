@@ -11,27 +11,23 @@ Jose. La aplicacion Flask permanece intacta y puede seguir utilizandose.
 
 ## Configuracion
 
-La aplicacion toma la configuracion desde variables de entorno y no lee el
-`.env` de Flask automaticamente. En PowerShell, desde la raiz del proyecto,
-carga las variables de `.env` sin mostrarlas en pantalla:
+La aplicacion carga automaticamente `backend-spring/.env`. Copia
+`.env.example` a `.env` dentro de `backend-spring` y configura allí las
+variables. Ejecuta Maven desde esa carpeta para que Spring Boot encuentre el
+archivo:
 
 ```powershell
-Get-Content .env | ForEach-Object {
-    if ($_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)=(.*)\s*$') {
-        [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process')
-    }
-}
+Copy-Item .env.example .env
+mvn spring-boot:run
 ```
 
 Tambien puedes definir `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y
 `DB_PASSWORD` individualmente en el entorno. Para recuperación por correo,
 configura además `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`,
 `MAIL_FROM` y `APP_PUBLIC_BASE_URL`. Para llamadas a Python, configura
-`AI_SERVICE_BASE_URL` (por defecto `http://127.0.0.1:5000`) y
+`AI_SERVICE_BASE_URL` (por defecto `http://127.0.0.1:5001`) y
 `AI_SERVICE_TOKEN`. Usa el mismo token largo y aleatorio en el `.env` de
-Flask y en el entorno del proceso Java. No guardes secretos en Git.
-Reemplaza el valor de ejemplo de `.env.example`; no uses ese marcador como
-token real.
+Flask y en `backend-spring/.env`. No guardes secretos en Git.
 Para la integración del frontend, Flask usa `SPRING_API_BASE_URL` y Spring
 permite el origen exacto definido por `FRONTEND_ORIGIN`; en local usa
 `http://127.0.0.1:5000` y abre el sitio con ese mismo host, no con `localhost`.
