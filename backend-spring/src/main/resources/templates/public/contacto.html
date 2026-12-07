@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{::pageContent})}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto - Hospital San José de Chincha</title>
+</head>
+<body>
+<th:block th:fragment="pageContent">
+
+
+<!-- HERO -->
+<section class="bg-gradient-to-r from-yellow-50 to-white py-20">
+    <div class="container mx-auto px-6 text-center">
+        <span class="bg-yellow-100 text-yellow-800 px-4 py-2 rounded-full text-sm font-semibold">
+            Estamos para ayudarte
+        </span>
+        <h1 class="text-5xl font-bold text-gray-800 mt-6 leading-tight">
+            Contáctanos
+        </h1>
+        <p class="text-gray-600 text-lg mt-6 leading-8 max-w-3xl mx-auto">
+            ¿Tienes alguna consulta? Escríbenos o comunícate con nosotros por
+            cualquiera de estos medios.
+        </p>
+    </div>
+</section>
+
+<!-- INFO DE CONTACTO -->
+<section class="py-16 bg-white">
+    <div class="container mx-auto px-6">
+        <div class="grid md:grid-cols-4 gap-8 text-center">
+
+            <div class="bg-gray-50 p-8 rounded-xl shadow">
+                <div class="text-4xl mb-3">📍</div>
+                <h3 class="font-bold text-lg text-gray-800">Dirección</h3>
+                <p class="text-gray-600 mt-2 text-sm">
+                    Av. Abelardo Alva Maurtua N° 600, Chincha Alta, Chincha, Ica
+                </p>
+            </div>
+
+            <div class="bg-gray-50 p-8 rounded-xl shadow">
+                <div class="text-4xl mb-3">☎️</div>
+                <h3 class="font-bold text-lg text-gray-800">Teléfono</h3>
+                <p class="text-gray-600 mt-2 text-sm">(056) 261-232</p>
+            </div>
+
+            <div class="bg-gray-50 p-8 rounded-xl shadow">
+                <div class="text-4xl mb-3">✉️</div>
+                <h3 class="font-bold text-lg text-gray-800">Correo</h3>
+                <p class="text-gray-600 mt-2 text-sm">informes@hsjch.gob.pe</p>
+            </div>
+
+            <div class="bg-gray-50 p-8 rounded-xl shadow">
+                <div class="text-4xl mb-3">🕒</div>
+                <h3 class="font-bold text-lg text-gray-800">Horario</h3>
+                <p class="text-gray-600 mt-2 text-sm">
+                    Emergencias: 24 horas · Consulta Externa: según horario de
+                    atención por especialidad
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- FORMULARIO + UBICACIÓN -->
+<section class="bg-gray-50 py-20">
+    <div class="container mx-auto px-6">
+        <div class="grid md:grid-cols-2 gap-10">
+
+            <!-- Formulario -->
+            <div class="bg-white p-10 rounded-2xl shadow">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">
+                    Envíanos un mensaje
+                </h2>
+                <p class="text-gray-500 text-sm mb-6">
+                    Responderemos a tu consulta a la brevedad posible.
+                </p>
+
+                <div id="contacto-exito"
+                     class="hidden mb-6 bg-green-100 text-green-800 border border-green-300
+                            px-4 py-3 rounded-xl text-sm font-medium text-center">
+                    ✅ ¡Gracias! Hemos recibido tu mensaje, te contactaremos pronto.
+                </div>
+
+                <form id="form-contacto" class="space-y-5" onsubmit="return enviarContacto(event)">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">
+                            Nombre completo
+                        </label>
+                        <input type="text" name="nombre" required
+                               placeholder="Tu nombre"
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm
+                                      focus:outline-none focus:ring-2 focus:ring-amber-400
+                                      focus:border-transparent transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">
+                            Correo electrónico
+                        </label>
+                        <input type="email" name="correo" required
+                               placeholder="tu_correo@ejemplo.com"
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm
+                                      focus:outline-none focus:ring-2 focus:ring-amber-400
+                                      focus:border-transparent transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">
+                            Asunto
+                        </label>
+                        <input type="text" name="asunto" required
+                               placeholder="¿En qué podemos ayudarte?"
+                               class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm
+                                      focus:outline-none focus:ring-2 focus:ring-amber-400
+                                      focus:border-transparent transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">
+                            Mensaje
+                        </label>
+                        <textarea name="mensaje" rows="4" required
+                                  placeholder="Escribe tu mensaje aquí"
+                                  class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm
+                                         focus:outline-none focus:ring-2 focus:ring-amber-400
+                                         focus:border-transparent transition"></textarea>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold
+                                   py-3 rounded-xl transition shadow-md text-sm tracking-wide">
+                        Enviar Mensaje
+                    </button>
+                </form>
+            </div>
+
+            <!-- Ubicación -->
+            <div class="bg-white p-10 rounded-2xl shadow flex flex-col">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">
+                    Nuestra Ubicación
+                </h2>
+                <p class="text-gray-500 text-sm mb-6">
+                    Encuéntranos en el distrito de Chincha Alta, provincia de
+                    Chincha, región Ica.
+                </p>
+
+                <div class="flex-grow rounded-xl overflow-hidden shadow-md border border-gray-200 min-h-[420px]">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!4v1783304333334!6m8!1m7!1sbiMdrozoxpMrUC72exn3-A!2m2!1d-13.4166232621422!2d-76.12698085614007!3f29.77929063663218!4f5.98935761470473!5f0.7820865974627469"
+                        width="100%"
+                        height="100%"
+                        style="border:0;"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        class="w-full h-[420px]">
+                    </iframe>
+                </div>
+
+                <ul class="mt-6 space-y-3 text-sm text-gray-600">
+                    <li class="flex items-center gap-2">
+                        <span>🚑</span> Emergencias: acceso directo las 24 horas.
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span>🏛️</span> Establecimiento de salud público, Categoría II-1.
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span>♿</span> Instalaciones con acceso para personas con
+                        discapacidad.
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script>
+function enviarContacto(event) {
+    event.preventDefault();
+    const form = document.getElementById('form-contacto');
+    const exito = document.getElementById('contacto-exito');
+    exito.classList.remove('hidden');
+    form.reset();
+    exito.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+}
+</script>
+
+
+</th:block>
+</body>
+</html>

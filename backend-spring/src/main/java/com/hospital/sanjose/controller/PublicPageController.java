@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.hospital.sanjose.model.Especialidad;
 import com.hospital.sanjose.repository.EspecialidadRepository;
@@ -28,7 +29,7 @@ public class PublicPageController {
                         + "perteneciente a DIRESA Ica.",
                 "Nuestra misión es ofrecer atención oportuna, segura y humanizada, "
                         + "combinando el servicio presencial con herramientas digitales."));
-        return "public/informacion";
+        return "public/nosotros";
     }
 
     @GetMapping("/servicios")
@@ -41,7 +42,7 @@ public class PublicPageController {
                         + "hospitalización, laboratorio clínico, diagnóstico por imágenes y farmacia.",
                 "La plataforma permite consultar citas, acceder al historial y utilizar "
                         + "el triaje digital como orientación inicial."));
-        return "public/informacion";
+        return "public/servicios";
     }
 
     @GetMapping("/contacto")
@@ -54,7 +55,7 @@ public class PublicPageController {
                 "Dirección: Av. Abelardo Alva Maurtua N.° 600, Chincha Alta, Ica.",
                 "Teléfono: (056) 261-232.",
                 "Correo: informes@hsjch.gob.pe."));
-        return "public/informacion";
+        return "public/contacto";
     }
 
     @GetMapping("/especialidades")
@@ -67,7 +68,10 @@ public class PublicPageController {
     }
 
     @GetMapping("/recuperar")
-    public String recuperar() {
+    public String recuperar(
+            @RequestParam(required = false) String correo,
+            Model model) {
+        model.addAttribute("correo_prefill", correo == null ? "" : correo);
         return "public/recuperar";
     }
 
@@ -77,7 +81,10 @@ public class PublicPageController {
     }
 
     @GetMapping("/verificar_codigo")
-    public String verificarCodigo() {
-        return "redirect:/nueva-password";
+    public String verificarCodigo(
+            @RequestParam(required = false) String correo,
+            Model model) {
+        model.addAttribute("correo_prefill", correo == null ? "" : correo);
+        return "public/verificar_codigo";
     }
 }

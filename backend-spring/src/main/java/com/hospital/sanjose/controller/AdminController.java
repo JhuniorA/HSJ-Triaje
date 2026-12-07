@@ -3,6 +3,10 @@ package com.hospital.sanjose.controller;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,8 +24,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.hospital.sanjose.model.EstadoUsuario;
-import com.hospital.sanjose.model.TipoUsuario;
+import com.hospital.sanjose.model.Cita;
+import com.hospital.sanjose.model.Consultorio;
+import com.hospital.sanjose.model.Disponibilidad;
+import com.hospital.sanjose.model.Especialidad;
+import com.hospital.sanjose.model.Factura;
+import com.hospital.sanjose.model.Medico;
+import com.hospital.sanjose.model.Paciente;
+import com.hospital.sanjose.model.Usuario;
 import com.hospital.sanjose.security.UsuarioUserDetails;
 import com.hospital.sanjose.service.AdminService;
 import com.hospital.sanjose.service.AdminService.Reporte;
@@ -36,25 +46,63 @@ public class AdminController {
     }
 
     @GetMapping("/dashboard/admin")
-    public String dashboard() { return "redirect:/admin/reportes"; }
+    public String dashboard(
+            @AuthenticationPrincipal UsuarioUserDetails usuario,
+            Model model) {
+        Reporte reporte = service.reportes();
+        LocalDate hoy = LocalDate.now();
+        List<Cita> citasHoy = service.citas().stream()
+                .filter(cita -> hoy.equals(cita.getFechaCita()))
+                .toList();
+        Map<String, Long> conteos = new LinkedHashMap<>();
+        for (String estado : List.of("PENDIENTE", "CONFIRMADA", "ATENDIDA", "CANCELADA")) {
+            conteos.put(estado, citasHoy.stream()
+                    .filter(cita -> estado.equals(cita.getEstado()))
+                    .count());
+        }
+        List<Factura> facturas = service.facturas();
+        Map<String, Long> facturasCobertura = new LinkedHashMap<>();
+        for (String cobertura : List.of("SIS", "PARTICULAR")) {
+            facturasCobertura.put(cobertura, facturas.stream()
+                    .filter(factura -> cobertura.equalsIgnoreCase(factura.getTipoCobertura()))
+                    .count());
+        }
+        model.addAttribute("nombre", usuario.nombres());
+        model.addAttribute("fecha_hoy", hoy.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        model.addAttribute("total_usuarios", reporte.totalUsuarios());
+        model.addAttribute("total_medicos", reporte.totalMedicos());
+        model.addAttribute("total_citas", reporte.totalCitas());
+        model.addAttribute("total_facturas", reporte.totalFacturas());
+        model.addAttribute("total_triajes", reporte.totalTriajes());
+        model.addAttribute("citas_hoy", citasHoy.size());
+        model.addAttribute("citas_hoy_pendientes", conteos.get("PENDIENTE"));
+        model.addAttribute("citas_hoy_atendidas", conteos.get("ATENDIDA"));
+        model.addAttribute("total_triajes_urgentes", reporte.casosCriticos());
+        model.addAttribute("estados_labels", new ArrayList<>(conteos.keySet()));
+        model.addAttribute("estados_datos", new ArrayList<>(conteos.values()));
+        model.addAttribute("facturas_labels", new ArrayList<>(facturasCobertura.keySet()));
+        model.addAttribute("facturas_datos", new ArrayList<>(facturasCobertura.values()));
+        return "admin/dashboard";
+    }
 
     @GetMapping("/admin/usuarios")
     public String usuarios(Model model) {
-        model.addAttribute("usuarios", service.usuarios());
+        model.addAttribute("usuarios", service.usuarios().stream()
+                .map(AdminController::usuarioRow).toList());
         return "admin/usuarios";
     }
 
     @GetMapping("/admin/usuarios/nuevo")
     public String nuevoUsuario(Model model) {
         model.addAttribute("modo", "nuevo");
-        return "admin/usuario-form";
+        return "admin/nuevo_usuario";
     }
 
     @GetMapping("/admin/usuarios/editar/{id}")
     public String editarUsuario(@PathVariable Integer id, Model model) {
-        model.addAttribute("usuario", service.usuario(id));
+        model.addAttribute("usuario", usuarioRow(service.usuario(id)));
         model.addAttribute("modo", "editar");
-        return "admin/usuario-form";
+        return "admin/editar_usuario";
     }
 
     @PostMapping("/admin/usuarios/guardar")
@@ -102,7 +150,8 @@ public class AdminController {
 
     @GetMapping("/admin/medicos")
     public String medicos(Model model) {
-        model.addAttribute("medicos", service.medicos());
+        model.addAttribute("medicos", service.medicos().stream()
+                .map(AdminController::medicoListRow).toList());
         return "admin/medicos";
     }
 
@@ -110,15 +159,15 @@ public class AdminController {
     public String nuevoMedico(Model model) {
         cargarOpcionesMedico(model);
         model.addAttribute("modo", "nuevo");
-        return "admin/medico-form";
+        return "admin/nuevo_medico";
     }
 
     @GetMapping("/admin/medicos/editar/{id}")
     public String editarMedico(@PathVariable Integer id, Model model) {
-        model.addAttribute("medico", service.medico(id));
+        model.addAttribute("medico", medicoEditRow(service.medico(id)));
         cargarOpcionesMedico(model);
         model.addAttribute("modo", "editar");
-        return "admin/medico-form";
+        return "admin/editar_medico";
     }
 
     @PostMapping("/admin/medicos/guardar")
@@ -159,21 +208,21 @@ public class AdminController {
 
     @GetMapping("/admin/especialidades")
     public String especialidades(Model model) {
-        model.addAttribute("especialidades", service.especialidades());
+        model.addAttribute("especialidades", especialidadRows(service.especialidades()));
         return "admin/especialidades";
     }
 
     @GetMapping("/admin/especialidades/nueva")
     public String nuevaEspecialidad(Model model) {
         model.addAttribute("modo", "nuevo");
-        return "admin/especialidad-form";
+        return "admin/nueva_especialidad";
     }
 
     @GetMapping("/admin/especialidades/editar/{id}")
     public String editarEspecialidad(@PathVariable Integer id, Model model) {
-        model.addAttribute("especialidad", service.especialidad(id));
+        model.addAttribute("especialidad", especialidadRow(service.especialidad(id)));
         model.addAttribute("modo", "editar");
-        return "admin/especialidad-form";
+        return "admin/editar_especialidad";
     }
 
     @PostMapping("/admin/especialidades/guardar")
@@ -212,21 +261,21 @@ public class AdminController {
 
     @GetMapping("/admin/consultorios")
     public String consultorios(Model model) {
-        model.addAttribute("consultorios", service.consultorios());
+        model.addAttribute("consultorios", consultorioRows(service.consultorios()));
         return "admin/consultorios";
     }
 
     @GetMapping("/admin/consultorios/nuevo")
     public String nuevoConsultorio(Model model) {
         model.addAttribute("modo", "nuevo");
-        return "admin/consultorio-form";
+        return "admin/nuevo_consultorio";
     }
 
     @GetMapping("/admin/consultorios/editar/{id}")
     public String editarConsultorio(@PathVariable Integer id, Model model) {
-        model.addAttribute("consultorio", service.consultorio(id));
+        model.addAttribute("consultorio", consultorioRow(service.consultorio(id)));
         model.addAttribute("modo", "editar");
-        return "admin/consultorio-form";
+        return "admin/editar_consultorio";
     }
 
     @PostMapping("/admin/consultorios/guardar")
@@ -266,7 +315,8 @@ public class AdminController {
 
     @GetMapping("/admin/disponibilidad")
     public String disponibilidad(Model model) {
-        model.addAttribute("disponibilidad", service.disponibilidades());
+        model.addAttribute("disponibilidad", service.disponibilidades().stream()
+                .map(AdminController::disponibilidadListRow).toList());
         return "admin/disponibilidad";
     }
 
@@ -274,15 +324,15 @@ public class AdminController {
     public String nuevaDisponibilidad(Model model) {
         cargarMedicos(model);
         model.addAttribute("modo", "nuevo");
-        return "admin/disponibilidad-form";
+        return "admin/nueva_disponibilidad";
     }
 
     @GetMapping("/admin/disponibilidad/editar/{id}")
     public String editarDisponibilidad(@PathVariable Integer id, Model model) {
-        model.addAttribute("horario", service.disponibilidad(id));
+        model.addAttribute("horario", disponibilidadEditRow(service.disponibilidad(id)));
         cargarMedicos(model);
         model.addAttribute("modo", "editar");
-        return "admin/disponibilidad-form";
+        return "admin/editar_disponibilidad";
     }
 
     @PostMapping("/admin/disponibilidad/guardar")
@@ -335,7 +385,8 @@ public class AdminController {
 
     @GetMapping("/admin/citas")
     public String citas(Model model) {
-        model.addAttribute("citas", service.citas());
+        model.addAttribute("citas", service.citas().stream()
+                .map(AdminController::citaListRow).toList());
         return "admin/citas";
     }
 
@@ -343,15 +394,15 @@ public class AdminController {
     public String nuevaCita(Model model) {
         cargarOpcionesCita(model);
         model.addAttribute("modo", "nuevo");
-        return "admin/cita-form";
+        return "admin/nueva_cita";
     }
 
     @GetMapping("/admin/citas/editar/{id}")
     public String editarCita(@PathVariable Integer id, Model model) {
-        model.addAttribute("cita", service.cita(id));
+        model.addAttribute("cita", citaEditRow(service.cita(id)));
         cargarOpcionesCita(model);
         model.addAttribute("modo", "editar");
-        return "admin/cita-form";
+        return "admin/editar_cita";
     }
 
     @PostMapping("/admin/citas/guardar")
@@ -400,7 +451,8 @@ public class AdminController {
 
     @GetMapping("/admin/facturas")
     public String facturas(Model model) {
-        model.addAttribute("facturas", service.facturas());
+        model.addAttribute("facturas", service.facturas().stream()
+                .map(AdminController::facturaRow).toList());
         return "admin/facturas";
     }
 
@@ -417,7 +469,44 @@ public class AdminController {
 
     @GetMapping("/admin/reportes")
     public String reportes(Model model) {
-        model.addAttribute("reporte", service.reportes());
+        Reporte reporte = service.reportes();
+        model.addAttribute("reporte", reporte);
+        model.addAttribute("fecha_actualizacion", reporte.fechaActualizacion());
+        model.addAttribute("total_usuarios", reporte.totalUsuarios());
+        model.addAttribute("total_medicos", reporte.totalMedicos());
+        model.addAttribute("total_citas", reporte.totalCitas());
+        model.addAttribute("total_facturas", reporte.totalFacturas());
+        model.addAttribute("total_triajes", reporte.totalTriajes());
+        model.addAttribute("casos_criticos", reporte.casosCriticos());
+        model.addAttribute("especialidad_top", reporte.especialidadTop());
+        model.addAttribute("medico_top", reporte.medicoTop());
+        model.addAttribute("prioridad_top", reporte.prioridadTop());
+        model.addAttribute("disponibilidad", reporte.disponibilidad());
+        model.addAttribute("estado_disponibilidad", reporte.estadoDisponibilidad());
+        model.addAttribute("kpis", List.of(
+                new Object[] {"👥", "Usuarios", reporte.totalUsuarios(), "border-amber-400", "text-amber-600"},
+                new Object[] {"🩺", "Médicos", reporte.totalMedicos(), "border-blue-400", "text-blue-600"},
+                new Object[] {"📅", "Citas", reporte.totalCitas(), "border-green-400", "text-green-600"},
+                new Object[] {"💳", "Facturas", reporte.totalFacturas(), "border-orange-400", "text-orange-600"},
+                new Object[] {"🤖", "Triajes IA", reporte.totalTriajes(), "border-purple-400", "text-purple-600"}));
+        model.addAttribute("citas_especialidad", reportRows(reporte.citasEspecialidad()));
+        model.addAttribute("ingresos_especialidad", reportRows(reporte.ingresosEspecialidad()));
+        model.addAttribute("triajes_prioridad", reportRows(reporte.triajesPrioridad()));
+        model.addAttribute("pacientes_por_medico", reportRows(reporte.citasMedico()));
+        model.addAttribute("labels_tendencia", new ArrayList<>(reporte.tendenciaCitas().keySet()));
+        model.addAttribute("datos_tendencia", new ArrayList<>(reporte.tendenciaCitas().values()));
+        model.addAttribute("labels_especialidad", new ArrayList<>(reporte.citasEspecialidad().keySet()));
+        model.addAttribute("datos_especialidad", new ArrayList<>(reporte.citasEspecialidad().values()));
+        model.addAttribute("labels_ingresos", new ArrayList<>(reporte.ingresosEspecialidad().keySet()));
+        model.addAttribute("datos_ingresos", new ArrayList<>(reporte.ingresosEspecialidad().values()));
+        model.addAttribute("labels_triajes", new ArrayList<>(reporte.triajesPrioridad().keySet()));
+        model.addAttribute("datos_triajes", new ArrayList<>(reporte.triajesPrioridad().values()));
+        model.addAttribute("labels_medicos", new ArrayList<>(reporte.medicosEspecialidad().keySet()));
+        model.addAttribute("datos_medicos", new ArrayList<>(reporte.medicosEspecialidad().values()));
+        model.addAttribute("labels_disponibilidad", new ArrayList<>(reporte.disponibilidadEstados().keySet()));
+        model.addAttribute("datos_disponibilidad", new ArrayList<>(reporte.disponibilidadEstados().values()));
+        model.addAttribute("labels_pacientes", new ArrayList<>(reporte.citasMedico().keySet()));
+        model.addAttribute("datos_pacientes", new ArrayList<>(reporte.citasMedico().values()));
         return "admin/reportes";
     }
 
@@ -440,16 +529,131 @@ public class AdminController {
     }
 
     private void cargarOpcionesMedico(Model model) {
-        model.addAttribute("usuarios", service.usuariosMedicosDisponibles());
-        model.addAttribute("especialidades", service.especialidades());
-        model.addAttribute("consultorios", service.consultorios());
+        model.addAttribute("usuarios", service.usuariosMedicosDisponibles().stream()
+                .map(AdminController::usuarioRow).toList());
+        model.addAttribute("especialidades", especialidadRows(service.especialidades()));
+        model.addAttribute("consultorios", consultorioRows(service.consultorios()));
     }
 
-    private void cargarMedicos(Model model) { model.addAttribute("medicos", service.medicos()); }
+    private void cargarMedicos(Model model) {
+        model.addAttribute("medicos", service.medicos().stream()
+                .map(AdminController::medicoOptionRow).toList());
+    }
 
     private void cargarOpcionesCita(Model model) {
-        model.addAttribute("pacientes", service.pacientes());
-        model.addAttribute("medicos", service.medicos());
+        model.addAttribute("pacientes", service.pacientes().stream()
+                .map(AdminController::pacienteOptionRow).toList());
+        model.addAttribute("medicos", service.medicos().stream()
+                .map(AdminController::medicoOptionRow).toList());
+    }
+
+    private static Object[] usuarioRow(Usuario usuario) {
+        return new Object[] {
+                usuario.getId(), usuario.getNombres(), usuario.getApellidos(),
+                usuario.getCorreo(), usuario.getTelefono(),
+                usuario.getTipoUsuario().name(),
+                usuario.getEstado() == null ? null : usuario.getEstado().name()
+        };
+    }
+
+    private static Object[] medicoListRow(Medico medico) {
+        return new Object[] {
+                medico.getId(), medico.getUsuario().getNombres(),
+                medico.getUsuario().getApellidos(), medico.getEspecialidad().getNombre(),
+                medico.getConsultorio() == null ? null : medico.getConsultorio().getNombre(),
+                medico.getCmp()
+        };
+    }
+
+    private static Object[] medicoOptionRow(Medico medico) {
+        return new Object[] {
+                medico.getId(),
+                medico.getUsuario().getNombres() + " " + medico.getUsuario().getApellidos()
+        };
+    }
+
+    private static Object[] medicoEditRow(Medico medico) {
+        return new Object[] {
+                medico.getId(), medico.getUsuario().getId(), medico.getEspecialidad().getId(),
+                medico.getConsultorio() == null ? null : medico.getConsultorio().getId(),
+                medico.getCmp()
+        };
+    }
+
+    private static List<Object[]> especialidadRows(List<Especialidad> items) {
+        return items.stream().map(AdminController::especialidadRow).toList();
+    }
+
+    private static Object[] especialidadRow(Especialidad especialidad) {
+        return new Object[] {
+                especialidad.getId(), especialidad.getNombre(),
+                especialidad.getDescripcion(), especialidad.getPrecioBase()
+        };
+    }
+
+    private static List<Object[]> consultorioRows(List<Consultorio> items) {
+        return items.stream().map(AdminController::consultorioRow).toList();
+    }
+
+    private static Object[] consultorioRow(Consultorio consultorio) {
+        return new Object[] {
+                consultorio.getId(), consultorio.getNombre(), consultorio.getUbicacion(),
+                consultorio.getCapacidad(), consultorio.getEstado()
+        };
+    }
+
+    private static Object[] disponibilidadListRow(Disponibilidad item) {
+        Usuario usuario = item.getMedico().getUsuario();
+        return new Object[] {
+                item.getId(), item.getMedico().getId(), usuario.getNombres(),
+                usuario.getApellidos(), item.getFecha(), item.getHoraInicio(),
+                item.getHoraFin(), item.getEstado()
+        };
+    }
+
+    private static Object[] disponibilidadEditRow(Disponibilidad item) {
+        return new Object[] {
+                item.getId(), item.getMedico().getId(), item.getFecha(),
+                item.getHoraInicio(), item.getHoraFin(), item.getEstado()
+        };
+    }
+
+    private static Object[] citaListRow(Cita cita) {
+        return new Object[] {
+                cita.getId(), nombre(cita.getPaciente().getUsuario()),
+                nombre(cita.getMedico().getUsuario()), cita.getFechaCita(),
+                cita.getHoraCita(), cita.getMotivo(), cita.getEstado()
+        };
+    }
+
+    private static Object[] citaEditRow(Cita cita) {
+        return new Object[] {
+                cita.getId(), cita.getPaciente().getId(), cita.getMedico().getId(),
+                cita.getFechaCita(), cita.getHoraCita(), cita.getMotivo(), cita.getEstado()
+        };
+    }
+
+    private static Object[] pacienteOptionRow(Paciente paciente) {
+        return new Object[] {paciente.getId(), nombre(paciente.getUsuario())};
+    }
+
+    private static Object[] facturaRow(Factura factura) {
+        return new Object[] {
+                factura.getId(), factura.getFechaFactura(), factura.getTipoCobertura(),
+                factura.getMontoTotal(), factura.getMontoCubierto(), factura.getMontoPaciente(),
+                factura.getEstado(), nombre(factura.getCita().getPaciente().getUsuario()),
+                nombre(factura.getCita().getMedico().getUsuario())
+        };
+    }
+
+    private static String nombre(Usuario usuario) {
+        return usuario.getNombres() + " " + usuario.getApellidos();
+    }
+
+    private static List<Object[]> reportRows(Map<String, ?> values) {
+        return values.entrySet().stream()
+                .map(entry -> new Object[] {entry.getKey(), entry.getValue()})
+                .toList();
     }
 
     private static String error(RedirectAttributes flash, String target, IllegalArgumentException ex) {

@@ -1,48 +1,157 @@
-<!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mis citas · Hospital San José</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-<main class="mx-auto max-w-6xl px-4 py-8">
-    <div class="mb-6 flex items-center justify-between gap-4">
-        <div>
-            <a href="/" class="text-sm font-semibold text-amber-700">← Inicio</a>
-            <h1 class="mt-2 text-2xl font-black">Mis citas</h1>
-        </div>
-        <a href="/reservar" class="rounded-lg bg-amber-500 px-4 py-2 font-bold text-white">Reservar cita</a>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>Mis Citas — Paciente</title></head>
+<body><th:block th:fragment="pageContent">
+
+<div class="max-w-6xl mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs text-gray-400 mb-1">
+        <a th:href="@{/dashboard/paciente}" class="hover:text-amber-500">Panel</a> › Mis Citas
+      </p>
+      <h1 class="text-2xl font-black text-gray-800">📅 Mis Citas</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Historial y gestión de tus citas médicas</p>
     </div>
-    <div class="overflow-x-auto rounded-xl bg-white shadow">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-slate-800 text-white">
-            <tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Hora</th>
-                <th class="px-4 py-3">Médico</th><th class="px-4 py-3">Especialidad</th>
-                <th class="px-4 py-3">Estado</th><th class="px-4 py-3">Acción</th></tr>
-            </thead>
-            <tbody class="divide-y">
-            <tr th:each="cita : ${citas}">
-                <td class="px-4 py-3" th:text="${cita.fecha}">2026-01-01</td>
-                <td class="px-4 py-3" th:text="${cita.hora}">09:00</td>
-                <td class="px-4 py-3" th:text="${cita.persona}">Médico</td>
-                <td class="px-4 py-3" th:text="${cita.especialidad}">Especialidad</td>
-                <td class="px-4 py-3" th:text="${cita.estado}">PENDIENTE</td>
-                <td class="px-4 py-3">
-                    <form th:if="${cita.estado == 'PENDIENTE' or cita.estado == 'CONFIRMADA'}"
-                          method="post" th:action="@{/cancelar-cita/{id}(id=${cita.id})}">
-                        <button class="rounded bg-red-100 px-3 py-1 text-red-700">Cancelar</button>
-                    </form>
-                    <span th:unless="${cita.estado == 'PENDIENTE' or cita.estado == 'CONFIRMADA'}">—</span>
-                </td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(citas)}">
-                <td colspan="6" class="px-4 py-12 text-center text-slate-500">No tienes citas registradas.</td>
-            </tr>
-            </tbody>
-        </table>
+    <a th:href="@{/reservar}"
+       class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold px-5 py-2.5
+              rounded-xl shadow transition text-sm whitespace-nowrap">
+      + Reservar nueva cita
+    </a>
+  </div>
+
+  <!-- Resumen rápido -->
+  <th:block th:if="${!#lists.isEmpty(citas)}">
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+
+
+
+
+    <div class="bg-white rounded-xl shadow p-4 border-l-4 border-yellow-400">
+      <p class="text-xs text-gray-500 font-semibold uppercase">Pendientes</p>
+      <p class="text-3xl font-black text-yellow-600"><th:block th:text="${pendientes}"></th:block></p>
     </div>
-</main>
-</body>
-</html>
+    <div class="bg-white rounded-xl shadow p-4 border-l-4 border-blue-400">
+      <p class="text-xs text-gray-500 font-semibold uppercase">Confirmadas</p>
+      <p class="text-3xl font-black text-blue-600"><th:block th:text="${confirmadas}"></th:block></p>
+    </div>
+    <div class="bg-white rounded-xl shadow p-4 border-l-4 border-green-400">
+      <p class="text-xs text-gray-500 font-semibold uppercase">Atendidas</p>
+      <p class="text-3xl font-black text-green-600"><th:block th:text="${atendidas}"></th:block></p>
+    </div>
+    <div class="bg-white rounded-xl shadow p-4 border-l-4 border-red-400">
+      <p class="text-xs text-gray-500 font-semibold uppercase">Canceladas</p>
+      <p class="text-3xl font-black text-red-600"><th:block th:text="${canceladas}"></th:block></p>
+    </div>
+  </div>
+  </th:block>
+
+  <!-- Tabla -->
+  <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-slate-800 text-white text-xs uppercase">
+            <th class="px-4 py-3 text-left">Fecha</th>
+            <th class="px-4 py-3 text-left">Hora</th>
+            <th class="px-4 py-3 text-left">Médico</th>
+            <th class="px-4 py-3 text-left">Especialidad</th>
+            <th class="px-4 py-3 text-left">Estado</th>
+            <th class="px-4 py-3 text-center">Acción</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <th:block th:each="cita : ${citas}">
+          <tr class="hover:bg-amber-50 transition">
+            <td class="px-4 py-3 font-medium text-gray-800 whitespace-nowrap">
+              <th:block th:text="${#temporals.format(cita[1], 'dd/MM/yyyy')}"></th:block>
+            </td>
+            <td class="px-4 py-3 font-mono text-gray-600 font-semibold"><th:block th:text="${cita[2]}"></th:block></td>
+            <td class="px-4 py-3 font-semibold text-gray-800"><th:block th:text="${cita[3]}"></th:block></td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
+                <th:block th:text="${cita[4]}"></th:block>
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold                 ' + (cita[5]=='PENDIENTE' ? 'bg-yellow-100 text-yellow-700                 ' : (cita[5]=='CONFIRMADA' ? 'bg-blue-100   text-blue-700                 ' : (cita[5]=='ATENDIDA' ? 'bg-green-100  text-green-700                 ' : 'bg-red-100    text-red-700')))}">
+                <th:block th:text="${cita[5]}"></th:block>
+              </span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <th:block th:if="${!T(java.util.Arrays).asList('CANCELADA', 'ATENDIDA').contains(cita[5])}">
+              <button type="button" th:data-url="@{/cancelar-cita/{id}(id=${cita[0]})}" onclick="confirmarCancelar(this.dataset.url)"
+                      class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1.5
+                             rounded-lg text-xs font-bold transition">
+                Cancelar
+              </button>
+              </th:block><th:block th:unless="${(!T(java.util.Arrays).asList('CANCELADA', 'ATENDIDA').contains(cita[5]))}">
+              <span class="text-xs text-gray-400">—</span>
+              </th:block>
+            </td>
+          </tr>
+          </th:block><th:block th:if="${#lists.isEmpty(citas)}">
+          <tr>
+            <td colspan="6" class="text-center py-16 text-gray-400">
+              <div class="text-5xl mb-3">📭</div>
+              <p class="font-semibold text-gray-600">No tienes citas registradas</p>
+              <a th:href="@{/reservar}"
+                 class="inline-block mt-4 bg-[#D1A93E] hover:bg-yellow-500 text-white
+                        font-bold px-5 py-2 rounded-xl text-sm transition">
+                Reservar tu primera cita
+              </a>
+            </td>
+          </tr>
+          </th:block>
+        </tbody>
+      </table>
+    </div>
+    <th:block th:if="${!#lists.isEmpty(citas)}">
+    <div class="px-4 py-3 bg-gray-50 border-t text-xs text-gray-500">
+      <th:block th:text="${#lists.size(citas)}"></th:block> cita(s) en total
+    </div>
+    </th:block>
+  </div>
+</div>
+
+<!-- Modal confirmar cancelación -->
+<div id="modal-cancelar"
+     class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6">
+    <div class="text-center mb-4">
+      <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">❌</div>
+      <h3 class="text-lg font-black text-gray-800">¿Cancelar esta cita?</h3>
+      <p class="text-sm text-gray-500 mt-1">Esta acción liberará el horario del médico.</p>
+    </div>
+    <div class="flex gap-3">
+      <button type="button" onclick="cerrarModal()"
+              class="flex-1 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700
+                     font-semibold rounded-xl text-sm transition">
+        No, mantener
+      </button>
+      <form id="form-cancelar" method="post" th:action="@{/cancelar-cita/0}" class="flex-1">
+        <button type="submit"
+                class="w-full px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white
+                       font-bold rounded-xl text-sm transition text-center">
+          Sí, cancelar
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+function confirmarCancelar(url) {
+  document.getElementById('form-cancelar').action = url;
+  document.getElementById('modal-cancelar').classList.remove('hidden');
+}
+function cerrarModal() {
+  document.getElementById('modal-cancelar').classList.add('hidden');
+}
+document.getElementById('modal-cancelar').addEventListener('click', function(e) {
+  if (e.target === this) cerrarModal();
+});
+</script>
+
+</th:block></body></html>

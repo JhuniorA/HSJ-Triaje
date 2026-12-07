@@ -1,60 +1,196 @@
-<!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Historial · Hospital San José</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-<main class="mx-auto max-w-6xl px-4 py-8">
-    <a href="/mis-citas" class="font-semibold text-amber-700">← Mis citas</a>
-    <h1 class="mt-3 text-3xl font-black">Mi historial</h1>
-    <section class="mt-8">
-        <h2 class="text-xl font-bold">Atenciones médicas</h2>
-        <div th:if="${#lists.isEmpty(atenciones)}" class="mt-3 rounded-xl bg-white p-5 text-slate-600">
-            Aún no hay atenciones registradas.
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>Mi Historial — Paciente</title></head>
+<body><th:block th:fragment="pageContent">
+
+<div class="max-w-6xl mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div>
+      <p class="text-xs text-gray-400 mb-1">
+        <a th:href="@{/dashboard/paciente}" class="hover:text-amber-500">Panel</a> › Historial
+      </p>
+      <h1 class="text-2xl font-black text-gray-800">📖 Mi Historial Médico</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Registro completo de triajes, citas y atenciones</p>
+    </div>
+    <a th:href="@{/chatbot}"
+       class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold px-5 py-2.5
+              rounded-xl shadow transition text-sm whitespace-nowrap">
+      🤖 Nuevo Triaje IA
+    </a>
+  </div>
+
+  <!-- ── SECCIÓN 1: Historial Clínico ─────────────────────────────────── -->
+  <section class="mb-8">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="w-1 h-6 bg-purple-500 rounded-full"></div>
+      <h2 class="text-lg font-black text-gray-800">🩺 Historial Clínico</h2>
+      <span class="bg-purple-100 text-purple-700 text-xs font-bold px-2 py-0.5 rounded-full">
+        <th:block th:text="${#lists.size(historial_medico)}"></th:block>
+      </span>
+    </div>
+
+    <th:block th:if="${!#lists.isEmpty(historial_medico)}">
+    <div class="space-y-4">
+      <th:block th:each="h : ${historial_medico}">
+      <div class="bg-white rounded-xl shadow border-l-4 border-purple-400 p-5">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+          <div>
+            <p class="text-xs text-gray-400 font-semibold uppercase">Cita #<th:block th:text="${h[0]}"></th:block></p>
+          </div>
+          <th:block th:if="${h[4]}">
+          <div class="flex items-center gap-1">
+            <th:block th:each="i : ${#numbers.sequence(0, 4)}">
+            <span class="text-" th:class="${'text-' + ((i < h[4] ? 'amber' : 'gray')) + '-400 text-lg'}">
+              <th:block th:text="${(i < h[4] ? '★' : '☆')}"></th:block>
+            </span>
+            </th:block>
+          </div>
+          </th:block>
         </div>
-        <article th:each="atencion : ${atenciones}" class="mt-4 rounded-xl bg-white p-5 shadow-sm">
-            <p class="font-semibold">
-                Cita #<span th:text="${atencion.citaId}"></span> ·
-                <span th:text="${atencion.fecha}"></span>
-                <span th:text="${atencion.hora}"></span>
-            </p>
-            <p class="mt-2"><strong>Diagnóstico:</strong> <span th:text="${atencion.diagnostico}"></span></p>
-            <p class="mt-1"><strong>Tratamiento:</strong> <span th:text="${atencion.tratamiento}"></span></p>
-            <p th:if="${atencion.observaciones}" class="mt-1">
-                <strong>Observaciones:</strong> <span th:text="${atencion.observaciones}"></span>
-            </p>
-        </article>
-    </section>
-    <section class="mt-10">
-        <h2 class="text-xl font-bold">Historial de triaje</h2>
-        <div th:if="${#lists.isEmpty(triajes)}" class="mt-3 rounded-xl bg-white p-5 text-slate-600">
-            Aún no hay triajes registrados.
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="bg-purple-50 rounded-lg p-3">
+            <p class="text-xs font-bold text-purple-700 uppercase mb-1">Diagnóstico</p>
+            <p class="text-gray-700 leading-relaxed"><th:block th:text="${(h[1] != null ? h[1] : 'No registrado')}"></th:block></p>
+          </div>
+          <div class="bg-blue-50 rounded-lg p-3">
+            <p class="text-xs font-bold text-blue-700 uppercase mb-1">Tratamiento</p>
+            <p class="text-gray-700 leading-relaxed"><th:block th:text="${(h[2] != null ? h[2] : 'No registrado')}"></th:block></p>
+          </div>
         </div>
-        <article th:each="triaje : ${triajes}" class="mt-4 rounded-xl bg-white p-5 shadow-sm">
-            <div class="flex flex-wrap justify-between gap-2">
-                <strong th:text="${triaje.prioridad}">Prioridad</strong>
-                <time th:text="${triaje.fechaInteraccion}">Fecha</time>
-            </div>
-            <p class="mt-2"><strong>Especialidad:</strong> <span th:text="${triaje.derivacion}"></span></p>
-            <p class="mt-1"><strong>Síntomas clave:</strong> <span th:text="${triaje.sintomasClave}"></span></p>
-            <details class="mt-3">
-                <summary class="cursor-pointer font-semibold text-amber-700">Ver conversación</summary>
-                <pre class="mt-2 whitespace-pre-wrap text-sm" th:text="${triaje.transcripcion}"></pre>
-            </details>
-        </article>
-    </section>
-    <section class="mt-10">
-        <h2 class="text-xl font-bold">Citas</h2>
-        <ul class="mt-3 divide-y rounded-xl bg-white px-5">
-            <li th:each="cita : ${citas}" class="py-3">
-                <span th:text="${cita.fecha}"></span> · <span th:text="${cita.persona}"></span> ·
-                <span th:text="${cita.estado}"></span> · <span th:text="${cita.motivo}"></span>
-            </li>
-        </ul>
-    </section>
-</main>
-</body>
-</html>
+        <th:block th:if="${h[3]}">
+        <div class="mt-3 bg-gray-50 rounded-lg p-3 text-sm">
+          <p class="text-xs font-bold text-gray-500 uppercase mb-1">Observaciones</p>
+          <p class="text-gray-600"><th:block th:text="${h[3]}"></th:block></p>
+        </div>
+        </th:block>
+        <th:block th:if="${h[5]}">
+        <div class="mt-3 bg-amber-50 rounded-lg p-3 text-sm">
+          <p class="text-xs font-bold text-amber-700 uppercase mb-1">💬 Tu comentario</p>
+          <p class="text-gray-600 italic">"<th:block th:text="${h[5]}"></th:block>"</p>
+        </div>
+        </th:block>
+      </div>
+      </th:block>
+    </div>
+    </th:block><th:block th:unless="${(!#lists.isEmpty(historial_medico))}">
+    <div class="bg-white rounded-xl shadow p-10 text-center text-gray-400">
+      <div class="text-4xl mb-2">🩺</div>
+      <p class="font-semibold">Sin atenciones médicas registradas</p>
+      <p class="text-xs mt-1">Las atenciones aparecerán aquí después de ser atendido</p>
+    </div>
+    </th:block>
+  </section>
+
+  <!-- ── SECCIÓN 2: Historial de Citas ─────────────────────────────────── -->
+  <section class="mb-8">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="w-1 h-6 bg-green-500 rounded-full"></div>
+      <h2 class="text-lg font-black text-gray-800">📅 Historial de Citas</h2>
+      <span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">
+        <th:block th:text="${#lists.size(citas)}"></th:block>
+      </span>
+    </div>
+
+    <th:block th:if="${!#lists.isEmpty(citas)}">
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-slate-800 text-white text-xs uppercase">
+              <th class="px-4 py-3 text-left">Fecha</th>
+              <th class="px-4 py-3 text-left">Hora</th>
+              <th class="px-4 py-3 text-left">Médico</th>
+              <th class="px-4 py-3 text-left">Especialidad</th>
+              <th class="px-4 py-3 text-left">Motivo</th>
+              <th class="px-4 py-3 text-left">Estado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <th:block th:each="c : ${citas}">
+            <tr class="hover:bg-amber-50 transition">
+              <td class="px-4 py-3 font-medium text-gray-800 whitespace-nowrap">
+                <th:block th:text="${c[1]}"></th:block>
+              </td>
+              <td class="px-4 py-3 font-mono text-gray-600"><th:block th:text="${c[2]}"></th:block></td>
+              <td class="px-4 py-3 font-semibold text-gray-800"><th:block th:text="${c[5]}"></th:block></td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
+                  <th:block th:text="${c[6]}"></th:block>
+                </span>
+              </td>
+              <td class="px-4 py-3 text-gray-500 text-xs max-w-xs truncate"><th:block th:text="${(c[4] != null ? c[4] : '—')}"></th:block></td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                  " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold                   ' + (c[3]=='PENDIENTE' ? 'bg-yellow-100 text-yellow-700                   ' : (c[3]=='CONFIRMADA' ? 'bg-blue-100   text-blue-700                   ' : (c[3]=='ATENDIDA' ? 'bg-green-100  text-green-700                   ' : 'bg-red-100    text-red-700')))}">
+                  <th:block th:text="${c[3]}"></th:block>
+                </span>
+              </td>
+            </tr>
+            </th:block>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </th:block><th:block th:unless="${(!#lists.isEmpty(citas))}">
+    <div class="bg-white rounded-xl shadow p-10 text-center text-gray-400">
+      <div class="text-4xl mb-2">📅</div>
+      <p class="font-semibold">Sin citas registradas</p>
+    </div>
+    </th:block>
+  </section>
+
+  <!-- ── SECCIÓN 3: Triajes IA ──────────────────────────────────────────── -->
+  <section class="mb-8">
+    <div class="flex items-center gap-2 mb-4">
+      <div class="w-1 h-6 bg-blue-500 rounded-full"></div>
+      <h2 class="text-lg font-black text-gray-800">🤖 Historial de Triajes IA</h2>
+      <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full">
+        <th:block th:text="${#lists.size(triajes)}"></th:block>
+      </span>
+    </div>
+
+    <th:block th:if="${!#lists.isEmpty(triajes)}">
+    <div class="space-y-3">
+      <th:block th:each="t : ${triajes}">
+      <div class="bg-white rounded-xl shadow p-5 border-l-4
+        " th:class="${'bg-white rounded-xl shadow p-5 border-l-4         ' + (t[3]=='CRITICA' ? 'border-red-500         ' : (t[3]=='ALTA' ? 'border-orange-500         ' : (t[3]=='MEDIA' ? 'border-yellow-400         ' : 'border-green-400')))}">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <p class="text-xs text-gray-400 font-mono"><th:block th:text="${t[0]}"></th:block></p>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold
+              " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold               ' + (t[3]=='CRITICA' ? 'bg-red-100    text-red-700               ' : (t[3]=='ALTA' ? 'bg-orange-100 text-orange-700               ' : (t[3]=='MEDIA' ? 'bg-yellow-100 text-yellow-700               ' : 'bg-green-100  text-green-700')))}">
+              <th:block th:text="${t[3]}"></th:block>
+            </span>
+            <th:block th:if="${t[4]}">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
+              → <th:block th:text="${t[4]}"></th:block>
+            </span>
+            </th:block>
+          </div>
+        </div>
+        <th:block th:if="${t[2]}">
+        <p class="text-xs text-gray-500 bg-gray-50 rounded-lg p-2">
+          <span class="font-bold text-gray-600">Síntomas:</span> <th:block th:text="${t[2]}"></th:block>
+        </p>
+        </th:block>
+      </div>
+      </th:block>
+    </div>
+    </th:block><th:block th:unless="${(!#lists.isEmpty(triajes))}">
+    <div class="bg-white rounded-xl shadow p-10 text-center text-gray-400">
+      <div class="text-4xl mb-2">🤖</div>
+      <p class="font-semibold">Sin triajes realizados</p>
+      <a th:href="@{/chatbot}"
+         class="inline-block mt-4 bg-[#D1A93E] hover:bg-yellow-500 text-white
+                font-bold px-5 py-2 rounded-xl text-sm transition">
+        Realizar primer triaje
+      </a>
+    </div>
+    </th:block>
+  </section>
+
+</div>
+
+</th:block></body></html>

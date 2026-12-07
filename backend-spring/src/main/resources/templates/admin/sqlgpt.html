@@ -1,91 +1,232 @@
-<!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SQL-GPT · Hospital San José</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>window.HOSPITAL_API_BASE = window.location.origin;</script>
-    <script th:src="@{/js/hospital-api.js}" defer></script>
-</head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-<main class="mx-auto max-w-6xl px-4 py-8">
-    <a href="/admin/auditoria" class="font-semibold text-amber-700">← Administración</a>
-    <h1 class="mt-3 text-3xl font-black">SQL-GPT</h1>
-    <p class="mt-2 text-slate-600">Consulta datos analíticos del hospital en lenguaje natural.</p>
-    <form id="sqlgpt-form" class="mt-6 rounded-xl bg-white p-5 shadow">
-        <label for="pregunta" class="block font-semibold">Pregunta</label>
-        <textarea id="pregunta" name="pregunta" maxlength="2000" required rows="3"
-                  class="mt-2 w-full rounded-lg border p-3"
-                  placeholder="Ejemplo: ¿Cuántas citas hay por especialidad?"></textarea>
-        <button class="mt-3 rounded-lg bg-amber-500 px-5 py-3 font-bold text-white">Consultar</button>
-    </form>
-    <p id="sqlgpt-status" class="mt-4 hidden rounded-lg p-3 text-sm" role="status"></p>
-    <section id="sqlgpt-result" class="mt-5 hidden space-y-4 rounded-xl bg-white p-5 shadow">
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base_admin :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>SQLGPT — Hospital San José</title></head>
+<body><th:block th:fragment="pageContent">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Encabezado -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-            <h2 class="font-bold">Consulta generada</h2>
-            <pre id="sqlgpt-sql" class="mt-2 overflow-x-auto rounded bg-slate-100 p-3 text-sm"></pre>
+            <h1 class="text-2xl font-black text-gray-800 flex items-center gap-2">
+                🤖 SQLGPT
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">
+                Conversando con la base de datos del hospital usando IA Generativa
+            </p>
         </div>
-        <div id="sqlgpt-insights" class="hidden">
-            <h2 class="font-bold">Análisis</h2>
-            <p id="sqlgpt-insights-text" class="mt-2"></p>
+        <a th:href="@{/dashboard/admin}"
+           class="text-sm font-semibold text-gray-500 hover:text-amber-600 transition">
+            ← Volver al Panel
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+        <!-- Preguntas sugeridas -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow p-4 sticky top-4">
+                <p class="text-xs font-bold text-gray-500 uppercase mb-3">Preguntas sugeridas</p>
+                <div class="flex flex-col gap-2" id="ejemplos">
+                    <button class="ejemplo-btn text-left text-sm bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-2 rounded-lg transition">
+                        ¿Cuáles son los 5 médicos con más citas atendidas?
+                    </button>
+                    <button class="ejemplo-btn text-left text-sm bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-2 rounded-lg transition">
+                        Citas por especialidad
+                    </button>
+                    <button class="ejemplo-btn text-left text-sm bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-2 rounded-lg transition">
+                        ¿Qué especialidad genera más ingresos?
+                    </button>
+                    <button class="ejemplo-btn text-left text-sm bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-2 rounded-lg transition">
+                        ¿Cuál es la tendencia mensual de citas?
+                    </button>
+                    <button class="ejemplo-btn text-left text-sm bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-2 rounded-lg transition">
+                        ¿Cuántos triajes de prioridad crítica hubo?
+                    </button>
+                    <button class="ejemplo-btn text-left text-sm bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium px-3 py-2 rounded-lg transition">
+                        Resume el desempeño del hospital para la dirección médica.
+                    </button>
+                </div>
+                <p class="text-xs text-gray-400 mt-4">
+                    ⚠️ Solo se permiten consultas de lectura (SELECT). La IA no puede
+                    modificar ni borrar datos.
+                </p>
+            </div>
         </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead id="sqlgpt-head" class="bg-slate-800 text-white"></thead>
-                <tbody id="sqlgpt-body" class="divide-y"></tbody>
-            </table>
+
+        <!-- Panel principal -->
+        <div class="lg:col-span-3 flex flex-col gap-6">
+
+            <!-- Input -->
+            <div class="bg-white rounded-xl shadow p-4">
+                <label class="block text-xs font-semibold text-gray-600 mb-1">
+                    Pregunta en lenguaje natural
+                </label>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input id="pregunta" type="text"
+                           placeholder="Ej: ¿Cuáles son los 5 médicos con más citas atendidas?"
+                           class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm
+                                  focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <button id="btn-consultar"
+                            class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 py-2
+                                   rounded-lg transition whitespace-nowrap">
+                        Consultar con IA
+                    </button>
+                </div>
+                <div id="loading" class="hidden text-sm text-amber-600 font-medium mt-3">
+                    ⏳ Procesando con IA, un momento...
+                </div>
+                <div id="error-box" class="hidden mt-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3"></div>
+            </div>
+
+            <!-- SQL generado -->
+            <div id="panel-sql" class="hidden bg-white rounded-xl shadow p-4">
+                <p class="text-xs font-bold text-gray-500 uppercase mb-2">SQL generado por IA</p>
+                <pre id="sql-code" class="bg-gray-900 text-green-300 text-xs rounded-lg p-4 overflow-x-auto"></pre>
+            </div>
+
+            <!-- Resultados -->
+            <div id="panel-resultados" class="hidden bg-white rounded-xl shadow p-4">
+                <p class="text-xs font-bold text-gray-500 uppercase mb-2">Resultados</p>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm" id="tabla-resultados">
+                        <thead><tr id="tabla-head" class="bg-amber-50"></tr></thead>
+                        <tbody id="tabla-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Dashboard automático -->
+            <div id="panel-dashboard" class="hidden bg-white rounded-xl shadow p-4">
+                <p class="text-xs font-bold text-gray-500 uppercase mb-2">Dashboard automático</p>
+                <canvas id="chart-resultados" height="90"></canvas>
+            </div>
+
+            <!-- Insights IA -->
+            <div id="panel-insights" class="hidden bg-white rounded-xl shadow p-4 border-l-4 border-amber-400">
+                <p class="text-xs font-bold text-gray-500 uppercase mb-2">Insights generados por IA</p>
+                <div id="insights-texto" class="text-sm text-gray-700 whitespace-pre-line"></div>
+            </div>
+
         </div>
-    </section>
-</main>
+    </div>
+</div>
+
+<script>window.HOSPITAL_API_BASE = window.location.origin;</script>
+<script th:src="@{/js/hospital-api.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-const resultBox = document.getElementById('sqlgpt-result');
-const statusBox = document.getElementById('sqlgpt-status');
-document.getElementById('sqlgpt-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    resultBox.classList.add('hidden');
-    statusBox.classList.add('hidden');
+let chartActual = null;
+
+document.querySelectorAll('.ejemplo-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.getElementById('pregunta').value = btn.textContent.trim();
+    });
+});
+
+document.getElementById('btn-consultar').addEventListener('click', consultar);
+document.getElementById('pregunta').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') consultar();
+});
+
+async function consultar() {
+    const pregunta = document.getElementById('pregunta').value.trim();
+    if (!pregunta) return;
+
+    document.getElementById('loading').classList.remove('hidden');
+    document.getElementById('error-box').classList.add('hidden');
+    ['panel-sql', 'panel-resultados', 'panel-dashboard', 'panel-insights'].forEach(id =>
+        document.getElementById(id).classList.add('hidden')
+    );
+
     try {
-        const response = await window.hospitalApi.request('/admin/sqlgpt/consultar', {
+        const data = await window.hospitalApi.request('/admin/sqlgpt/consultar', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pregunta: event.currentTarget.elements.pregunta.value.trim() })
+            body: JSON.stringify({ pregunta })
         });
-        if (response.status !== 'success') {
-            throw new Error(response.mensaje || 'La consulta no se pudo completar.');
+
+        if (data.sql) {
+            document.getElementById('sql-code').textContent = data.sql;
+            document.getElementById('panel-sql').classList.remove('hidden');
         }
-        document.getElementById('sqlgpt-sql').textContent = response.sql || '';
-        const insights = document.getElementById('sqlgpt-insights');
-        insights.classList.toggle('hidden', !response.insights);
-        document.getElementById('sqlgpt-insights-text').textContent = response.insights || '';
-        const head = document.getElementById('sqlgpt-head');
-        const body = document.getElementById('sqlgpt-body');
-        head.replaceChildren();
-        body.replaceChildren();
-        const headRow = document.createElement('tr');
-        for (const column of response.columnas || []) {
-            const cell = document.createElement('th');
-            cell.className = 'px-3 py-2';
-            cell.textContent = column;
-            headRow.append(cell);
+
+        if (data.status === 'error') {
+            document.getElementById('error-box').textContent = data.mensaje;
+            document.getElementById('error-box').classList.remove('hidden');
+            return;
         }
-        head.append(headRow);
-        for (const row of response.filas || []) {
-            const tableRow = document.createElement('tr');
-            for (const value of row) {
-                const cell = document.createElement('td');
-                cell.className = 'px-3 py-2';
-                cell.textContent = value == null ? '' : String(value);
-                tableRow.append(cell);
-            }
-            body.append(tableRow);
-        }
-        resultBox.classList.remove('hidden');
-    } catch (error) {
-        statusBox.textContent = error.message || 'No se pudo consultar SQL-GPT.';
-        statusBox.className = 'mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800';
+
+        renderTabla(data.columnas, data.filas);
+        document.getElementById('panel-resultados').classList.remove('hidden');
+
+        renderDashboard(data.columnas, data.filas);
+
+        document.getElementById('insights-texto').textContent = data.insights || '';
+        document.getElementById('panel-insights').classList.remove('hidden');
+
+    } catch (err) {
+        document.getElementById('error-box').textContent = 'Error de conexión con el servidor.';
+        document.getElementById('error-box').classList.remove('hidden');
+        console.error(err);
+    } finally {
+        document.getElementById('loading').classList.add('hidden');
     }
-});
+}
+
+function renderTabla(columnas, filas) {
+    const head = document.getElementById('tabla-head');
+    const body = document.getElementById('tabla-body');
+    head.innerHTML = columnas.map(c => `<th class="text-left px-3 py-2 font-bold text-gray-600">${c}</th>`).join('');
+    body.innerHTML = filas.map(fila =>
+        '<tr class="border-t border-gray-100">' +
+        fila.map(v => `<td class="px-3 py-2">${v === null ? '—' : v}</td>`).join('') +
+        '</tr>'
+    ).join('');
+}
+
+function renderDashboard(columnas, filas) {
+    const panel = document.getElementById('panel-dashboard');
+    const canvas = document.getElementById('chart-resultados');
+
+    if (chartActual) { chartActual.destroy(); chartActual = null; }
+
+    if (!filas.length || columnas.length < 2) {
+        panel.classList.add('hidden');
+        return;
+    }
+
+    // Detectar la primera columna de texto (eje X) y la última columna numerica (eje Y)
+    let idxTexto = -1, idxNumero = -1;
+    for (let i = 0; i < columnas.length; i++) {
+        const esNumero = filas.every(f => f[i] === null || typeof f[i] === 'number');
+        if (esNumero && idxNumero === -1) idxNumero = i;
+        if (!esNumero && idxTexto === -1) idxTexto = i;
+    }
+    if (idxTexto === -1) idxTexto = 0;
+
+    if (idxNumero === -1) {
+        panel.classList.add('hidden');
+        return;
+    }
+
+    panel.classList.remove('hidden');
+    chartActual = new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: filas.map(f => f[idxTexto]),
+            datasets: [{
+                label: columnas[idxNumero],
+                data: filas.map(f => f[idxNumero]),
+                backgroundColor: '#f59e0b'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } }
+        }
+    });
+}
 </script>
-</body>
-</html>
+
+</th:block></body></html>

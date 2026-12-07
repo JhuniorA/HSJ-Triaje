@@ -1,101 +1,95 @@
-<!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{::pageContent})}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Crear cuenta · Hospital San José</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital San José de Chincha</title>
 </head>
-<body class="min-h-screen bg-amber-50 px-4 py-10 text-slate-800">
-<main class="mx-auto max-w-3xl rounded-2xl bg-white p-8 shadow-xl">
-    <a href="/" class="text-sm font-semibold text-amber-700">← Inicio</a>
-    <h1 class="mt-4 text-3xl font-black">Registro de paciente</h1>
-    <p class="mt-2 text-slate-600">Completa tus datos para crear una cuenta.</p>
-    <p th:if="${error}" th:text="${error}" class="mt-4 rounded-lg bg-red-50 p-3 text-red-700"></p>
-    <form th:action="@{/registro}" th:object="${form}" method="post"
-          class="mt-6 grid gap-4 sm:grid-cols-2">
-        <div>
-            <label for="nombres" class="block text-sm font-semibold">Nombres</label>
-            <input id="nombres" th:field="*{nombres}" required maxlength="100"
-                   class="mt-1 w-full rounded-lg border px-3 py-2">
-            <p th:errors="*{nombres}" class="text-sm text-red-600"></p>
+<body>
+<th:block th:fragment="pageContent">
+
+<div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-lg mt-10">
+    <h1 class="text-3xl font-bold mb-6 text-center">Registro de Paciente</h1>
+
+    <form id="registro-form" th:action="@{/registro}" th:object="${form}" method="post">
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label>Nombres</label>
+                <input type="text" name="nombres" required class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>Apellidos</label>
+                <input type="text" name="apellidos" required class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>Correo</label>
+                <input type="email" name="correo" required class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>Teléfono</label>
+                <input type="text" name="telefono" class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>DNI</label>
+                <input type="text" name="dni" maxlength="8" required class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>Fecha Nacimiento</label>
+                <input type="date" name="fechaNacimiento" required class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label>Sexo</label>
+                <select name="sexo" required class="w-full border p-2 rounded">
+                    <option value="MASCULINO">Masculino</option>
+                    <option value="FEMENINO">Femenino</option>
+                </select>
+            </div>
+            <div>
+                <label>Tipo Seguro</label>
+                <select name="tipoSeguro" id="tipo_seguro" onchange="mostrarSeguro()" class="w-full border p-2 rounded">
+                    <option value="PARTICULAR">Particular</option>
+                    <option value="SIS">SIS</option>
+                    <option value="ESSALUD">EsSalud</option>
+                </select>
+            </div>
         </div>
-        <div>
-            <label for="apellidos" class="block text-sm font-semibold">Apellidos</label>
-            <input id="apellidos" th:field="*{apellidos}" required maxlength="100"
-                   class="mt-1 w-full rounded-lg border px-3 py-2">
-            <p th:errors="*{apellidos}" class="text-sm text-red-600"></p>
+
+        <div class="mt-4">
+            <label>Dirección</label>
+            <input type="text" name="direccion" class="w-full border p-2 rounded">
         </div>
-        <div>
-            <label for="correo" class="block text-sm font-semibold">Correo</label>
-            <input id="correo" th:field="*{correo}" type="email" required maxlength="120"
-                   class="mt-1 w-full rounded-lg border px-3 py-2">
-            <p th:errors="*{correo}" class="text-sm text-red-600"></p>
+
+        <div class="mt-4" id="seguroDiv" style="display:none;">
+            <label>Número de Seguro</label>
+            <input type="text" name="nroSeguro" class="w-full border p-2 rounded">
         </div>
-        <div>
-            <label for="telefono" class="block text-sm font-semibold">Teléfono</label>
-            <input id="telefono" th:field="*{telefono}" maxlength="20"
-                   class="mt-1 w-full rounded-lg border px-3 py-2">
+
+        <div class="mt-4">
+            <label>Contraseña</label>
+            <input type="password" name="clave" id="registro-clave" required class="w-full border p-2 rounded">
+            <input type="hidden" name="confirmarClave" id="registro-confirmar-clave">
         </div>
-        <div>
-            <label for="clave" class="block text-sm font-semibold">Contraseña (mínimo 6 caracteres)</label>
-            <input id="clave" th:field="*{clave}" type="password" required minlength="6" maxlength="72"
-                   class="mt-1 w-full rounded-lg border px-3 py-2">
-            <p th:errors="*{clave}" class="text-sm text-red-600"></p>
+
+        <div class="mt-6 text-center">
+            <button class="bg-blue-600 text-white px-8 py-3 rounded-lg">Registrarse</button>
         </div>
-        <div>
-            <label for="confirmarClave" class="block text-sm font-semibold">Confirmar contraseña</label>
-            <input id="confirmarClave" th:field="*{confirmarClave}" type="password" required
-                   class="mt-1 w-full rounded-lg border px-3 py-2">
-            <p th:errors="*{confirmarClave}" class="text-sm text-red-600"></p>
-        </div>
-        <div>
-            <label for="dni" class="block text-sm font-semibold">DNI</label>
-            <input id="dni" th:field="*{dni}" required maxlength="15"
-                   class="mt-1 w-full rounded-lg border px-3 py-2">
-            <p th:errors="*{dni}" class="text-sm text-red-600"></p>
-        </div>
-        <div>
-            <label for="fechaNacimiento" class="block text-sm font-semibold">Fecha de nacimiento</label>
-            <input id="fechaNacimiento" th:field="*{fechaNacimiento}" type="date" required
-                   class="mt-1 w-full rounded-lg border px-3 py-2">
-            <p th:errors="*{fechaNacimiento}" class="text-sm text-red-600"></p>
-        </div>
-        <div>
-            <label for="sexo" class="block text-sm font-semibold">Sexo</label>
-            <select id="sexo" th:field="*{sexo}" required class="mt-1 w-full rounded-lg border px-3 py-2">
-                <option value="">Selecciona</option>
-                <option value="MASCULINO">Masculino</option>
-                <option value="FEMENINO">Femenino</option>
-                <option value="OTRO">Otro</option>
-            </select>
-            <p th:errors="*{sexo}" class="text-sm text-red-600"></p>
-        </div>
-        <div>
-            <label for="tipoSeguro" class="block text-sm font-semibold">Tipo de seguro</label>
-            <select id="tipoSeguro" th:field="*{tipoSeguro}" required
-                    class="mt-1 w-full rounded-lg border px-3 py-2">
-                <option value="PARTICULAR">Particular</option>
-                <option value="SIS">SIS</option>
-            </select>
-        </div>
-        <div>
-            <label for="nroSeguro" class="block text-sm font-semibold">Número de seguro</label>
-            <input id="nroSeguro" th:field="*{nroSeguro}" maxlength="50"
-                   class="mt-1 w-full rounded-lg border px-3 py-2">
-        </div>
-        <div class="sm:col-span-2">
-            <label for="direccion" class="block text-sm font-semibold">Dirección</label>
-            <input id="direccion" th:field="*{direccion}" required maxlength="200"
-                   class="mt-1 w-full rounded-lg border px-3 py-2">
-            <p th:errors="*{direccion}" class="text-sm text-red-600"></p>
-        </div>
-        <button type="submit"
-                class="rounded-lg bg-amber-500 px-5 py-3 font-bold text-white sm:col-span-2">
-            Crear cuenta
-        </button>
     </form>
-    <p class="mt-5 text-center text-sm">¿Ya tienes cuenta? <a href="/login" class="font-semibold text-amber-700">Inicia sesión</a></p>
-</main>
+</div>
+
+<script>
+document.getElementById('registro-form').addEventListener('submit', () => {
+    document.getElementById('registro-confirmar-clave').value = document.getElementById('registro-clave').value;
+});
+function mostrarSeguro(){
+    let tipo = document.getElementById("tipo_seguro").value;
+    if(tipo === "PARTICULAR") {
+        document.getElementById("seguroDiv").style.display = "none";
+    } else {
+        document.getElementById("seguroDiv").style.display = "block";
+    }
+}
+</script>
+
+</th:block>
 </body>
 </html>

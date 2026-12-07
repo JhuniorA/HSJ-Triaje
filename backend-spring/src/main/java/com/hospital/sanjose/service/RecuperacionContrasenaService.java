@@ -1,5 +1,6 @@
 package com.hospital.sanjose.service;
 
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -12,8 +13,8 @@ import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,9 @@ import com.hospital.sanjose.model.EstadoUsuario;
 import com.hospital.sanjose.model.Usuario;
 import com.hospital.sanjose.repository.PasswordResetTokenRepository;
 import com.hospital.sanjose.repository.UsuarioRepository;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 
 @Service
 public class RecuperacionContrasenaService {
@@ -75,25 +79,38 @@ public class RecuperacionContrasenaService {
                 now.plusMinutes(EXPIRATION_MINUTES),
                 now);
 
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(mailFrom);
-        message.setTo(usuario.getCorreo());
-        message.setSubject("Recuperacion de contrasena - Hospital San Jose");
-        message.setText("""
-                Recibimos una solicitud para restablecer tu contrasena.
+        String encodedEmail = URLEncoder.encode(usuario.getCorreo(), StandardCharsets.UTF_8);
+        String encodedToken = URLEncoder.encode(rawToken, StandardCharsets.UTF_8);
+        String resetLink = "%s/nueva-password?token=%s&correo=%s".formatted(
+                publicBaseUrl, encodedToken, encodedEmail);
 
-                Token de un solo uso (valido por 15 minutos):
-                %s
-
-                Envia este token al endpoint:
-                POST %s/api/auth/recovery/complete
-
-                Si no solicitaste este cambio, ignora este correo.
-                """.formatted(rawToken, publicBaseUrl));
+        String htmlBody = """
+                <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 28px; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff;">
+                    <h2 style="color: #065f46; margin-top: 0; font-size: 20px;">Hospital San José - Recuperación de contraseña</h2>
+                    <p style="color: #374151; font-size: 15px; line-height: 1.5;">
+                        Recibimos una solicitud para restablecer la contraseña de tu cuenta. Haz clic en el siguiente botón para crear una nueva clave:
+                    </p>
+                    <div style="text-align: center; margin: 30px 0;">
+                        <a href="%s"
+                           style="background-color: #16a34a; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; display: inline-block;">
+                           Recuperar contraseña
+                        </a>
+                    </div>
+                    <p style="color: #6b7280; font-size: 13px; line-height: 1.4;">
+                        Este enlace es de un solo uso y caduca en 15 minutos. Si no solicitaste este cambio, puedes ignorar este mensaje con seguridad.
+                    </p>
+                </div>
+                """.formatted(resetLink);
 
         try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
+            helper.setFrom(mailFrom);
+            helper.setTo(usuario.getCorreo());
+            helper.setSubject("Recuperación de contraseña - Hospital San José");
+            helper.setText(htmlBody, true);
             mailSender.send(message);
-        } catch (MailException exception) {
+        } catch (MailException | MessagingException exception) {
             tokens.deleteByUserId(usuario.getId());
             throw new ResponseStatusException(
                     HttpStatus.SERVICE_UNAVAILABLE,

@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% block title %}Reservar Cita — Paciente{% endblock %}
+{% block content %}
+
+<!-- Spinner overlay -->
+<div id="spinner-overlay"
+     class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center
+            justify-center z-50 flex-col gap-4">
+  <svg class="animate-spin h-12 w-12 text-white" xmlns="http://www.w3.org/2000/svg"
+       fill="none" viewBox="0 0 24 24">
+    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+  </svg>
+  <p class="text-white font-bold text-sm">Procesando tu reserva…</p>
+</div>
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="mb-6">
+    <p class="text-xs text-gray-400 mb-1">
+      <a href="/dashboard/paciente" class="hover:text-amber-500">Panel</a> › Reservar Cita
+    </p>
+    <h1 class="text-2xl font-black text-gray-800">📅 Reservar Cita Médica</h1>
+    <p class="text-sm text-gray-500 mt-0.5">Selecciona especialidad, médico y horario disponible</p>
+  </div>
+
+  <!-- Pasos visuales -->
+  <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-2">
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <div class="w-8 h-8 rounded-full bg-[#D1A93E] text-white text-sm font-black
+                  flex items-center justify-center shadow">1</div>
+      <span class="text-xs font-bold text-[#D1A93E] whitespace-nowrap">Especialidad</span>
+    </div>
+    <div class="w-8 h-0.5 bg-[#D1A93E] flex-shrink-0"></div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <div class="w-8 h-8 rounded-full
+                  {% if disponibilidades %}bg-[#D1A93E] text-white{% else %}bg-gray-200 text-gray-400{% endif %}
+                  text-sm font-black flex items-center justify-center shadow">2</div>
+      <span class="text-xs font-bold whitespace-nowrap
+                   {% if disponibilidades %}text-[#D1A93E]{% else %}text-gray-400{% endif %}">
+        Horario
+      </span>
+    </div>
+    <div class="w-8 h-0.5 bg-gray-300 flex-shrink-0"></div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-400 text-sm font-black
+                  flex items-center justify-center">3</div>
+      <span class="text-xs text-gray-400 whitespace-nowrap">Confirmar</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- ── Paso 1: Elegir especialidad ── -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-2xl shadow p-5">
+        <h2 class="font-black text-gray-800 mb-4 text-sm uppercase tracking-wide">
+          🏥 Paso 1 — Especialidad
+        </h2>
+        <form method="GET" id="form-especialidad">
+          <!-- Buscador -->
+          <input type="text" id="buscarEsp"
+                 placeholder="Buscar especialidad..."
+                 class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm
+                        focus:outline-none focus:ring-2 focus:ring-amber-400 mb-3">
+
+          <select id="especialidad" name="id_especialidad"
+                  onchange="document.getElementById('form-especialidad').submit()"
+                  class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm
+                         focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+            {% for e in especialidades %}
+            <option value="{{ e[0] }}" {% if e[0] == id_especialidad %}selected{% endif %}>
+              {{ e[1] }}
+            </option>
+            {% endfor %}
+          </select>
+          <p class="text-xs text-gray-400 mt-2">
+            {{ especialidades|length }} especialidades disponibles
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── Paso 2 y 3: Horario y motivo ── -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-2xl shadow p-6">
+        <h2 class="font-black text-gray-800 mb-4 text-sm uppercase tracking-wide">
+          🕒 Paso 2 — Horario y Motivo
+        </h2>
+
+        <form id="form-reservar" method="POST" class="space-y-5">
+
+          <!-- Horarios disponibles -->
+          <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">
+              Horarios Disponibles
+            </label>
+            {% if disponibilidades %}
+            <select name="id_disponibilidad" id="sel-horario" required
+                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm
+                           focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+              {% for d in disponibilidades %}
+              <option value="{{ d[0] }}">
+                👨‍⚕️ {{ d[4] }}  |  📅 {{ d[2] }}  |  🕒 {{ d[3] }}
+              </option>
+              {% endfor %}
+            </select>
+            <p class="text-xs text-emerald-600 font-semibold mt-1.5">
+              ✅ {{ disponibilidades|length }} horario(s) disponibles
+            </p>
+            {% else %}
+            <div class="bg-yellow-50 border border-yellow-300 rounded-xl p-4 flex gap-3">
+              <span class="text-xl flex-shrink-0">⚠️</span>
+              <div>
+                <p class="text-sm font-bold text-yellow-800">Sin horarios disponibles</p>
+                <p class="text-xs text-yellow-700 mt-0.5">
+                  No hay turnos para esta especialidad. Prueba con otra.
+                </p>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Motivo -->
+          <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">
+              Motivo de consulta
+              <span class="text-gray-400 font-normal">(opcional)</span>
+            </label>
+            <textarea name="motivo" rows="4"
+                      placeholder="Describe brevemente tus síntomas o el motivo de la consulta…"
+                      class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm
+                             focus:outline-none focus:ring-2 focus:ring-amber-400
+                             focus:border-transparent transition resize-none"></textarea>
+            <p class="text-xs text-gray-400 mt-1">
+              Esta información ayuda al médico a prepararse mejor para tu atención
+            </p>
+          </div>
+
+          <!-- Botones -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-2 border-t border-gray-100">
+            {% if disponibilidades %}
+            <button type="button" onclick="mostrarModalReserva()"
+                    class="flex-1 bg-[#D1A93E] hover:bg-yellow-500 text-white font-black
+                           py-3 rounded-xl transition shadow text-sm">
+              📅 Reservar Cita
+            </button>
+            {% endif %}
+            <a href="/dashboard/paciente"
+               class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold
+                      py-3 rounded-xl transition text-sm text-center">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal confirmar reserva -->
+<div id="modal-reserva"
+     class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center
+            justify-center z-50">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6">
+    <div class="text-center mb-4">
+      <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center
+                  justify-center mx-auto mb-3 text-2xl">📅</div>
+      <h3 class="text-lg font-black text-gray-800">¿Confirmar reserva?</h3>
+      <p class="text-sm text-gray-500 mt-1">Horario seleccionado:</p>
+      <p class="text-sm font-bold text-[#D1A93E] mt-1" id="resumen-horario">—</p>
+    </div>
+    <p class="text-xs text-gray-400 text-center mb-5">
+      La cita quedará en estado <strong>PENDIENTE</strong> y podrás cancelarla
+      desde tu panel si es necesario.
+    </p>
+    <div class="flex gap-3">
+      <button onclick="cerrarModalReserva()"
+              class="flex-1 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700
+                     font-semibold rounded-xl text-sm transition">
+        Revisar
+      </button>
+      <button onclick="confirmarReserva()" id="btn-confirmar-reserva"
+              class="flex-1 px-4 py-2.5 bg-[#D1A93E] hover:bg-yellow-500 text-white
+                     font-bold rounded-xl text-sm transition">
+        Sí, reservar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Buscador live de especialidades
+const buscarEsp      = document.getElementById('buscarEsp');
+const selEspecialidad = document.getElementById('especialidad');
+const opcionesOrig   = Array.from(selEspecialidad.options);
+
+buscarEsp.addEventListener('keyup', function() {
+  const q = this.value.toUpperCase();
+  selEspecialidad.innerHTML = '';
+  opcionesOrig.forEach(op => {
+    if (op.text.toUpperCase().includes(q)) {
+      selEspecialidad.appendChild(op.cloneNode(true));
+    }
+  });
+});
+
+function mostrarModalReserva() {
+  const sel   = document.getElementById('sel-horario');
+  if (!sel) return;
+  document.getElementById('resumen-horario').textContent =
+    sel.options[sel.selectedIndex].text;
+  document.getElementById('modal-reserva').classList.remove('hidden');
+}
+
+function cerrarModalReserva() {
+  document.getElementById('modal-reserva').classList.add('hidden');
+}
+
+function confirmarReserva() {
+  const btn = document.getElementById('btn-confirmar-reserva');
+  btn.disabled    = true;
+  btn.textContent = 'Procesando…';
+  document.getElementById('spinner-overlay').classList.remove('hidden');
+  document.getElementById('form-reservar').submit();
+}
+
+document.getElementById('modal-reserva').addEventListener('click', function(e) {
+  if (e.target === this) cerrarModalReserva();
+});
+</script>
+{% endblock %}

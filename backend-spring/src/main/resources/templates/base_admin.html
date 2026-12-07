@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(pageTitle, pageContent)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:replace="${pageTitle}">Panel Admin — Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: #f8fafc;
+        }
+
+        #admin-sidebar,
+        #admin-shell {
+            transition: width 200ms ease, margin-left 200ms ease, transform 200ms ease;
+        }
+
+        #admin-sidebar.is-collapsed {
+            width: 5rem;
+        }
+
+        #admin-shell.is-collapsed {
+            margin-left: 5rem;
+        }
+
+        #admin-sidebar.is-collapsed [data-sidebar-label] {
+            display: none;
+        }
+
+        #admin-sidebar.is-collapsed .sidebar-link {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        @media (max-width: 767px) {
+            #admin-sidebar {
+                transform: translateX(-100%);
+            }
+
+            #admin-sidebar.is-open {
+                transform: translateX(0);
+            }
+
+            #admin-shell.is-collapsed {
+                margin-left: 0;
+            }
+        }
+    </style>
+    
+</head>
+<body class="min-h-screen text-slate-800">
+    <div id="sidebar-backdrop"
+         class="hidden fixed inset-0 z-30 bg-slate-950/50 md:hidden"
+         aria-hidden="true"></div>
+
+    <aside id="admin-sidebar"
+           class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-950 text-slate-100 shadow-xl md:translate-x-0">
+        <div class="flex h-20 shrink-0 items-center gap-3 border-b border-white/10 px-4">
+            <img th:src="@{/img/logo.png}"
+                 alt="Logo Hospital San José"
+                 class="h-11 w-11 shrink-0 rounded-full bg-white object-contain p-1">
+            <div data-sidebar-label class="min-w-0">
+                <p class="text-sm font-bold leading-tight">Hospital San José - Admin</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Módulos de administración">
+            <a th:href="@{/dashboard/admin}"
+               title="Inicio del Panel"
+               th:attr="aria-current=${requestUri == '/dashboard/admin' or requestUri.startsWith('/dashboard/admin/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (requestUri == '/dashboard/admin' or requestUri.startsWith('/dashboard/admin/') ? 'bg-amber-400/15 text-amber-300' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">🏠</span>
+                <span data-sidebar-label class="truncate">Inicio del Panel</span>
+            </a>
+            <a th:href="@{/admin/usuarios}"
+               title="Usuarios"
+               th:attr="aria-current=${requestUri == '/admin/usuarios' or requestUri.startsWith('/admin/usuarios/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (requestUri == '/admin/usuarios' or requestUri.startsWith('/admin/usuarios/') ? 'bg-amber-400/15 text-amber-300' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">👥</span>
+                <span data-sidebar-label class="truncate">Usuarios</span>
+            </a>
+            <a th:href="@{/admin/medicos}"
+               title="Médicos"
+               th:attr="aria-current=${requestUri == '/admin/medicos' or requestUri.startsWith('/admin/medicos/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (requestUri == '/admin/medicos' or requestUri.startsWith('/admin/medicos/') ? 'bg-amber-400/15 text-amber-300' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">🩺</span>
+                <span data-sidebar-label class="truncate">Médicos</span>
+            </a>
+            <a th:href="@{/admin/especialidades}"
+               title="Especialidades"
+               th:attr="aria-current=${requestUri == '/admin/especialidades' or requestUri.startsWith('/admin/especialidades/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (requestUri == '/admin/especialidades' or requestUri.startsWith('/admin/especialidades/') ? 'bg-amber-400/15 text-amber-300' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">🏥</span>
+                <span data-sidebar-label class="truncate">Especialidades</span>
+            </a>
+            <a th:href="@{/admin/consultorios}"
+               title="Consultorios"
+               th:attr="aria-current=${requestUri == '/admin/consultorios' or requestUri.startsWith('/admin/consultorios/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (requestUri == '/admin/consultorios' or requestUri.startsWith('/admin/consultorios/') ? 'bg-amber-400/15 text-amber-300' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">🚪</span>
+                <span data-sidebar-label class="truncate">Consultorios</span>
+            </a>
+            <a th:href="@{/admin/disponibilidad}"
+               title="Disponibilidad"
+               th:attr="aria-current=${requestUri == '/admin/disponibilidad' or requestUri.startsWith('/admin/disponibilidad/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (requestUri == '/admin/disponibilidad' or requestUri.startsWith('/admin/disponibilidad/') ? 'bg-amber-400/15 text-amber-300' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">🕒</span>
+                <span data-sidebar-label class="truncate">Disponibilidad</span>
+            </a>
+            <a th:href="@{/admin/citas}"
+               title="Citas"
+               th:attr="aria-current=${requestUri == '/admin/citas' or requestUri.startsWith('/admin/citas/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (requestUri == '/admin/citas' or requestUri.startsWith('/admin/citas/') ? 'bg-amber-400/15 text-amber-300' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">📅</span>
+                <span data-sidebar-label class="truncate">Citas</span>
+            </a>
+            <a th:href="@{/admin/facturas}"
+               title="Facturas"
+               th:attr="aria-current=${requestUri == '/admin/facturas' or requestUri.startsWith('/admin/facturas/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (requestUri == '/admin/facturas' or requestUri.startsWith('/admin/facturas/') ? 'bg-amber-400/15 text-amber-300' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">💳</span>
+                <span data-sidebar-label class="truncate">Facturas</span>
+            </a>
+            <a th:href="@{/admin/reportes}"
+               title="Reportes"
+               th:attr="aria-current=${requestUri == '/admin/reportes' or requestUri.startsWith('/admin/reportes/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (requestUri == '/admin/reportes' or requestUri.startsWith('/admin/reportes/') ? 'bg-amber-400/15 text-amber-300' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">📊</span>
+                <span data-sidebar-label class="truncate">Reportes</span>
+            </a>
+            <a th:href="@{/admin/auditoria}"
+               title="Auditoría"
+               th:attr="aria-current=${requestUri == '/admin/auditoria' or requestUri.startsWith('/admin/auditoria/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ' + (requestUri == '/admin/auditoria' or requestUri.startsWith('/admin/auditoria/') ? 'bg-amber-400/15 text-amber-300' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">🔍</span>
+                <span data-sidebar-label class="truncate">Auditoría</span>
+            </a>
+            <a th:href="@{/admin/sqlgpt}"
+               title="Asistente SQL-GPT"
+               th:attr="aria-current=${requestUri == '/admin/sqlgpt' or requestUri.startsWith('/admin/sqlgpt/') ? 'page' : null}"
+               th:class="${'sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition border border-violet-400/20 bg-violet-500/10 text-violet-200 hover:bg-violet-500/20'}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">🤖</span>
+                <span data-sidebar-label class="truncate">Asistente SQL-GPT</span>
+            </a>
+        </nav>
+
+        <div class="shrink-0 border-t border-white/10 p-3">
+            <p data-sidebar-label class="mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                Cuenta
+            </p>
+            <a href="/perfil"
+               title="Mi Perfil"
+               th:attr="aria-current=${requestUri == '/perfil' ? 'page' : null}"
+               th:class="${'sidebar-link mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ' + (requestUri == '/perfil' ? 'bg-amber-400/15 font-semibold text-amber-300 hover:bg-amber-400/20' : 'text-slate-300 hover:bg-white/10 hover:text-white')}">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">👤</span>
+                <span data-sidebar-label class="truncate">Mi Perfil</span>
+            </a>
+            <a href="/"
+               title="Ir a la página web"
+               class="sidebar-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/10 hover:text-white">
+                <span class="w-6 shrink-0 text-center text-lg" aria-hidden="true">🌐</span>
+                <span data-sidebar-label class="truncate">Ir a la página web</span>
+            </a>
+        </div>
+    </aside>
+
+    <div id="admin-shell" class="min-h-screen md:ml-64">
+        <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+            <div class="flex min-h-16 flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
+                <div class="flex min-w-0 items-center gap-3">
+                    <button id="sidebar-toggle"
+                            type="button"
+                            aria-label="Mostrar u ocultar menú"
+                            aria-expanded="true"
+                            class="rounded-lg p-2 text-2xl leading-none text-slate-700 transition hover:bg-slate-100 hover:text-amber-600">
+                        ☰
+                    </button>
+                    <a href="/"
+                       class="text-sm font-semibold text-slate-600 transition hover:text-amber-600 sm:text-base">
+                        ← Volver a la página web
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <span class="max-w-24 truncate text-xs font-medium text-slate-600 sm:max-w-40 sm:text-sm">
+                        Hola, <th:block th:text="${nombreUsuario}">Administrador</th:block>
+                    </span>
+
+                    <div class="relative" id="admin-notifications">
+                        <button id="notif-toggle"
+                                type="button"
+                                aria-label="Notificaciones"
+                                aria-expanded="false"
+                                class="relative rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-amber-600">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            <span id="notif-badge"
+                                  class="absolute -right-1 -top-1 hidden h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs font-bold text-white">0</span>
+                        </button>
+                        <div id="notif-dropdown"
+                             class="absolute right-0 z-50 mt-2 hidden w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                            <div class="flex items-center justify-between bg-slate-900 px-4 py-3 text-white">
+                                <span class="text-sm font-bold">Notificaciones</span>
+                                <button id="notif-mark-all" type="button" class="text-xs text-amber-300 hover:text-amber-100">
+                                    Marcar todas leídas
+                                </button>
+                            </div>
+                            <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                                <p class="py-6 text-center text-xs text-slate-400">Abre para cargar notificaciones</p>
+                            </div>
+                            <p class="bg-slate-50 px-4 py-2 text-center text-xs text-slate-400">Solo las últimas 10 notificaciones</p>
+                        </div>
+                    </div>
+
+                    <a href="#" onclick="logoutHospital(event)"
+                       class="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-700 sm:px-4">
+                        Salir
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="min-h-[calc(100vh-4rem)]">
+            <th:block th:if="${success != null or error != null or registroExitoso != null}">
+            <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
+                <div th:if="${success}" class="mb-2 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" th:text="${success}"></div>
+                <div th:if="${error}" class="mb-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" th:text="${error}"></div>
+                <div th:if="${registroExitoso}" class="mb-2 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" th:text="${registroExitoso}"></div>
+            </div>
+            </th:block>
+            <th:block th:replace="${pageContent}"></th:block>
+        </main>
+    </div>
+
+    <script>
+    async function fetchWithCsrf(url, options = {}) {
+        const response = await fetch('/api/auth/csrf', { credentials: 'include', cache: 'no-store' });
+        if (!response.ok) throw new Error('No se pudo preparar la sesión de seguridad.');
+        const csrf = await response.json();
+        if (!csrf.token || !csrf.headerName) throw new Error('El backend devolvió un token CSRF inválido.');
+        const headers = new Headers(options.headers || {});
+        headers.set(csrf.headerName, csrf.token);
+        return fetch(url, { ...options, headers, credentials: 'include' });
+    }
+
+    async function logoutHospital(event) {
+        event.preventDefault();
+        const response = await fetchWithCsrf('/api/auth/logout', { method: 'POST' });
+        if (!response.ok) throw new Error('No se pudo cerrar la sesión.');
+        window.location.assign('/');
+    }
+
+
+        (() => {
+            const sidebar = document.getElementById('admin-sidebar');
+            const shell = document.getElementById('admin-shell');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const mobileQuery = window.matchMedia('(max-width: 767px)');
+
+            function closeMobileSidebar() {
+                sidebar.classList.remove('is-open');
+                backdrop.classList.add('hidden');
+                sidebarToggle.setAttribute('aria-expanded', 'false');
+            }
+
+            sidebarToggle.addEventListener('click', () => {
+                if (mobileQuery.matches) {
+                    const isOpen = sidebar.classList.toggle('is-open');
+                    backdrop.classList.toggle('hidden', !isOpen);
+                    sidebarToggle.setAttribute('aria-expanded', String(isOpen));
+                    return;
+                }
+
+                const isCollapsed = sidebar.classList.toggle('is-collapsed');
+                shell.classList.toggle('is-collapsed', isCollapsed);
+                sidebarToggle.setAttribute('aria-expanded', String(!isCollapsed));
+            });
+
+            backdrop.addEventListener('click', closeMobileSidebar);
+            sidebar.querySelectorAll('nav a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (mobileQuery.matches) closeMobileSidebar();
+                });
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') closeMobileSidebar();
+            });
+            mobileQuery.addEventListener('change', closeMobileSidebar);
+        })();
+
+        (() => {
+            const wrapper = document.getElementById('admin-notifications');
+            const toggle = document.getElementById('notif-toggle');
+            const dropdown = document.getElementById('notif-dropdown');
+            const badge = document.getElementById('notif-badge');
+            const list = document.getElementById('notif-list');
+            const markAll = document.getElementById('notif-mark-all');
+            const icons = {
+                cita: '📅',
+                cancelacion: '❌',
+                urgente: '🚨',
+                admin: '⚙️',
+                info: 'ℹ️'
+            };
+
+            async function cargarContador() {
+                try {
+                    const response = await fetch('/api/notificaciones/count');
+                    if (!response.ok) throw new Error('No se pudo cargar el contador.');
+                    const data = await response.json();
+                    const count = Number(data.count) || 0;
+                    badge.textContent = count > 9 ? '9+' : String(count);
+                    badge.classList.toggle('hidden', count === 0);
+                    badge.classList.toggle('flex', count > 0);
+                } catch (error) {
+                    console.error(error);
+                }
+            }
+
+            async function cargarLista() {
+                list.textContent = 'Cargando...';
+                try {
+                    const response = await fetch('/api/notificaciones/lista');
+                    if (!response.ok) throw new Error('No se pudieron cargar las notificaciones.');
+                    const data = await response.json();
+                    list.replaceChildren();
+
+                    if (!data.notificaciones || data.notificaciones.length === 0) {
+                        const empty = document.createElement('p');
+                        empty.className = 'py-6 text-center text-xs text-slate-400';
+                        empty.textContent = 'Sin notificaciones';
+                        list.appendChild(empty);
+                        return;
+                    }
+
+                    data.notificaciones.forEach(notificacion => {
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = `flex w-full gap-3 px-4 py-3 text-left transition hover:bg-slate-50 ${
+                            notificacion.leida ? 'bg-white' : 'border-l-4 border-amber-400 bg-amber-50'
+                        }`;
+
+                        const icon = document.createElement('span');
+                        icon.className = 'shrink-0 text-lg';
+                        icon.textContent = icons[notificacion.tipo] || 'ℹ️';
+
+                        const text = document.createElement('span');
+                        text.className = 'min-w-0';
+                        const message = document.createElement('span');
+                        message.className = `block text-xs leading-snug text-slate-700 ${
+                            notificacion.leida ? '' : 'font-semibold'
+                        }`;
+                        message.textContent = notificacion.mensaje;
+                        const date = document.createElement('span');
+                        date.className = 'mt-1 block text-xs text-slate-400';
+                        date.textContent = notificacion.fecha;
+                        text.append(message, date);
+                        item.append(icon, text);
+
+                        item.addEventListener('click', async () => {
+                            try {
+                                const result = await fetchWithCsrf(`/api/notificaciones/leer/${notificacion.id}`, {
+                                    method: 'POST'
+                                });
+                                if (!result.ok) throw new Error('No se pudo marcar la notificación como leída.');
+                                await cargarLista();
+                                await cargarContador();
+                            } catch (error) {
+                                console.error(error);
+                            }
+                        });
+                        list.appendChild(item);
+                    });
+                } catch (error) {
+                    list.textContent = 'No fue posible cargar las notificaciones.';
+                    console.error(error);
+                }
+            }
+
+            toggle.addEventListener('click', async () => {
+                const isOpen = dropdown.classList.toggle('hidden') === false;
+                toggle.setAttribute('aria-expanded', String(isOpen));
+                if (isOpen) await cargarLista();
+            });
+
+            markAll.addEventListener('click', async () => {
+                try {
+                    const response = await fetchWithCsrf('/api/notificaciones/leer_todas', { method: 'POST' });
+                    if (!response.ok) throw new Error('No se pudieron marcar las notificaciones.');
+                    await cargarLista();
+                    await cargarContador();
+                } catch (error) {
+                    console.error(error);
+                }
+            });
+
+            document.addEventListener('click', event => {
+                if (!wrapper.contains(event.target)) {
+                    dropdown.classList.add('hidden');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            cargarContador();
+            window.setInterval(cargarContador, 60000);
+        })();
+    </script>
+    
+</body>
+</html>

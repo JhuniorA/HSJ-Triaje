@@ -1,6 +1,110 @@
-<!doctype html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Usuarios · Administración</title><script src="https://cdn.tailwindcss.com"></script></head>
-<body class="min-h-screen bg-slate-50 text-slate-800"><header th:replace="~{admin/_layout :: header('Usuarios')}"></header><div th:replace="~{admin/_layout :: messages}"></div>
-<main class="mx-auto max-w-7xl p-4 py-8"><div class="mb-5 flex items-center justify-between"><div><h1 class="text-2xl font-black">Gestión de usuarios</h1><p class="text-sm text-slate-500">Pacientes, médicos y administradores</p></div><a href="/admin/usuarios/nuevo" class="rounded-lg bg-amber-500 px-4 py-2 font-bold text-white">+ Nuevo usuario</a></div>
-<div class="overflow-x-auto rounded-xl bg-white shadow"><table class="w-full text-left text-sm"><thead class="bg-slate-800 text-white"><tr><th class="p-3">ID</th><th class="p-3">Nombre</th><th class="p-3">Correo</th><th class="p-3">Teléfono</th><th class="p-3">Rol</th><th class="p-3">Estado</th><th class="p-3">Acciones</th></tr></thead><tbody class="divide-y">
-<tr th:each="u : ${usuarios}"><td class="p-3" th:text="${u.id}"></td><td class="p-3" th:text="|${u.nombres} ${u.apellidos}|"></td><td class="p-3" th:text="${u.correo}"></td><td class="p-3" th:text="${u.telefono}"></td><td class="p-3" th:text="${u.tipoUsuario}"></td><td class="p-3" th:text="${u.estado}"></td><td class="flex gap-2 p-3"><a th:href="@{/admin/usuarios/editar/{id}(id=${u.id})}" class="text-blue-700 underline">Editar</a><form th:action="@{/admin/usuarios/eliminar/{id}(id=${u.id})}" method="post"><button class="text-red-700 underline" onclick="return confirm('¿Eliminar este usuario?')">Eliminar</button></form></td></tr>
-<tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="7" class="p-8 text-center text-slate-500">No hay usuarios registrados.</td></tr></tbody></table></div></main></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base_admin :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>Usuarios — Admin</title></head>
+<body><th:block th:fragment="pageContent">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+        <p class="text-xs text-gray-400 mb-1">
+            <a th:href="@{/dashboard/admin}" class="hover:text-amber-500 transition">Panel</a>
+            <span class="mx-1">›</span> Usuarios
+        </p>
+        <h1 class="text-2xl font-black text-gray-800">👥 Gestión de Usuarios</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Pacientes, médicos y administradores del sistema</p>
+        </div>
+        <a th:href="@{/admin/usuarios/nuevo}"
+        class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold px-5 py-2.5
+                rounded-xl shadow transition text-sm whitespace-nowrap">
+        + Nuevo Usuario
+        </a>
+    </div>
+
+    <!-- Buscador live -->
+    <div class="bg-white rounded-xl shadow p-4 mb-4">
+        <input type="text" id="buscar"
+            placeholder="🔍  Buscar por nombre, correo o rol..."
+            oninput="filtrarTabla()"
+            class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm
+                    focus:outline-none focus:ring-2 focus:ring-amber-400">
+    </div>
+
+    <!-- Tabla -->
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm" id="tabla">
+                <thead>
+                <tr class="bg-slate-800 text-white text-xs uppercase">
+                    <th class="px-4 py-3 text-left">#</th>
+                    <th class="px-4 py-3 text-left">Nombre</th>
+                    <th class="px-4 py-3 text-left">Correo</th>
+                    <th class="px-4 py-3 text-left">Teléfono</th>
+                    <th class="px-4 py-3 text-left">Rol</th>
+                    <th class="px-4 py-3 text-left">Estado</th>
+                    <th class="px-4 py-3 text-center">Acciones</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                <th:block th:each="u : ${usuarios}">
+                <tr class="hover:bg-amber-50 transition fila">
+                    <td class="px-4 py-3 text-gray-400 font-mono text-xs"><th:block th:text="${u[0]}"></th:block></td>
+                    <td class="px-4 py-3 font-semibold text-gray-800"><th:block th:text="${u[1]}"></th:block> <th:block th:text="${u[2]}"></th:block></td>
+                    <td class="px-4 py-3 text-gray-600"><th:block th:text="${u[3]}"></th:block></td>
+                    <td class="px-4 py-3 text-gray-500"><th:block th:text="${(u[4] != null ? u[4] : '—')}"></th:block></td>
+                    <td class="px-4 py-3">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                        " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold                         ' + (u[5]=='ADMIN' ? 'bg-red-100 text-red-700                         ' : (u[5]=='MEDICO' ? 'bg-blue-100 text-blue-700                         ' : 'bg-green-100 text-green-700'))}">
+                        <th:block th:text="${u[5]}"></th:block>
+                    </span>
+                    </td>
+                    <td class="px-4 py-3">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                        " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold                         ' + (u[6]=='ACTIVO' ? 'bg-emerald-100 text-emerald-700                         ' : 'bg-gray-100 text-gray-500')}">
+                        <th:block th:text="${u[6]}"></th:block>
+                    </span>
+                    </td>
+                    <td class="px-4 py-3">
+                    <div class="flex justify-center gap-2">
+                        <a th:href="@{/admin/usuarios/editar/{id}(id=${u[0]})}"
+                        class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5
+                                rounded-lg text-xs font-semibold transition">
+                        ✏️ Editar
+                        </a>
+                        <button th:data-url="@{/admin/usuarios/eliminar/{id}(id=${u[0]})}" th:data-description="${'al usuario ' + (u[1]) + ' ' + (u[2])}" onclick="confirmarEliminar(this.dataset.url, this.dataset.description)"
+                                class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5
+                                    rounded-lg text-xs font-semibold transition">
+                        🗑 Eliminar
+                        </button>
+                    </div>
+                    </td>
+                </tr>
+                </th:block><th:block th:if="${#lists.isEmpty(usuarios)}">
+                <tr><td colspan="7" class="text-center py-12 text-gray-400">
+                    <div class="text-4xl mb-2">👥</div>
+                    <p>No hay usuarios registrados</p>
+                </td></tr>
+                </th:block>
+                </tbody>
+            </table>
+            </div>
+            <div class="px-4 py-3 bg-gray-50 border-t text-xs text-gray-500">
+            <th:block th:text="${#lists.size(usuarios)}"></th:block> usuario(s) en total
+            </div>
+        </div>
+    </div>
+
+<!-- Modal confirmar eliminar -->
+<div th:replace="~{admin/_modal_eliminar :: modal}"></div>
+
+<script>
+    function filtrarTabla() {
+        const q = document.getElementById('buscar').value.toLowerCase();
+        document.querySelectorAll('.fila').forEach(tr => {
+            tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+</script>
+
+</th:block></body></html>

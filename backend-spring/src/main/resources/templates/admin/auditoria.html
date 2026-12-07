@@ -1,95 +1,142 @@
-<!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Auditoría · Hospital San José</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-<header th:replace="~{admin/_layout :: header('Auditoría')}"></header>
-<main class="mx-auto max-w-7xl px-4 py-8">
-    <div class="mb-8 flex items-center justify-between">
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base_admin :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>Auditoría del Sistema — Hospital San José</title></head>
+<body><th:block th:fragment="pageContent">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Encabezado -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-            <h1 class="text-2xl font-black">Auditoría del sistema</h1>
-            <p class="mt-1 text-sm text-slate-500">Registro de acciones críticas</p>
+            <h1 class="text-2xl font-black text-gray-800 flex items-center gap-2">
+                🔍 Auditoría del Sistema
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">Registro de todas las acciones críticas</p>
         </div>
-        <a href="/" class="text-sm font-semibold text-slate-600 hover:text-amber-700">Volver al inicio</a>
+        <a th:href="@{/dashboard/admin}"
+           class="text-sm font-semibold text-gray-500 hover:text-amber-600 transition">
+            ← Volver al Panel
+        </a>
     </div>
 
-    <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <article class="rounded-xl border-l-4 border-amber-400 bg-white p-4 shadow">
-            <p class="text-xs font-semibold uppercase text-slate-500">Total eventos</p>
-            <p class="mt-1 text-3xl font-black" th:text="${auditoria.total}">0</p>
-        </article>
-        <article class="rounded-xl border-l-4 border-blue-400 bg-white p-4 shadow">
-            <p class="text-xs font-semibold uppercase text-slate-500">Hoy</p>
-            <p class="mt-1 text-3xl font-black" th:text="${auditoria.hoy}">0</p>
-        </article>
-        <article class="rounded-xl border-l-4 border-emerald-400 bg-white p-4 shadow">
-            <p class="mb-2 text-xs font-semibold uppercase text-slate-500">Acciones frecuentes</p>
+    <!-- Contadores rápidos -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-xl shadow p-4 border-l-4 border-amber-400">
+            <p class="text-xs text-gray-500 font-semibold uppercase">Total eventos</p>
+            <p class="text-3xl font-black text-gray-800 mt-1"><th:block th:text="${total}"></th:block></p>
+        </div>
+        <div class="bg-white rounded-xl shadow p-4 border-l-4 border-blue-400">
+            <p class="text-xs text-gray-500 font-semibold uppercase">Hoy</p>
+            <p class="text-3xl font-black text-gray-800 mt-1"><th:block th:text="${hoy}"></th:block></p>
+        </div>
+        <div class="bg-white rounded-xl shadow p-4 border-l-4 border-green-400 col-span-2">
+            <p class="text-xs text-gray-500 font-semibold uppercase mb-2">Top acciones</p>
             <div class="flex flex-wrap gap-2">
-                <span th:each="item : ${auditoria.topAcciones}"
-                      class="rounded-full bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800"
-                      th:text="|${item.accion} (${item.total})|">LOGIN (1)</span>
+            <th:block th:each="fila : ${top_acciones}" th:with="accion=${fila[0]}, cnt=${fila[1]}">
+                <span class="text-xs bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">
+                    <th:block th:text="${accion}"></th:block> (<th:block th:text="${cnt}"></th:block>)
+                </span>
+            </th:block>
             </div>
-        </article>
-    </section>
+        </div>
+    </div>
 
-    <form method="get" action="/admin/auditoria"
-          class="mb-6 grid grid-cols-1 gap-3 rounded-xl bg-white p-4 shadow sm:grid-cols-4">
-        <label class="text-xs font-semibold text-slate-600">
-            Acción
-            <input name="accion" th:value="${auditoria.filtroAccion}"
-                   class="mt-1 w-full rounded-lg border px-3 py-2 text-sm">
-        </label>
-        <label class="text-xs font-semibold text-slate-600">
-            Usuario
-            <input name="usuario" th:value="${auditoria.filtroUsuario}"
-                   class="mt-1 w-full rounded-lg border px-3 py-2 text-sm">
-        </label>
-        <label class="text-xs font-semibold text-slate-600">
-            Fecha
-            <input type="date" name="fecha" th:value="${auditoria.filtroFecha}"
-                   class="mt-1 w-full rounded-lg border px-3 py-2 text-sm">
-        </label>
-        <div class="flex items-end gap-2">
-            <button class="rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-white">Filtrar</button>
-            <a href="/admin/auditoria" class="rounded-lg bg-slate-100 px-4 py-2 text-sm font-bold">Limpiar</a>
+    <!-- Filtros -->
+    <form method="GET" class="bg-white rounded-xl shadow p-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Acción</label>
+                <input type="text" name="accion" th:value="${filtro_accion}"
+                       placeholder="Ej: LOGIN, CREAR_CITA"
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
+                              focus:outline-none focus:ring-2 focus:ring-amber-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Usuario</label>
+                <input type="text" name="usuario" th:value="${filtro_usuario}"
+                       placeholder="Nombre o correo"
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
+                              focus:outline-none focus:ring-2 focus:ring-amber-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Fecha</label>
+                <input type="date" name="fecha" th:value="${filtro_fecha}"
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
+                              focus:outline-none focus:ring-2 focus:ring-amber-400">
+            </div>
+        </div>
+        <div class="flex gap-2 mt-3">
+            <button type="submit"
+                    class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold
+                           px-5 py-2 rounded-lg text-sm transition">
+                🔍 Filtrar
+            </button>
+            <a th:href="@{/admin/auditoria}"
+               class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold
+                      px-5 py-2 rounded-lg text-sm transition">
+                ✖ Limpiar
+            </a>
         </div>
     </form>
 
-    <div class="overflow-x-auto rounded-xl bg-white shadow">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-slate-800 text-xs uppercase text-white">
-            <tr>
-                <th class="px-4 py-3">#</th><th class="px-4 py-3">Fecha</th>
-                <th class="px-4 py-3">Acción</th><th class="px-4 py-3">Usuario</th>
-                <th class="px-4 py-3">Rol</th><th class="px-4 py-3">IP</th>
-                <th class="px-4 py-3">Detalle</th>
-            </tr>
-            </thead>
-            <tbody class="divide-y">
-            <tr th:each="log : ${auditoria.logs}" class="hover:bg-amber-50">
-                <td class="px-4 py-3" th:text="${log.id}">1</td>
-                <td class="whitespace-nowrap px-4 py-3" th:text="${log.fecha}">01/01/2026</td>
-                <td class="px-4 py-3 font-semibold" th:text="${log.accion}">LOGIN</td>
-                <td class="px-4 py-3" th:text="${log.usuario}">Usuario</td>
-                <td class="px-4 py-3" th:text="${log.rol}">ADMIN</td>
-                <td class="px-4 py-3 font-mono text-xs" th:text="${log.ip}">127.0.0.1</td>
-                <td class="max-w-xs truncate px-4 py-3" th:text="${log.detalle}">Detalle</td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(auditoria.logs)}">
-                <td colspan="7" class="px-4 py-12 text-center text-slate-500">No hay registros para esos filtros.</td>
-            </tr>
-            </tbody>
-        </table>
-        <p class="border-t bg-slate-50 px-4 py-3 text-xs text-slate-500"
-           th:if="${not #lists.isEmpty(auditoria.logs)}"
-           th:text="|Mostrando ${#lists.size(auditoria.logs)} de los últimos 200 registros|">
-            Mostrando registros
-        </p>
+    <!-- Tabla de logs -->
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-slate-800 text-white text-xs uppercase">
+                        <th class="px-4 py-3 text-left">#</th>
+                        <th class="px-4 py-3 text-left">Fecha</th>
+                        <th class="px-4 py-3 text-left">Acción</th>
+                        <th class="px-4 py-3 text-left">Usuario</th>
+                        <th class="px-4 py-3 text-left">Rol</th>
+                        <th class="px-4 py-3 text-left">IP</th>
+                        <th class="px-4 py-3 text-left">Detalle</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                <th:block th:if="${!#lists.isEmpty(logs)}">
+                    <th:block th:each="log : ${logs}">
+                    <tr class="hover:bg-amber-50 transition">
+                        <td class="px-4 py-3 text-gray-400 text-xs"><th:block th:text="${log[0]}"></th:block></td>
+                        <td class="px-4 py-3 text-gray-600 text-xs font-mono whitespace-nowrap">
+                            <th:block th:text="${log[1]}"></th:block>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                                " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold                                 ' + (log[2].contains('LOGIN') ? 'bg-green-100 text-green-700                                 ' : (log[2].contains('ELIMINAR') or log[2].contains('ANULAR') ? 'bg-red-100 text-red-700                                 ' : (log[2].contains('CREAR') or log[2].contains('GUARDAR') or log[2].contains('REGISTRO') ? 'bg-blue-100 text-blue-700                                 ' : (log[2].contains('CANCELAR') ? 'bg-orange-100 text-orange-700                                 ' : 'bg-gray-100 text-gray-600'))))}">
+                                <th:block th:text="${log[2]}"></th:block>
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 font-semibold text-gray-700 text-xs"><th:block th:text="${log[3]}"></th:block></td>
+                        <td class="px-4 py-3">
+                            <span class="text-xs px-2 py-0.5 rounded-full
+                                " th:class="${'text-xs px-2 py-0.5 rounded-full                                 ' + (log[4] == 'ADMIN' ? 'bg-red-100 text-red-700                                 ' : (log[4] == 'MEDICO' ? 'bg-blue-100 text-blue-700                                 ' : (log[4] == 'PACIENTE' ? 'bg-green-100 text-green-700                                 ' : 'bg-gray-100 text-gray-500')))}">
+                                <th:block th:text="${log[4]}"></th:block>
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-gray-500 text-xs font-mono"><th:block th:text="${log[5]}"></th:block></td>
+                        <td class="px-4 py-3 text-gray-500 text-xs max-w-xs truncate"><th:block th:text="${log[6]}"></th:block></td>
+                    </tr>
+                    </th:block>
+                </th:block><th:block th:unless="${(!#lists.isEmpty(logs))}">
+                    <tr>
+                        <td colspan="7" class="text-center py-12 text-gray-400">
+                            <div class="text-4xl mb-2">📋</div>
+                            <p class="font-semibold">No hay registros</p>
+                            <p class="text-xs mt-1">Ajusta los filtros o espera a que ocurran eventos</p>
+                        </td>
+                    </tr>
+                </th:block>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:if="${!#lists.isEmpty(logs)}">
+        <div class="px-4 py-3 bg-gray-50 border-t border-gray-100 text-xs text-gray-500">
+            Mostrando <th:block th:text="${#lists.size(logs)}"></th:block> de los últimos 200 registros
+        </div>
+        </th:block>
     </div>
-</main>
-</body>
-</html>
+</div>
+
+</th:block></body></html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(pageTitle, pageContent)">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:replace="${pageTitle}">Hospital San José de Chincha</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --primary: #D1A93E;
+            --secondary: #DFBF44;
+            --white: #FFFFFF;
+        }
+
+        body {
+            background-color: #FFFFFF;
+        }
+
+        .btn-hospital {
+            background-color: var(--primary);
+            color: white;
+            transition: .3s;
+        }
+
+        .btn-hospital:hover {
+            background-color: var(--secondary);
+        }
+    </style>
+
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <nav class="bg-white shadow-md border-b-4 border-[#D1A93E]">
+        <div class="container mx-auto px-6">
+            <div class="flex justify-between items-center h-20">
+                <a href="/" class="flex items-center gap-4 group">
+                    <div class="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-md border border-gray-200 transition duration-300 group-hover:shadow-lg">
+                        <img th:src="@{/img/logo.png}"
+                            alt="Logo Hospital San José"
+                            class="h-12 w-12 object-contain">
+                    </div>
+
+                    <div>
+                        <h1 class="text-xl font-bold leading-none text-gray-800 transition group-hover:text-[#D1A93E]">
+                            Hospital San José
+                        </h1>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Chincha • Ica
+                        </p>
+                    </div>
+                </a>
+
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-gray-700 hover:text-[#D1A93E] focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="/"
+                    class="font-semibold transition hover:text-[#D1A93E]"
+                    th:classappend="${requestUri == '/' ? 'nav-active' : 'text-gray-700'}">
+                        Inicio
+                    </a>
+
+                    <a href="/nosotros"
+                    class="font-semibold transition hover:text-[#D1A93E]"
+                    th:classappend="${requestUri == '/nosotros' ? 'nav-active' : 'text-gray-700'}">
+                        Nosotros
+                    </a>
+
+                    <a href="/especialidades"
+                    class="font-semibold transition hover:text-[#D1A93E]"
+                    th:classappend="${requestUri == '/especialidades' ? 'nav-active' : 'text-gray-700'}">
+                        Especialidades
+                    </a>
+
+                    <a href="/servicios"
+                    class="font-semibold transition hover:text-[#D1A93E]"
+                    th:classappend="${requestUri == '/servicios' ? 'nav-active' : 'text-gray-700'}">
+                        Servicios
+                    </a>
+
+                    <a href="/contacto"
+                    class="font-semibold transition hover:text-[#D1A93E]"
+                    th:classappend="${requestUri == '/contacto' ? 'nav-active' : 'text-gray-700'}">
+                        Contacto
+                    </a>
+
+                    <th:block th:if="${rolUsuario == 'ADMIN'}">
+                        <a href="/admin/auditoria" class="font-semibold text-gray-700 hover:text-[#D1A93E] transition">Auditoría</a>
+                    </th:block>
+
+                    <th:block th:if="${rolUsuario != null}">
+                        <span class="text-gray-500 font-medium border-l pl-4 border-gray-300">
+                            Hola, <th:block th:text="${nombreUsuario}">Usuario</th:block>
+                        </span>
+                        <th:block th:if="${rutaPanel}">
+                            <a th:href="${rutaPanel}"
+                               class="px-4 py-2 rounded-lg bg-[#D1A93E] text-white font-semibold shadow transition hover:bg-yellow-500">
+                                Ir a mi Panel
+                            </a>
+                        </th:block>
+                        <a href="/perfil" class="font-semibold text-gray-700 hover:text-[#D1A93E] transition">
+                            Mi Perfil
+                        </a>
+
+                        <!-- ── CAMPANA DE NOTIFICACIONES ── -->
+                        <div class="relative" id="notif-wrapper">
+                            <button onclick="toggleNotif()"
+                                    class="relative p-2 text-gray-600 hover:text-amber-500 transition"
+                                    title="Notificaciones">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                </svg>
+                                <span id="notif-badge"
+                                        class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs
+                                                font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                                    0
+                                </span>
+                            </button>
+
+                            <!-- Dropdown -->
+                            <div id="notif-dropdown"
+                                    class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl
+                                        border border-gray-100 z-50 overflow-hidden">
+                                <div class="flex items-center justify-between px-4 py-3 bg-slate-800 text-white">
+                                    <span class="font-bold text-sm">Notificaciones</span>
+                                    <button onclick="marcarTodas()"
+                                            class="text-xs text-amber-300 hover:text-amber-100 transition">
+                                        Marcar todas leídas
+                                    </button>
+                                </div>
+                                <div id="notif-lista" class="max-h-72 overflow-y-auto divide-y divide-gray-100">
+                                    <p class="text-center text-xs text-gray-400 py-6">Cargando...</p>
+                                </div>
+                                <div class="px-4 py-2 bg-gray-50 text-center">
+                                    <span class="text-xs text-gray-400">Solo las últimas 10 notificaciones</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="#" onclick="logoutHospital(event)" class="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 font-semibold transition">
+                            Salir
+                        </a>
+                    </th:block><th:block th:unless="${rolUsuario != null}">
+                        <a href="/login" class="px-5 py-2 rounded-lg btn-hospital font-semibold">
+                            Iniciar Sesión
+                        </a>
+                    </th:block>
+                </div>
+            </div>
+
+            <div id="mobile-menu" class="hidden md:hidden flex-col gap-4 pb-6 pt-2">
+                <a href="/" class="font-semibold text-gray-700 hover:text-[#D1A93E] transition">Inicio</a>
+                <a href="/nosotros" class="font-semibold text-gray-700 hover:text-[#D1A93E] transition">Nosotros</a>
+                <a href="/especialidades" class="font-semibold text-gray-700 hover:text-[#D1A93E] transition">Especialidades</a>
+                <a href="/servicios" class="font-semibold text-gray-700 hover:text-[#D1A93E] transition">Servicios</a>
+                <a href="/contacto" class="font-semibold text-gray-700 hover:text-[#D1A93E] transition">Contacto</a>
+
+                <th:block th:if="${rolUsuario == 'ADMIN'}">
+                    <a href="/admin/auditoria" class="font-semibold text-gray-700 hover:text-[#D1A93E] transition">Auditoría</a>
+                </th:block>
+
+                <hr class="border-gray-200">
+
+                <th:block th:if="${rolUsuario != null}">
+                    <span class="text-gray-500 font-medium">Hola, <th:block th:text="${nombreUsuario}">nombreUsuario</th:block></span>
+                    <th:block th:if="${rutaPanel}">
+                        <a th:href="${rutaPanel}"
+                           class="px-4 py-2 mt-2 rounded-lg bg-[#D1A93E] text-white text-center font-semibold shadow transition hover:bg-yellow-500">
+                            Ir a mi Panel
+                        </a>
+                    </th:block>
+                    <a href="/perfil" class="font-semibold text-gray-700 hover:text-[#D1A93E] transition">Mi Perfil</a>
+                    <a href="#" onclick="logoutHospital(event)" class="px-4 py-2 mt-2 rounded-lg bg-red-500 text-white text-center hover:bg-red-600 font-semibold transition">Salir</a>
+                </th:block><th:block th:unless="${rolUsuario != null}">
+                    <a href="/login" class="px-5 py-2 mt-2 rounded-lg btn-hospital font-semibold text-center">Iniciar Sesión</a>
+                </th:block>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+    async function fetchWithCsrf(url, options = {}) {
+        const response = await fetch('/api/auth/csrf', { credentials: 'include', cache: 'no-store' });
+        if (!response.ok) throw new Error('No se pudo preparar la sesión de seguridad.');
+        const csrf = await response.json();
+        if (!csrf.token || !csrf.headerName) throw new Error('El backend devolvió un token CSRF inválido.');
+        const headers = new Headers(options.headers || {});
+        headers.set(csrf.headerName, csrf.token);
+        return fetch(url, { ...options, headers, credentials: 'include' });
+    }
+
+    async function logoutHospital(event) {
+        event.preventDefault();
+        const response = await fetchWithCsrf('/api/auth/logout', { method: 'POST' });
+        if (!response.ok) throw new Error('No se pudo cerrar la sesión.');
+        window.location.assign('/');
+    }
+
+
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+            menu.classList.toggle('flex');
+        });
+    </script>
+
+    <main class="flex-grow">
+        <th:block th:if="${success != null or error != null or registroExitoso != null}">
+        <div class="max-w-5xl mx-auto mt-4 px-4">
+            <div th:if="${success != null}" class="mb-2 px-4 py-3 rounded text-sm font-medium bg-green-100 text-green-800 border border-green-300" th:text="${success}"></div>
+            <div th:if="${error != null}" class="mb-2 px-4 py-3 rounded text-sm font-medium bg-red-100 text-red-800 border border-red-300" th:text="${error}"></div>
+            <div th:if="${registroExitoso != null}" class="mb-2 px-4 py-3 rounded text-sm font-medium bg-green-100 text-green-800 border border-green-300" th:text="${registroExitoso}"></div>
+        </div>
+        </th:block>
+
+        <th:block th:replace="${pageContent}"></th:block>
+    </main>
+
+    <footer class="bg-[#D1A93E] text-white mt-10">
+        <div class="container mx-auto px-6 py-10">
+            <div class="grid md:grid-cols-4 gap-8">
+
+                <div>
+                    <h3 class="font-bold text-xl mb-4">Hospital San José</h3>
+                    <p class="text-sm leading-6">
+                        Institución de salud comprometida con la atención integral,
+                        innovación tecnológica y bienestar de la población de Chincha.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Información</h3>
+                    <ul class="space-y-2">
+                        <li><a href="/nosotros">Nosotros</a></li>
+                        <li><a href="/especialidades">Especialidades</a></li>
+                        <li><a href="/servicios">Servicios</a></li>
+                        <li><a href="/contacto">Contacto</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Accesos Institucionales</h3>
+                    <ul class="space-y-2">
+                        <li><a href="/login">Portal Pacientes</a></li>
+                        <li><a href="/login-medico">Portal Médicos</a></li>
+                        <li><a href="/login-admin">Portal Administradores</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Contacto</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li>📍 Av. Abelardo Alva Maurtua N° 600, Chincha Alta - Ica</li>
+                        <li>☎ (056) 261-232</li>
+                        <li>✉ informes@hsjch.gob.pe</li>
+                        <li>🕒 Emergencias las 24 Horas</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-8 border-yellow-200">
+            <div class="text-center text-sm">
+                © 2026 Hospital San José de Chincha |
+                Sistema Web Hospitalario desarrollado en Flask + Oracle 21c.
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ── JS NOTIFICACIONES ── -->
+    <script>
+    // Solo correr si el usuario está autenticado (hay wrapper de campana)
+    const notifWrapper = document.getElementById('notif-wrapper');
+    if (notifWrapper) {
+
+        // Cargar contador al abrir la página
+        cargarContador();
+        // Actualizar cada 60 segundos
+        setInterval(cargarContador, 60000);
+
+        function cargarContador() {
+            fetch('/api/notificaciones/count')
+                .then(r => r.json())
+                .then(data => {
+                    const badge = document.getElementById('notif-badge');
+                    if (data.count > 0) {
+                        badge.textContent = data.count > 9 ? '9+' : data.count;
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.classList.add('hidden');
+                    }
+                }).catch(() => {});
+        }
+
+        function toggleNotif() {
+            const dd = document.getElementById('notif-dropdown');
+            if (dd.classList.contains('hidden')) {
+                dd.classList.remove('hidden');
+                cargarLista();
+            } else {
+                dd.classList.add('hidden');
+            }
+        }
+
+        function cargarLista() {
+            fetch('/api/notificaciones/lista')
+                .then(r => r.json())
+                .then(data => {
+                    const lista = document.getElementById('notif-lista');
+                    if (!data.notificaciones.length) {
+                        lista.innerHTML = '<p class="text-center text-xs text-gray-400 py-6">Sin notificaciones</p>';
+                        return;
+                    }
+                    const iconos = {
+                        cita:        '📅',
+                        cancelacion: '❌',
+                        urgente:     '🚨',
+                        admin:       '⚙️',
+                        info:        'ℹ️'
+                    };
+                    lista.innerHTML = data.notificaciones.map(n => `
+                        <div onclick="leerNotif(${n.id}, this)"
+                                class="px-4 py-3 cursor-pointer transition
+                                    ${n.leida ? 'bg-white' : 'bg-amber-50 border-l-4 border-amber-400'}
+                                    hover:bg-gray-50">
+                            <div class="flex gap-2 items-start">
+                                <span class="text-lg flex-shrink-0">${iconos[n.tipo] || 'ℹ️'}</span>
+                                <div>
+                                    <p class="text-xs text-gray-700 leading-snug ${n.leida ? '' : 'font-semibold'}">
+                                        ${n.mensaje}
+                                    </p>
+                                    <p class="text-xs text-gray-400 mt-0.5">${n.fecha}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }).catch(() => {});
+        }
+
+        function leerNotif(id, el) {
+            fetchWithCsrf(`/api/notificaciones/leer/${id}`, { method: 'POST' })
+                .then(() => {
+                    el.classList.remove('bg-amber-50', 'border-l-4', 'border-amber-400');
+                    el.querySelector('p').classList.remove('font-semibold');
+                    cargarContador();
+                }).catch(() => {});
+        }
+
+        function marcarTodas() {
+            fetchWithCsrf('/api/notificaciones/leer_todas', { method: 'POST' })
+                .then(() => {
+                    cargarLista();
+                    cargarContador();
+                }).catch(() => {});
+        }
+
+        // Cerrar dropdown al hacer click fuera
+        document.addEventListener('click', function(e) {
+            const dd = document.getElementById('notif-dropdown');
+            if (!notifWrapper.contains(e.target) && dd) {
+                dd.classList.add('hidden');
+            }
+        });
+    }
+    </script>
+
+</body>
+
+<style>
+.nav-active {
+    color: #D1A93E;
+    font-weight: 700;
+    border-bottom: 3px solid #D1A93E;
+    padding-bottom: 4px;
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</html>

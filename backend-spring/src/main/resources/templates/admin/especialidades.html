@@ -1,5 +1,52 @@
-<!doctype html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Especialidades · Administración</title><script src="https://cdn.tailwindcss.com"></script></head>
-<body class="min-h-screen bg-slate-50 text-slate-800"><header th:replace="~{admin/_layout :: header('Especialidades')}"></header><div th:replace="~{admin/_layout :: messages}"></div><main class="mx-auto max-w-7xl p-4 py-8"><div class="mb-5 flex items-center justify-between"><h1 class="text-2xl font-black">Gestión de especialidades</h1><a href="/admin/especialidades/nueva" class="rounded-lg bg-amber-500 px-4 py-2 font-bold text-white">+ Nueva especialidad</a></div>
-<div class="overflow-x-auto rounded-xl bg-white shadow"><table class="w-full text-left text-sm"><thead class="bg-slate-800 text-white"><tr><th class="p-3">ID</th><th class="p-3">Nombre</th><th class="p-3">Descripción</th><th class="p-3">Precio base</th><th class="p-3">Acciones</th></tr></thead><tbody class="divide-y">
-<tr th:each="e : ${especialidades}"><td class="p-3" th:text="${e.id}"></td><td class="p-3" th:text="${e.nombre}"></td><td class="p-3" th:text="${e.descripcion}"></td><td class="p-3" th:text="${e.precioBase}"></td><td class="p-3"><a th:href="@{/admin/especialidades/editar/{id}(id=${e.id})}" class="mr-3 text-blue-700 underline">Editar</a><form class="inline" th:action="@{/admin/especialidades/eliminar/{id}(id=${e.id})}" method="post"><button onclick="return confirm('¿Eliminar esta especialidad?')" class="text-red-700 underline">Eliminar</button></form></td></tr>
-<tr th:if="${#lists.isEmpty(especialidades)}"><td colspan="5" class="p-8 text-center text-slate-500">No hay especialidades.</td></tr></tbody></table></div></main></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base_admin :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>Especialidades — Admin</title></head>
+<body><th:block th:fragment="pageContent">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs text-gray-400 mb-1"><a th:href="@{/dashboard/admin}" class="hover:text-amber-500">Panel</a> › Especialidades</p>
+      <h1 class="text-2xl font-black text-gray-800">🏥 Gestión de Especialidades</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Especialidades médicas y sus precios base</p>
+    </div>
+    <a th:href="@{/admin/especialidades/nueva}" class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold px-5 py-2.5 rounded-xl shadow transition text-sm whitespace-nowrap">+ Nueva Especialidad</a>
+  </div>
+  <div class="bg-white rounded-xl shadow p-4 mb-4">
+    <input type="text" id="buscar" placeholder="🔍  Buscar especialidad..." oninput="filtrarTabla()" class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+  </div>
+  <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm" id="tabla">
+        <thead><tr class="bg-slate-800 text-white text-xs uppercase">
+          <th class="px-4 py-3 text-left">#</th>
+          <th class="px-4 py-3 text-left">Nombre</th>
+          <th class="px-4 py-3 text-left">Descripción</th>
+          <th class="px-4 py-3 text-right">Precio Base</th>
+          <th class="px-4 py-3 text-center">Acciones</th>
+        </tr></thead>
+        <tbody class="divide-y divide-gray-100">
+          <th:block th:each="e : ${especialidades}">
+          <tr class="hover:bg-amber-50 transition fila">
+            <td class="px-4 py-3 text-gray-400 font-mono text-xs"><th:block th:text="${e[0]}"></th:block></td>
+            <td class="px-4 py-3 font-semibold text-gray-800"><th:block th:text="${e[1]}"></th:block></td>
+            <td class="px-4 py-3 text-gray-500 text-xs max-w-xs truncate"><th:block th:text="${(e[2] != null ? e[2] : '—')}"></th:block></td>
+            <td class="px-4 py-3 text-right font-bold text-emerald-700">S/. <th:block th:text="${#numbers.formatDecimal(e[3], 1, 2)}"></th:block></td>
+            <td class="px-4 py-3"><div class="flex justify-center gap-2">
+              <a th:href="@{/admin/especialidades/editar/{id}(id=${e[0]})}" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">✏️ Editar</a>
+              <button th:data-url="@{/admin/especialidades/eliminar/{id}(id=${e[0]})}" th:data-description="${'la especialidad ' + (e[1])}" onclick="confirmarEliminar(this.dataset.url, this.dataset.description)" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">🗑 Eliminar</button>
+            </div></td>
+          </tr>
+          </th:block><th:block th:if="${#lists.isEmpty(especialidades)}">
+          <tr><td colspan="5" class="text-center py-12 text-gray-400"><div class="text-4xl mb-2">🏥</div><p>No hay especialidades registradas</p></td></tr>
+          </th:block>
+        </tbody>
+      </table>
+    </div>
+    <div class="px-4 py-3 bg-gray-50 border-t text-xs text-gray-500"><th:block th:text="${#lists.size(especialidades)}"></th:block> especialidad(es) en total</div>
+  </div>
+</div>
+<div th:replace="~{admin/_modal_eliminar :: modal}"></div>
+<script>function filtrarTabla(){const q=document.getElementById('buscar').value.toLowerCase();document.querySelectorAll('.fila').forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';});}</script>
+
+</th:block></body></html>

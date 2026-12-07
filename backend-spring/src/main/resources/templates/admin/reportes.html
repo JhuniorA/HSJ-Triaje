@@ -1,15 +1,463 @@
-<!doctype html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reportes · Administración</title><script src="https://cdn.tailwindcss.com"></script></head>
-<body class="min-h-screen bg-slate-50 text-slate-800"><header th:replace="~{admin/_layout :: header('Reportes')}"></header><main class="mx-auto max-w-7xl p-4 py-8">
-<div class="mb-6 flex flex-wrap items-center justify-between gap-4"><div><h1 class="text-2xl font-black">Reportes del hospital</h1><p class="text-sm text-slate-500" th:text="|Actualizado: ${reporte.fechaActualizacion}|"></p></div><div class="flex gap-2"><a href="/admin/reportes/excel" class="rounded-lg bg-emerald-700 px-4 py-2 font-bold text-white">Descargar CSV (Excel)</a><a href="/admin/reportes/pdf" class="rounded-lg bg-slate-700 px-4 py-2 font-bold text-white">Descargar CSV (PDF anterior)</a></div></div>
-<p class="mb-5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Las rutas históricas PDF y Excel entregan CSV UTF-8 compatible con hojas de cálculo. La exportación PDF/XLSX con diseño, formato y gráficos no se conserva en esta migración.</p>
-<section class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"><article class="rounded-xl bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Usuarios</p><b class="text-3xl" th:text="${reporte.totalUsuarios}"></b></article><article class="rounded-xl bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Médicos</p><b class="text-3xl" th:text="${reporte.totalMedicos}"></b></article><article class="rounded-xl bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Citas</p><b class="text-3xl" th:text="${reporte.totalCitas}"></b></article><article class="rounded-xl bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Facturas</p><b class="text-3xl" th:text="${reporte.totalFacturas}"></b></article><article class="rounded-xl bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Triajes IA</p><b class="text-3xl" th:text="${reporte.totalTriajes}"></b></article></section>
-<section class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><article class="rounded-xl bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Especialidad más demandada</p><b th:text="${reporte.especialidadTop}"></b></article><article class="rounded-xl bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Médico con más citas</p><b th:text="${reporte.medicoTop}"></b></article><article class="rounded-xl bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Prioridad IA predominante</p><b th:text="${reporte.prioridadTop}"></b></article><article class="rounded-xl bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Disponibilidad</p><b th:text="|${reporte.disponibilidad}% — ${reporte.estadoDisponibilidad}|"></b><p th:text="|Casos críticos: ${reporte.casosCriticos}|"></p></article></section>
-<section class="grid gap-4 md:grid-cols-2">
-<div th:replace="~{admin/_layout :: report-table('Citas por especialidad', ${reporte.citasEspecialidad})}"></div>
-<div th:replace="~{admin/_layout :: report-table('Ingresos por especialidad', ${reporte.ingresosEspecialidad})}"></div>
-<div th:replace="~{admin/_layout :: report-table('Triajes por prioridad', ${reporte.triajesPrioridad})}"></div>
-<div th:replace="~{admin/_layout :: report-table('Médicos por especialidad', ${reporte.medicosEspecialidad})}"></div>
-<div th:replace="~{admin/_layout :: report-table('Disponibilidad por estado', ${reporte.disponibilidadEstados})}"></div>
-<div th:replace="~{admin/_layout :: report-table('Citas por médico', ${reporte.citasMedico})}"></div>
-<div th:replace="~{admin/_layout :: report-table('Tendencia mensual de citas', ${reporte.tendenciaCitas})}"></div>
-</section></main></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base_admin :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>Reportes & Analytics — Hospital San José</title></head>
+<body><th:block th:fragment="pageContent">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+  <!-- ══ HEADER ══════════════════════════════════════════════════════════ -->
+  <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900
+              text-white rounded-2xl shadow-xl p-8 mb-8">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div>
+        <p class="text-xs text-slate-400 mb-1 uppercase tracking-widest">
+          Hospital San José · Big Data & Analytics
+        </p>
+        <h1 class="text-3xl sm:text-4xl font-black">📊 Dashboard Analítico</h1>
+        <p class="text-slate-400 text-sm mt-2">
+          Última actualización: <span class="text-amber-400 font-semibold"><th:block th:text="${fecha_actualizacion}"></th:block></span>
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a th:href="@{/admin/reportes/pdf}"
+           class="flex items-center gap-2 bg-red-600 hover:bg-red-700
+                  text-white font-bold px-5 py-2.5 rounded-xl transition shadow-lg text-sm">
+          📄 PDF
+        </a>
+        <a th:href="@{/admin/reportes/excel}"
+           class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700
+                  text-white font-bold px-5 py-2.5 rounded-xl transition shadow-lg text-sm">
+          📊 Excel
+        </a>
+        <a th:href="@{/dashboard/admin}"
+           class="flex items-center gap-2 bg-slate-600 hover:bg-slate-500
+                  text-white font-bold px-5 py-2.5 rounded-xl transition text-sm">
+          ← Panel
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ KPIs PRINCIPALES ════════════════════════════════════════════════ -->
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+
+    <th:block th:each="fila : ${kpis}" th:with="icon=${fila[0]}, label=${fila[1]}, val=${fila[2]}, border=${fila[3]}, tc=${fila[4]}">
+    <div class="bg-white rounded-xl shadow p-5 border-t-4 " th:class="${'bg-white rounded-xl shadow p-5 border-t-4 ' + (border)}">
+      <p class="text-xs font-semibold text-gray-500 uppercase mb-1"><th:block th:text="${icon}"></th:block> <th:block th:text="${label}"></th:block></p>
+      <p class="text-4xl font-black " th:class="${'text-4xl font-black ' + (tc)}"><th:block th:text="${val}"></th:block></p>
+    </div>
+    </th:block>
+  </div>
+
+  <!-- ══ ALERTAS ══════════════════════════════════════════════════════════ -->
+  <th:block th:if="${casos_criticos > 0}">
+  <div class="bg-red-50 border border-red-300 rounded-xl p-4 mb-8 flex items-center gap-4">
+    <span class="text-3xl">🚨</span>
+    <div>
+      <p class="font-black text-red-700 text-sm"><th:block th:text="${casos_criticos}"></th:block> caso(s) con prioridad ALTA o CRÍTICA detectados por IA</p>
+      <p class="text-red-500 text-xs mt-0.5">Revisar el módulo de Triaje para seguimiento</p>
+    </div>
+  </div>
+  </th:block><th:block th:unless="${(casos_criticos > 0)}">
+  <div class="bg-green-50 border border-green-300 rounded-xl p-4 mb-8 flex items-center gap-4">
+    <span class="text-3xl">✅</span>
+    <p class="font-semibold text-green-700 text-sm">Sin casos críticos detectados en el período actual</p>
+  </div>
+  </th:block>
+
+  <!-- ══ INDICADORES INTELIGENTES ════════════════════════════════════════ -->
+  <h2 class="text-xl font-black text-gray-800 mb-4">🧠 Indicadores Inteligentes</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+
+    <div class="bg-white rounded-xl shadow p-5 border-l-4 border-blue-500">
+      <p class="text-xs font-semibold text-gray-500 uppercase mb-2">🏆 Especialidad Top</p>
+      <p class="text-lg font-black text-[#D1A93E] leading-tight"><th:block th:text="${especialidad_top}"></th:block></p>
+      <p class="text-xs text-gray-400 mt-1">Mayor demanda del período</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-5 border-l-4 border-green-500">
+      <p class="text-xs font-semibold text-gray-500 uppercase mb-2">👨‍⚕️ Médico Destacado</p>
+      <p class="text-lg font-black text-[#D1A93E] leading-tight"><th:block th:text="${medico_top}"></th:block></p>
+      <p class="text-xs text-gray-400 mt-1">Más pacientes atendidos</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-5 border-l-4 border-yellow-500">
+      <p class="text-xs font-semibold text-gray-500 uppercase mb-2">📅 Disponibilidad</p>
+      <div class="flex items-end gap-2 mb-2">
+        <p class="text-4xl font-black text-gray-800"><th:block th:text="${disponibilidad}"></th:block>%</p>
+      </div>
+      <div class="w-full bg-gray-100 rounded-full h-2 mb-1">
+        <div class="h-2 rounded-full transition-all
+          " th:class="${'h-2 rounded-full transition-all           ' + (disponibilidad >= 80 ? 'bg-green-500           ' : (disponibilidad >= 50 ? 'bg-yellow-400           ' : 'bg-red-500'))}"
+          th:style="'width: ' + (disponibilidad) + '%'"></div>
+      </div>
+      <p class="text-xs font-semibold
+        " th:class="${'text-xs font-semibold         ' + (disponibilidad >= 80 ? 'text-green-600         ' : (disponibilidad >= 50 ? 'text-yellow-600         ' : 'text-red-600'))}">
+        <th:block th:text="${estado_disponibilidad}"></th:block>
+      </p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-5 border-l-4 border-red-500">
+      <p class="text-xs font-semibold text-gray-500 uppercase mb-2">🚨 Casos Críticos IA</p>
+      <p class="text-4xl font-black text-red-600"><th:block th:text="${casos_criticos}"></th:block></p>
+      <p class="text-xs text-gray-400 mt-1">Prioridad alta o crítica</p>
+      <p class="text-xs font-semibold text-purple-600 mt-1">Prioridad predominante: <th:block th:text="${prioridad_top}"></th:block></p>
+    </div>
+  </div>
+
+<!-- ══ GRÁFICOS EN GRID ════════════════════════════════════════════════ -->
+  <h2 class="text-xl font-black text-gray-800 mb-4">📈 Reportes Visuales</h2>
+
+  <!-- Fila 1: Tendencia (Ancho) + Triajes IA (Compacto) -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+    <!-- Gráfico 1 (Ocupa 2 columnas) -->
+    <div class="bg-white rounded-xl shadow p-6 lg:col-span-2">
+      <h3 class="font-black text-gray-800 mb-1">📈 Tendencia Mensual de Citas</h3>
+      <p class="text-xs text-gray-400 mb-6">Evolución de citas por mes</p>
+      <!-- EL SECRETO ESTÁ AQUÍ: relative y altura fija (h-64 = 16rem/256px) -->
+      <div class="relative h-64 w-full">
+        <canvas id="chartTendencia"></canvas>
+      </div>
+    </div>
+
+    <!-- Gráfico 2 (Ocupa 1 columna) -->
+    <div class="bg-white rounded-xl shadow p-6">
+      <h3 class="font-black text-gray-800 mb-1">🤖 Triajes por Prioridad IA</h3>
+      <p class="text-xs text-gray-400 mb-6">Clasificación de urgencia</p>
+      <div class="relative h-56 w-full flex justify-center">
+        <canvas id="chartTriajes"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fila 2: Especialidades (Ancho) + Ingresos (Compacto) -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+    <!-- Gráfico 3 (Ocupa 2 columnas) -->
+    <div class="bg-white rounded-xl shadow p-6 lg:col-span-2">
+      <h3 class="font-black text-gray-800 mb-1">🏥 Citas por Especialidad</h3>
+      <p class="text-xs text-gray-400 mb-6">Top especialidades más demandadas</p>
+      <div class="relative h-64 w-full">
+        <canvas id="chartEspecialidades"></canvas>
+      </div>
+    </div>
+
+    <!-- Gráfico 4 (Ocupa 1 columna) -->
+    <div class="bg-white rounded-xl shadow p-6">
+      <h3 class="font-black text-gray-800 mb-1">💰 Ingresos (S/.)</h3>
+      <p class="text-xs text-gray-400 mb-6">Distribución por área</p>
+      <div class="relative h-56 w-full flex justify-center">
+        <canvas id="chartIngresos"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fila 3: Tres columnas iguales (Gráficos más compactos) -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+
+    <div class="bg-white rounded-xl shadow p-6">
+      <h3 class="font-black text-gray-800 mb-1">👨‍⚕️ Personal Médico</h3>
+      <p class="text-xs text-gray-400 mb-4">Distribución por área</p>
+      <div class="relative h-52 w-full">
+        <canvas id="chartMedicos"></canvas>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6">
+      <h3 class="font-black text-gray-800 mb-1">🩺 Carga Laboral</h3>
+      <p class="text-xs text-gray-400 mb-4">Pacientes por médico</p>
+      <div class="relative h-52 w-full">
+        <canvas id="chartPacientes"></canvas>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6">
+      <h3 class="font-black text-gray-800 mb-1">📅 Disponibilidad</h3>
+      <p class="text-xs text-gray-400 mb-4">Estado de horarios</p>
+      <div class="relative h-52 w-full flex justify-center">
+        <canvas id="chartDisponibilidad"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TABLAS DE DATOS ══════════════════════════════════════════════════ -->
+  <h2 class="text-xl font-black text-gray-800 mb-4">📋 Tablas de Datos</h2>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+    <!-- Citas por especialidad -->
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <div class="bg-slate-800 text-white px-5 py-3">
+        <h3 class="font-black text-sm">🏥 Citas por Especialidad</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="bg-gray-50 text-xs uppercase text-gray-500">
+            <th class="px-4 py-3 text-left">Especialidad</th>
+            <th class="px-4 py-3 text-right">Citas</th>
+          </tr></thead>
+          <tbody class="divide-y divide-gray-100">
+            <th:block th:each="fila : ${citas_especialidad}">
+            <tr class="hover:bg-amber-50 transition">
+              <td class="px-4 py-3 font-medium text-gray-800"><th:block th:text="${fila[0]}"></th:block></td>
+              <td class="px-4 py-3 text-right font-black text-gray-800"><th:block th:text="${fila[1]}"></th:block></td>
+            </tr>
+            </th:block><th:block th:if="${#lists.isEmpty(citas_especialidad)}">
+            <tr><td colspan="2" class="px-4 py-6 text-center text-gray-400 text-xs">Sin datos</td></tr>
+            </th:block>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Ingresos por especialidad -->
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <div class="bg-emerald-700 text-white px-5 py-3">
+        <h3 class="font-black text-sm">💰 Ingresos por Especialidad</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="bg-gray-50 text-xs uppercase text-gray-500">
+            <th class="px-4 py-3 text-left">Especialidad</th>
+            <th class="px-4 py-3 text-right">Ingreso</th>
+          </tr></thead>
+          <tbody class="divide-y divide-gray-100">
+            <th:block th:each="ingreso : ${ingresos_especialidad}">
+            <tr class="hover:bg-amber-50 transition">
+              <td class="px-4 py-3 font-medium text-gray-800"><th:block th:text="${ingreso[0]}"></th:block></td>
+              <td class="px-4 py-3 text-right font-black text-emerald-700">
+                S/. <th:block th:text="${#numbers.formatDecimal(ingreso[1], 1, 2)}"></th:block>
+              </td>
+            </tr>
+            </th:block><th:block th:if="${#lists.isEmpty(ingresos_especialidad)}">
+            <tr><td colspan="2" class="px-4 py-6 text-center text-gray-400 text-xs">Sin datos</td></tr>
+            </th:block>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Triajes por prioridad -->
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <div class="bg-purple-700 text-white px-5 py-3">
+        <h3 class="font-black text-sm">🤖 Triajes por Prioridad</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="bg-gray-50 text-xs uppercase text-gray-500">
+            <th class="px-4 py-3 text-left">Prioridad</th>
+            <th class="px-4 py-3 text-right">Cantidad</th>
+          </tr></thead>
+          <tbody class="divide-y divide-gray-100">
+            <th:block th:each="fila : ${triajes_prioridad}">
+            <tr class="hover:bg-amber-50 transition">
+              <td class="px-4 py-3">
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                  " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold                   ' + (fila[0]=='CRITICA' ? 'bg-red-100 text-red-700                   ' : (fila[0]=='ALTA' ? 'bg-orange-100 text-orange-700                   ' : (fila[0]=='MEDIA' ? 'bg-yellow-100 text-yellow-700                   ' : 'bg-green-100 text-green-700')))}">
+                  <th:block th:text="${fila[0]}"></th:block>
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right font-black text-gray-800"><th:block th:text="${fila[1]}"></th:block></td>
+            </tr>
+            </th:block><th:block th:if="${#lists.isEmpty(triajes_prioridad)}">
+            <tr><td colspan="2" class="px-4 py-6 text-center text-gray-400 text-xs">Sin datos</td></tr>
+            </th:block>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pacientes por médico -->
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <div class="bg-blue-700 text-white px-5 py-3">
+        <h3 class="font-black text-sm">🩺 Pacientes por Médico</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="bg-gray-50 text-xs uppercase text-gray-500">
+            <th class="px-4 py-3 text-left">Médico</th>
+            <th class="px-4 py-3 text-right">Pacientes</th>
+          </tr></thead>
+          <tbody class="divide-y divide-gray-100">
+            <th:block th:each="medico : ${pacientes_por_medico}">
+            <tr class="hover:bg-amber-50 transition">
+              <td class="px-4 py-3 font-medium text-gray-800"><th:block th:text="${medico[0]}"></th:block></td>
+              <td class="px-4 py-3 text-right font-black text-blue-700"><th:block th:text="${medico[1]}"></th:block></td>
+            </tr>
+            </th:block><th:block th:if="${#lists.isEmpty(pacientes_por_medico)}">
+            <tr><td colspan="2" class="px-4 py-6 text-center text-gray-400 text-xs">Sin datos</td></tr>
+            </th:block>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ CONCLUSIONES ═════════════════════════════════════════════════════ -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+    <div class="bg-gradient-to-br from-slate-50 to-blue-50 border border-blue-100
+                rounded-xl shadow p-6">
+      <h2 class="text-lg font-black text-gray-800 mb-4">📈 Conclusiones Automáticas</h2>
+      <ul class="space-y-3 text-sm text-gray-700">
+        <li class="flex items-start gap-2">
+          <span class="text-amber-500 font-bold mt-0.5">▸</span>
+          Especialidad más demandada: <strong class="text-[#D1A93E] ml-1"><th:block th:text="${especialidad_top}"></th:block></strong>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-amber-500 font-bold mt-0.5">▸</span>
+          Médico con más pacientes: <strong class="text-[#D1A93E] ml-1"><th:block th:text="${medico_top}"></th:block></strong>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-amber-500 font-bold mt-0.5">▸</span>
+          Disponibilidad médica actual: <strong class="ml-1"><th:block th:text="${disponibilidad}"></th:block>%</strong>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-amber-500 font-bold mt-0.5">▸</span>
+          Prioridad IA predominante: <strong class="ml-1"><th:block th:text="${prioridad_top}"></th:block></strong>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-amber-500 font-bold mt-0.5">▸</span>
+          Casos críticos detectados: <strong class="text-red-600 ml-1"><th:block th:text="${casos_criticos}"></th:block></strong>
+        </li>
+      </ul>
+    </div>
+
+    <div class="bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200
+                rounded-xl shadow p-6">
+      <h2 class="text-lg font-black text-gray-800 mb-4">💡 Recomendaciones del Sistema</h2>
+      <ul class="space-y-2 text-sm">
+        <li class="flex items-start gap-2 bg-white rounded-lg p-3 border-l-4 border-amber-400 shadow-sm">
+          <span>📌</span>
+          <span>Incrementar recursos en <strong><th:block th:text="${especialidad_top}"></th:block></strong>, la especialidad más demandada.</span>
+        </li>
+        <li class="flex items-start gap-2 bg-white rounded-lg p-3 border-l-4 border-red-400 shadow-sm">
+          <span>🚨</span>
+          <span>Monitorear continuamente los <strong><th:block th:text="${casos_criticos}"></th:block></strong> casos de alta prioridad.</span>
+        </li>
+        <li class="flex items-start gap-2 bg-white rounded-lg p-3 border-l-4 border-green-400 shadow-sm">
+          <span>📅</span>
+          <span>Mantener disponibilidad médica por encima del 80% para atención óptima.</span>
+        </li>
+        <li class="flex items-start gap-2 bg-white rounded-lg p-3 border-l-4 border-blue-400 shadow-sm">
+          <span>📊</span>
+          <span>Usar indicadores Big Data para optimizar la planificación hospitalaria.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ CHART.JS ════════════════════════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+const COLORS = ['#D1A93E','#3B82F6','#10B981','#EF4444','#8B5CF6',
+                '#F59E0B','#06B6D4','#EC4899','#84CC16','#F97316'];
+
+const BASE_OPTS = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12 } } }
+};
+
+// Tendencia mensual — línea
+new Chart(document.getElementById('chartTendencia'), {
+  type: 'line',
+  data: {
+    labels: [[${labels_tendencia}]],
+    datasets: [{
+      label: 'Citas',
+      data: [[${datos_tendencia}]],
+      borderColor: '#D1A93E',
+      backgroundColor: 'rgba(209,169,62,.1)',
+      tension: 0.4,
+      fill: true,
+      pointBackgroundColor: '#D1A93E',
+      pointRadius: 5
+    }]
+  },
+  options: { ...BASE_OPTS, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
+});
+
+// Citas por especialidad — barras
+new Chart(document.getElementById('chartEspecialidades'), {
+  type: 'bar',
+  data: {
+    labels: [[${labels_especialidad}]],
+    datasets: [{
+      label: 'Citas',
+      data: [[${datos_especialidad}]],
+      backgroundColor: COLORS,
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: { ...BASE_OPTS, plugins: { ...BASE_OPTS.plugins, legend: { display: false } },
+             scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
+});
+
+// Ingresos — pie
+new Chart(document.getElementById('chartIngresos'), {
+  type: 'pie',
+  data: {
+    labels: [[${labels_ingresos}]],
+    datasets: [{ data: [[${datos_ingresos}]], backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { ...BASE_OPTS }
+});
+
+// Triajes — doughnut
+new Chart(document.getElementById('chartTriajes'), {
+  type: 'doughnut',
+  data: {
+    labels: [[${labels_triajes}]],
+    datasets: [{ data: [[${datos_triajes}]],
+      backgroundColor: ['#EF4444','#F97316','#F59E0B','#10B981'],
+      borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { ...BASE_OPTS, cutout: '60%' }
+});
+
+// Médicos por especialidad — barras horizontales
+new Chart(document.getElementById('chartMedicos'), {
+  type: 'bar',
+  data: {
+    labels: [[${labels_medicos}]],
+    datasets: [{ label: 'Médicos', data: [[${datos_medicos}]],
+      backgroundColor: '#3B82F6', borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...BASE_OPTS, indexAxis: 'y',
+    plugins: { ...BASE_OPTS.plugins, legend: { display: false } },
+    scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } }, y: { grid: { display: false } } } }
+});
+
+// Disponibilidad — doughnut
+new Chart(document.getElementById('chartDisponibilidad'), {
+  type: 'doughnut',
+  data: {
+    labels: [[${labels_disponibilidad}]],
+    datasets: [{ data: [[${datos_disponibilidad}]],
+      backgroundColor: ['#10B981','#F59E0B','#EF4444'],
+      borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { ...BASE_OPTS, cutout: '55%' }
+});
+
+// Pacientes por médico — barras horizontales full width
+new Chart(document.getElementById('chartPacientes'), {
+  type: 'bar',
+  data: {
+    labels: [[${labels_pacientes}]],
+    datasets: [{ label: 'Pacientes', data: [[${datos_pacientes}]],
+      backgroundColor: COLORS, borderRadius: 6, borderSkipped: false }]
+  },
+  options: { ...BASE_OPTS, indexAxis: 'y',
+    plugins: { ...BASE_OPTS.plugins, legend: { display: false } },
+    scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } }, y: { grid: { display: false } } } }
+});
+</script>
+
+</th:block></body></html>

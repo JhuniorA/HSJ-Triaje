@@ -1,6 +1,10 @@
 package com.hospital.sanjose.controller;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -15,7 +19,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.hospital.sanjose.security.UsuarioUserDetails;
 import com.hospital.sanjose.service.CitasService;
+import com.hospital.sanjose.service.CitasService.CitaView;
 import com.hospital.sanjose.service.CitasService.EspecialidadView;
+import com.hospital.sanjose.service.CitasService.HorarioView;
 
 @Controller
 public class CitasPageController {
@@ -35,9 +41,15 @@ public class CitasPageController {
         if (seleccionada == null && !especialidades.isEmpty()) {
             seleccionada = especialidades.getFirst().id();
         }
-        model.addAttribute("especialidades", especialidades);
-        model.addAttribute("idEspecialidad", seleccionada);
-        model.addAttribute("horarios", service.horariosDisponibles(seleccionada));
+        model.addAttribute("especialidades", especialidades.stream()
+                .map(item -> new Object[] {item.id(), item.nombre()}).toList());
+        model.addAttribute("id_especialidad", seleccionada);
+        List<HorarioView> horarios = service.horariosDisponibles(seleccionada);
+        model.addAttribute("disponibilidades", horarios.stream()
+                .map(item -> new Object[] {
+                        item.id(), item.estado(), item.fecha(),
+                        item.horaInicio() + "–" + item.horaFin(), item.medico()
+                }).toList());
         return "paciente/reservar";
     }
 
@@ -58,7 +70,16 @@ public class CitasPageController {
     public String misCitas(
             @AuthenticationPrincipal UsuarioUserDetails usuario,
             Model model) {
-        model.addAttribute("citas", service.citasPaciente(usuario.id()));
+        List<CitaView> citas = service.citasPaciente(usuario.id());
+        Map<String, Long> conteos = new HashMap<>();
+        for (CitaView cita : citas) {
+            conteos.merge(cita.estado(), 1L, Long::sum);
+        }
+        model.addAttribute("citas", citasPacienteRows(citas));
+        model.addAttribute("pendientes", conteos.getOrDefault("PENDIENTE", 0L));
+        model.addAttribute("confirmadas", conteos.getOrDefault("CONFIRMADA", 0L));
+        model.addAttribute("atendidas", conteos.getOrDefault("ATENDIDA", 0L));
+        model.addAttribute("canceladas", conteos.getOrDefault("CANCELADA", 0L));
         return "paciente/citas";
     }
 
@@ -77,7 +98,7 @@ public class CitasPageController {
     public String citasMedico(
             @AuthenticationPrincipal UsuarioUserDetails usuario,
             Model model) {
-        model.addAttribute("citas", service.citasMedico(usuario.id()));
+        model.addAttribute("citas", citasMedicoRows(service.citasMedico(usuario.id())));
         return "doctor/citas";
     }
 
@@ -86,7 +107,7 @@ public class CitasPageController {
     public String agenda(
             @AuthenticationPrincipal UsuarioUserDetails usuario,
             Model model) {
-        model.addAttribute("citas", service.agendaMedico(usuario.id()));
+        model.addAttribute("citas", citasMedicoRows(service.agendaMedico(usuario.id())));
         return "doctor/agenda";
     }
 
@@ -95,7 +116,15 @@ public class CitasPageController {
     public String horarios(
             @AuthenticationPrincipal UsuarioUserDetails usuario,
             Model model) {
-        model.addAttribute("horarios", service.horariosMedico(usuario.id()));
+        List<HorarioView> horarios = service.horariosMedico(usuario.id());
+        model.addAttribute("horarios", horarios.stream()
+                .map(CitasPageController::horarioRow).toList());
+        model.addAttribute("disponibles", horarios.stream()
+                .filter(horario -> "DISPONIBLE".equals(horario.estado()))
+                .count());
+        model.addAttribute("ocupados", horarios.stream()
+                .filter(horario -> "OCUPADO".equals(horario.estado()))
+                .count());
         return "doctor/horarios";
     }
 
@@ -105,8 +134,34 @@ public class CitasPageController {
             @AuthenticationPrincipal UsuarioUserDetails usuario,
             @PathVariable Integer id,
             Model model) {
-        model.addAttribute("cita", service.citaParaAtender(usuario.id(), id));
+        model.addAttribute("cita", citaMedicoRow(service.citaParaAtender(usuario.id(), id)));
         return "doctor/atender_cita";
+    }
+
+    @GetMapping("/dashboard/medico")
+    @PreAuthorize("hasRole('MEDICO')")
+    public String dashboardMedico(
+            @AuthenticationPrincipal UsuarioUserDetails usuario,
+            Model model) {
+        List<CitaView> citas = service.citasMedico(usuario.id());
+        Map<String, Long> conteos = new HashMap<>();
+        for (CitaView cita : citas) {
+            conteos.merge(cita.estado(), 1L, Long::sum);
+        }
+        LocalDate hoy = LocalDate.now();
+        List<Object[]> citasHoy = citas.stream()
+                .filter(cita -> hoy.equals(cita.fecha()))
+                .map(CitasPageController::citaMedicoRow)
+                .toList();
+        model.addAttribute("nombre", usuario.nombres());
+        model.addAttribute("fecha_hoy", hoy.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        model.addAttribute("total_citas", citas.size());
+        model.addAttribute("pendientes", conteos.getOrDefault("PENDIENTE", 0L));
+        model.addAttribute("atendidas", conteos.getOrDefault("ATENDIDA", 0L));
+        model.addAttribute("canceladas", conteos.getOrDefault("CANCELADA", 0L));
+        model.addAttribute("confirmadas", conteos.getOrDefault("CONFIRMADA", 0L));
+        model.addAttribute("citas_hoy", citasHoy);
+        return "doctor/dashboard";
     }
 
     @PostMapping("/doctor/guardar_atencion")
@@ -122,5 +177,32 @@ public class CitasPageController {
                 usuario.id(), idCita, diagnostico, tratamiento, observaciones,
                 request.getRemoteAddr());
         return "redirect:/doctor/citas";
+    }
+
+    private static List<Object[]> citasPacienteRows(List<CitaView> citas) {
+        return citas.stream()
+                .map(cita -> new Object[] {
+                        cita.id(), cita.fecha(), cita.hora(), cita.persona(),
+                        cita.especialidad(), cita.estado(), cita.motivo()
+                })
+                .toList();
+    }
+
+    private static List<Object[]> citasMedicoRows(List<CitaView> citas) {
+        return citas.stream().map(CitasPageController::citaMedicoRow).toList();
+    }
+
+    private static Object[] citaMedicoRow(CitaView cita) {
+        return new Object[] {
+                cita.id(), cita.fecha(), cita.hora(), cita.persona(),
+                cita.dni(), cita.motivo(), cita.estado()
+        };
+    }
+
+    private static Object[] horarioRow(HorarioView horario) {
+        return new Object[] {
+                horario.id(), horario.fecha(), horario.horaInicio(),
+                horario.horaFin(), horario.estado()
+        };
     }
 }

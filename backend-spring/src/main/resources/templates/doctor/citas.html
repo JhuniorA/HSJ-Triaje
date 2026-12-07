@@ -1,46 +1,104 @@
-<!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Citas del médico · Hospital San José</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-<main class="mx-auto max-w-6xl px-4 py-8">
-    <nav class="mb-6 flex flex-wrap gap-4 text-sm font-semibold">
-        <a href="/doctor/agenda">Agenda próxima</a>
-        <a href="/doctor/citas" class="text-amber-700">Todas las citas</a>
-        <a href="/doctor/horarios">Mis horarios</a>
-    </nav>
-    <h1 class="mb-5 text-2xl font-black">Citas asignadas</h1>
-    <div class="overflow-x-auto rounded-xl bg-white shadow">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-slate-800 text-white">
-            <tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Hora</th>
-                <th class="px-4 py-3">Paciente</th><th class="px-4 py-3">DNI</th>
-                <th class="px-4 py-3">Motivo</th><th class="px-4 py-3">Estado</th><th class="px-4 py-3"></th></tr>
-            </thead>
-            <tbody class="divide-y">
-            <tr th:each="cita : ${citas}">
-                <td class="px-4 py-3" th:text="${cita.fecha}">2026-01-01</td>
-                <td class="px-4 py-3" th:text="${cita.hora}">09:00</td>
-                <td class="px-4 py-3" th:text="${cita.persona}">Paciente</td>
-                <td class="px-4 py-3" th:text="${cita.dni}">00000000</td>
-                <td class="px-4 py-3" th:text="${cita.motivo != null ? cita.motivo : '—'}">Motivo</td>
-                <td class="px-4 py-3" th:text="${cita.estado}">PENDIENTE</td>
-                <td class="px-4 py-3">
-                    <a th:if="${cita.estado == 'PENDIENTE' or cita.estado == 'CONFIRMADA'}"
-                       th:href="@{/doctor/atender/{id}(id=${cita.id})}"
-                       class="rounded bg-emerald-600 px-3 py-1 text-white">Atender</a>
-                </td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(citas)}">
-                <td colspan="7" class="px-4 py-12 text-center text-slate-500">No hay citas registradas.</td>
-            </tr>
-            </tbody>
-        </table>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>Mis Citas — Doctor</title></head>
+<body><th:block th:fragment="pageContent">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs text-gray-400 mb-1">
+        <a th:href="@{/dashboard/medico}" class="hover:text-amber-500">Panel</a> › Mis Citas
+      </p>
+      <h1 class="text-2xl font-black text-gray-800">📅 Mis Citas</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Historial completo de citas asignadas</p>
     </div>
-</main>
-</body>
-</html>
+    <a th:href="@{/doctor/agenda}"
+       class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold px-5 py-2.5
+              rounded-xl shadow transition text-sm whitespace-nowrap">
+      📋 Ver Agenda →
+    </a>
+  </div>
+
+  <!-- Buscador live -->
+  <div class="bg-white rounded-xl shadow p-4 mb-4">
+    <input type="text" id="buscar"
+           placeholder="🔍  Buscar por paciente, DNI o estado..."
+           oninput="filtrarTabla()"
+           class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm
+                  focus:outline-none focus:ring-2 focus:ring-amber-400">
+  </div>
+
+  <!-- Tabla -->
+  <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm" id="tabla">
+        <thead>
+          <tr class="bg-slate-800 text-white text-xs uppercase">
+            <th class="px-4 py-3 text-left">Fecha</th>
+            <th class="px-4 py-3 text-left">Hora</th>
+            <th class="px-4 py-3 text-left">Paciente</th>
+            <th class="px-4 py-3 text-left">DNI</th>
+            <th class="px-4 py-3 text-left">Motivo</th>
+            <th class="px-4 py-3 text-left">Estado</th>
+            <th class="px-4 py-3 text-center">Acción</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <th:block th:each="cita : ${citas}">
+          <tr class="hover:bg-amber-50 transition fila">
+            <td class="px-4 py-3 font-medium text-gray-800 whitespace-nowrap">
+              <th:block th:text="${#temporals.format(cita[1], 'dd/MM/yyyy')}"></th:block>
+            </td>
+            <td class="px-4 py-3 font-mono text-gray-600"><th:block th:text="${cita[2]}"></th:block></td>
+            <td class="px-4 py-3 font-semibold text-gray-800"><th:block th:text="${cita[3]}"></th:block></td>
+            <td class="px-4 py-3 font-mono text-gray-500 text-xs"><th:block th:text="${cita[4]}"></th:block></td>
+            <td class="px-4 py-3 text-gray-500 text-xs max-w-xs truncate">
+              <th:block th:text="${(cita[5] != null ? cita[5] : '—')}"></th:block>
+            </td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold                 ' + (cita[6]=='PENDIENTE' ? 'bg-yellow-100 text-yellow-700                 ' : (cita[6]=='ATENDIDA' ? 'bg-green-100  text-green-700                 ' : (cita[6]=='CONFIRMADA' ? 'bg-blue-100   text-blue-700                 ' : 'bg-red-100    text-red-700')))}">
+                <th:block th:text="${cita[6]}"></th:block>
+              </span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <th:block th:if="${T(java.util.Arrays).asList('PENDIENTE', 'CONFIRMADA').contains(cita[6])}">
+                <a th:href="@{/doctor/atender/{id}(id=${cita[0]})}"
+                   class="bg-emerald-500 hover:bg-emerald-600 text-white
+                          px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                  🩺 Atender
+                </a>
+              </th:block><th:block th:unless="${(T(java.util.Arrays).asList('PENDIENTE', 'CONFIRMADA').contains(cita[6]))}">
+                <span class="text-xs text-gray-400 font-semibold">Finalizada</span>
+              </th:block>
+            </td>
+          </tr>
+          </th:block><th:block th:if="${#lists.isEmpty(citas)}">
+          <tr>
+            <td colspan="7" class="text-center py-16 text-gray-400">
+              <div class="text-5xl mb-3">📭</div>
+              <p class="font-semibold">No tienes citas registradas</p>
+              <p class="text-xs mt-1">Las citas asignadas aparecerán aquí</p>
+            </td>
+          </tr>
+          </th:block>
+        </tbody>
+      </table>
+    </div>
+    <div class="px-4 py-3 bg-gray-50 border-t text-xs text-gray-500">
+      <th:block th:text="${#lists.size(citas)}"></th:block> cita(s) en total
+    </div>
+  </div>
+</div>
+<script>
+function filtrarTabla() {
+  const q = document.getElementById('buscar').value.toLowerCase();
+  document.querySelectorAll('.fila').forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+
+</th:block></body></html>

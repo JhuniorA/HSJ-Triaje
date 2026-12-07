@@ -1,5 +1,61 @@
-<!doctype html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Disponibilidad · Administración</title><script src="https://cdn.tailwindcss.com"></script></head>
-<body class="min-h-screen bg-slate-50 text-slate-800"><header th:replace="~{admin/_layout :: header('Disponibilidad')}"></header><div th:replace="~{admin/_layout :: messages}"></div><main class="mx-auto max-w-7xl p-4 py-8"><div class="mb-5 flex items-center justify-between"><h1 class="text-2xl font-black">Disponibilidad médica</h1><a href="/admin/disponibilidad/nueva" class="rounded-lg bg-amber-500 px-4 py-2 font-bold text-white">+ Nuevo horario</a></div>
-<div class="overflow-x-auto rounded-xl bg-white shadow"><table class="w-full text-left text-sm"><thead class="bg-slate-800 text-white"><tr><th class="p-3">ID</th><th class="p-3">Médico</th><th class="p-3">Fecha</th><th class="p-3">Inicio</th><th class="p-3">Fin</th><th class="p-3">Estado</th><th class="p-3">Acciones</th></tr></thead><tbody class="divide-y">
-<tr th:each="d : ${disponibilidad}"><td class="p-3" th:text="${d.id}"></td><td class="p-3" th:text="|${d.medico.usuario.nombres} ${d.medico.usuario.apellidos}|"></td><td class="p-3" th:text="${d.fecha}"></td><td class="p-3" th:text="${d.horaInicio}"></td><td class="p-3" th:text="${d.horaFin}"></td><td class="p-3" th:text="${d.estado}"></td><td class="p-3"><a th:href="@{/admin/disponibilidad/editar/{id}(id=${d.id})}" class="mr-3 text-blue-700 underline">Editar</a><form class="inline" th:action="@{/admin/disponibilidad/eliminar/{id}(id=${d.id})}" method="post"><button onclick="return confirm('¿Eliminar este horario?')" class="text-red-700 underline">Eliminar</button></form></td></tr>
-<tr th:if="${#lists.isEmpty(disponibilidad)}"><td colspan="7" class="p-8 text-center text-slate-500">No hay horarios.</td></tr></tbody></table></div></main></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base_admin :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>Disponibilidad — Admin</title></head>
+<body><th:block th:fragment="pageContent">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs text-gray-400 mb-1"><a th:href="@{/dashboard/admin}" class="hover:text-amber-500">Panel</a> › Disponibilidad</p>
+      <h1 class="text-2xl font-black text-gray-800">🕒 Disponibilidad Médica</h1>
+      <p class="text-sm text-gray-500 mt-0.5">Horarios de atención por médico</p>
+    </div>
+    <a th:href="@{/admin/disponibilidad/nueva}" class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold px-5 py-2.5 rounded-xl shadow transition text-sm whitespace-nowrap">+ Nuevo Horario</a>
+  </div>
+  <div class="bg-white rounded-xl shadow p-4 mb-4">
+    <input type="text" id="buscar" placeholder="🔍  Buscar por médico o fecha..." oninput="filtrarTabla()" class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+  </div>
+  <div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm" id="tabla">
+        <thead><tr class="bg-slate-800 text-white text-xs uppercase">
+          <th class="px-4 py-3 text-left">#</th>
+          <th class="px-4 py-3 text-left">Médico</th>
+          <th class="px-4 py-3 text-left">Fecha</th>
+          <th class="px-4 py-3 text-left">Inicio</th>
+          <th class="px-4 py-3 text-left">Fin</th>
+          <th class="px-4 py-3 text-left">Estado</th>
+          <th class="px-4 py-3 text-center">Acciones</th>
+        </tr></thead>
+        <tbody class="divide-y divide-gray-100">
+          <th:block th:each="d : ${disponibilidad}">
+          <tr class="hover:bg-amber-50 transition fila">
+            <td class="px-4 py-3 text-gray-400 font-mono text-xs"><th:block th:text="${d[0]}"></th:block></td>
+            <td class="px-4 py-3 font-semibold text-gray-800"><th:block th:text="${d[2]}"></th:block> <th:block th:text="${d[3]}"></th:block></td>
+            <td class="px-4 py-3 text-gray-600"><th:block th:text="${d[4]}"></th:block></td>
+            <td class="px-4 py-3 text-gray-600 font-mono"><th:block th:text="${d[5]}"></th:block></td>
+            <td class="px-4 py-3 text-gray-600 font-mono"><th:block th:text="${d[6]}"></th:block></td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold                 ' + (d[7]=='DISPONIBLE' ? 'bg-green-100 text-green-700                 ' : (d[7]=='OCUPADO' ? 'bg-yellow-100 text-yellow-700                 ' : 'bg-red-100 text-red-700'))}">
+                <th:block th:text="${d[7]}"></th:block>
+              </span>
+            </td>
+            <td class="px-4 py-3"><div class="flex justify-center gap-2">
+              <a th:href="@{/admin/disponibilidad/editar/{id}(id=${d[0]})}" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">✏️ Editar</a>
+              <button th:data-url="@{/admin/disponibilidad/eliminar/{id}(id=${d[0]})}" th:data-description="${'este horario'}" onclick="confirmarEliminar(this.dataset.url, this.dataset.description)" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">🗑 Eliminar</button>
+            </div></td>
+          </tr>
+          </th:block><th:block th:if="${#lists.isEmpty(disponibilidad)}">
+          <tr><td colspan="7" class="text-center py-12 text-gray-400"><div class="text-4xl mb-2">🕒</div><p>No hay horarios registrados</p></td></tr>
+          </th:block>
+        </tbody>
+      </table>
+    </div>
+    <div class="px-4 py-3 bg-gray-50 border-t text-xs text-gray-500"><th:block th:text="${#lists.size(disponibilidad)}"></th:block> horario(s) en total</div>
+  </div>
+</div>
+<div th:replace="~{admin/_modal_eliminar :: modal}"></div>
+<script>function filtrarTabla(){const q=document.getElementById('buscar').value.toLowerCase();document.querySelectorAll('.fila').forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';});}</script>
+
+</th:block></body></html>

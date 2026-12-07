@@ -1,51 +1,235 @@
-<!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Reservar cita · Hospital San José</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-<main class="mx-auto max-w-4xl px-4 py-8">
-    <a href="/mis-citas" class="text-sm font-semibold text-amber-700">← Mis citas</a>
-    <h1 class="mt-4 text-2xl font-black">Reservar cita médica</h1>
-    <p class="mb-6 text-sm text-slate-500">Elige una especialidad y un horario disponible.</p>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>Reservar Cita — Paciente</title></head>
+<body><th:block th:fragment="pageContent">
 
-    <section class="rounded-xl bg-white p-5 shadow">
-        <form method="get" action="/reservar">
-            <label class="block text-sm font-semibold" for="especialidad">Especialidad</label>
-            <div class="mt-2 flex gap-2">
-                <select id="especialidad" name="id_especialidad" required
-                        class="min-w-0 flex-1 rounded-lg border px-3 py-2">
-                    <option th:each="e : ${especialidades}" th:value="${e.id}"
-                            th:selected="${e.id == idEspecialidad}" th:text="${e.nombre}">
-                        Medicina General
-                    </option>
-                </select>
-                <button class="rounded-lg bg-slate-800 px-4 py-2 font-semibold text-white">Ver horarios</button>
-            </div>
+
+<!-- Spinner overlay -->
+<div id="spinner-overlay"
+     class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center
+            justify-center z-50 flex-col gap-4">
+  <svg class="animate-spin h-12 w-12 text-white" xmlns="http://www.w3.org/2000/svg"
+       fill="none" viewBox="0 0 24 24">
+    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+  </svg>
+  <p class="text-white font-bold text-sm">Procesando tu reserva…</p>
+</div>
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="mb-6">
+    <p class="text-xs text-gray-400 mb-1">
+      <a th:href="@{/dashboard/paciente}" class="hover:text-amber-500">Panel</a> › Reservar Cita
+    </p>
+    <h1 class="text-2xl font-black text-gray-800">📅 Reservar Cita Médica</h1>
+    <p class="text-sm text-gray-500 mt-0.5">Selecciona especialidad, médico y horario disponible</p>
+  </div>
+
+  <!-- Pasos visuales -->
+  <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-2">
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <div class="w-8 h-8 rounded-full bg-[#D1A93E] text-white text-sm font-black
+                  flex items-center justify-center shadow">1</div>
+      <span class="text-xs font-bold text-[#D1A93E] whitespace-nowrap">Especialidad</span>
+    </div>
+    <div class="w-8 h-0.5 bg-[#D1A93E] flex-shrink-0"></div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <div class="w-8 h-8 rounded-full
+                  " th:class="${'w-8 h-8 rounded-full                   ' + (!#lists.isEmpty(disponibilidades) ? 'bg-[#D1A93E] text-white' : 'bg-gray-200 text-gray-400') + '                   text-sm font-black flex items-center justify-center shadow'}">2</div>
+      <span class="text-xs font-bold whitespace-nowrap
+                   " th:class="${'text-xs font-bold whitespace-nowrap                    ' + (!#lists.isEmpty(disponibilidades) ? 'text-[#D1A93E]' : 'text-gray-400')}">
+        Horario
+      </span>
+    </div>
+    <div class="w-8 h-0.5 bg-gray-300 flex-shrink-0"></div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-400 text-sm font-black
+                  flex items-center justify-center">3</div>
+      <span class="text-xs text-gray-400 whitespace-nowrap">Confirmar</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- ── Paso 1: Elegir especialidad ── -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-2xl shadow p-5">
+        <h2 class="font-black text-gray-800 mb-4 text-sm uppercase tracking-wide">
+          🏥 Paso 1 — Especialidad
+        </h2>
+        <form method="GET" id="form-especialidad">
+          <!-- Buscador -->
+          <input type="text" id="buscarEsp"
+                 placeholder="Buscar especialidad..."
+                 class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm
+                        focus:outline-none focus:ring-2 focus:ring-amber-400 mb-3">
+
+          <select id="especialidad" name="id_especialidad"
+                  onchange="document.getElementById('form-especialidad').submit()"
+                  class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm
+                         focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+            <th:block th:each="e : ${especialidades}">
+            <option th:value="${e[0]}" th:selected="${e[0] == id_especialidad}">
+              <th:block th:text="${e[1]}"></th:block>
+            </option>
+            </th:block>
+          </select>
+          <p class="text-xs text-gray-400 mt-2">
+            <th:block th:text="${#lists.size(especialidades)}"></th:block> especialidades disponibles
+          </p>
         </form>
+      </div>
+    </div>
 
-        <div th:if="${#lists.isEmpty(horarios)}" class="mt-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-            No hay horarios disponibles para esta especialidad.
-        </div>
-        <form th:unless="${#lists.isEmpty(horarios)}" method="post" th:action="@{/reservar}" class="mt-6 space-y-4">
-            <label class="block text-sm font-semibold" for="horario">Horario</label>
-            <select id="horario" name="id_disponibilidad" required class="w-full rounded-lg border px-3 py-3">
-                <option th:each="h : ${horarios}" th:value="${h.id}"
-                        th:text="|${h.medico} · ${h.fecha} · ${h.horaInicio}–${h.horaFin}|">
-                    Médico · fecha · horario
-                </option>
+    <!-- ── Paso 2 y 3: Horario y motivo ── -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-2xl shadow p-6">
+        <h2 class="font-black text-gray-800 mb-4 text-sm uppercase tracking-wide">
+          🕒 Paso 2 — Horario y Motivo
+        </h2>
+
+        <form th:action="@{/reservar}" id="form-reservar" method="POST" class="space-y-5">
+
+          <!-- Horarios disponibles -->
+          <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">
+              Horarios Disponibles
+            </label>
+            <th:block th:if="${!#lists.isEmpty(disponibilidades)}">
+            <select name="id_disponibilidad" id="sel-horario" required
+                    class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm
+                           focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+              <th:block th:each="d : ${disponibilidades}">
+              <option th:value="${d[0]}">
+                👨‍⚕️ <th:block th:text="${d[4]}"></th:block>  |  📅 <th:block th:text="${d[2]}"></th:block>  |  🕒 <th:block th:text="${d[3]}"></th:block>
+              </option>
+              </th:block>
             </select>
-            <label class="block text-sm font-semibold" for="motivo">Motivo de consulta (opcional)</label>
-            <textarea id="motivo" name="motivo" maxlength="255" rows="4"
-                      class="w-full rounded-lg border px-3 py-2"></textarea>
-            <button class="rounded-lg bg-amber-500 px-5 py-3 font-bold text-white">
-                Reservar cita
+            <p class="text-xs text-emerald-600 font-semibold mt-1.5">
+              ✅ <th:block th:text="${#lists.size(disponibilidades)}"></th:block> horario(s) disponibles
+            </p>
+            </th:block><th:block th:unless="${(!#lists.isEmpty(disponibilidades))}">
+            <div class="bg-yellow-50 border border-yellow-300 rounded-xl p-4 flex gap-3">
+              <span class="text-xl flex-shrink-0">⚠️</span>
+              <div>
+                <p class="text-sm font-bold text-yellow-800">Sin horarios disponibles</p>
+                <p class="text-xs text-yellow-700 mt-0.5">
+                  No hay turnos para esta especialidad. Prueba con otra.
+                </p>
+              </div>
+            </div>
+            </th:block>
+          </div>
+
+          <!-- Motivo -->
+          <div>
+            <label class="block text-sm font-bold text-gray-700 mb-2">
+              Motivo de consulta
+              <span class="text-gray-400 font-normal">(opcional)</span>
+            </label>
+            <textarea name="motivo" rows="4"
+                      placeholder="Describe brevemente tus síntomas o el motivo de la consulta…"
+                      class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm
+                             focus:outline-none focus:ring-2 focus:ring-amber-400
+                             focus:border-transparent transition resize-none"></textarea>
+            <p class="text-xs text-gray-400 mt-1">
+              Esta información ayuda al médico a prepararse mejor para tu atención
+            </p>
+          </div>
+
+          <!-- Botones -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-2 border-t border-gray-100">
+            <th:block th:if="${!#lists.isEmpty(disponibilidades)}">
+            <button type="button" onclick="mostrarModalReserva()"
+                    class="flex-1 bg-[#D1A93E] hover:bg-yellow-500 text-white font-black
+                           py-3 rounded-xl transition shadow text-sm">
+              📅 Reservar Cita
             </button>
+            </th:block>
+            <a th:href="@{/dashboard/paciente}"
+               class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold
+                      py-3 rounded-xl transition text-sm text-center">
+              Cancelar
+            </a>
+          </div>
         </form>
-    </section>
-</main>
-</body>
-</html>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal confirmar reserva -->
+<div id="modal-reserva"
+     class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center
+            justify-center z-50">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6">
+    <div class="text-center mb-4">
+      <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center
+                  justify-center mx-auto mb-3 text-2xl">📅</div>
+      <h3 class="text-lg font-black text-gray-800">¿Confirmar reserva?</h3>
+      <p class="text-sm text-gray-500 mt-1">Horario seleccionado:</p>
+      <p class="text-sm font-bold text-[#D1A93E] mt-1" id="resumen-horario">—</p>
+    </div>
+    <p class="text-xs text-gray-400 text-center mb-5">
+      La cita quedará en estado <strong>PENDIENTE</strong> y podrás cancelarla
+      desde tu panel si es necesario.
+    </p>
+    <div class="flex gap-3">
+      <button onclick="cerrarModalReserva()"
+              class="flex-1 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700
+                     font-semibold rounded-xl text-sm transition">
+        Revisar
+      </button>
+      <button onclick="confirmarReserva()" id="btn-confirmar-reserva"
+              class="flex-1 px-4 py-2.5 bg-[#D1A93E] hover:bg-yellow-500 text-white
+                     font-bold rounded-xl text-sm transition">
+        Sí, reservar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Buscador live de especialidades
+const buscarEsp      = document.getElementById('buscarEsp');
+const selEspecialidad = document.getElementById('especialidad');
+const opcionesOrig   = Array.from(selEspecialidad.options);
+
+buscarEsp.addEventListener('keyup', function() {
+  const q = this.value.toUpperCase();
+  selEspecialidad.innerHTML = '';
+  opcionesOrig.forEach(op => {
+    if (op.text.toUpperCase().includes(q)) {
+      selEspecialidad.appendChild(op.cloneNode(true));
+    }
+  });
+});
+
+function mostrarModalReserva() {
+  const sel   = document.getElementById('sel-horario');
+  if (!sel) return;
+  document.getElementById('resumen-horario').textContent =
+    sel.options[sel.selectedIndex].text;
+  document.getElementById('modal-reserva').classList.remove('hidden');
+}
+
+function cerrarModalReserva() {
+  document.getElementById('modal-reserva').classList.add('hidden');
+}
+
+function confirmarReserva() {
+  const btn = document.getElementById('btn-confirmar-reserva');
+  btn.disabled    = true;
+  btn.textContent = 'Procesando…';
+  document.getElementById('spinner-overlay').classList.remove('hidden');
+  document.getElementById('form-reservar').submit();
+}
+
+document.getElementById('modal-reserva').addEventListener('click', function(e) {
+  if (e.target === this) cerrarModalReserva();
+});
+</script>
+
+</th:block></body></html>

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Panel Médico — Hospital San José{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Bienvenida -->
+    <div class="bg-gradient-to-r from-slate-800 to-slate-700 text-white rounded-2xl p-8 shadow-lg mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-black">👨‍⚕️ Dr. {{ nombre.split()[0] }}</h1>
+            <p class="text-slate-300 mt-1 text-sm">Panel Médico · Hospital San José · {{ fecha_hoy }}</p>
+        </div>
+        <a href="/doctor/citas"
+           class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-black px-6 py-3
+                  rounded-xl text-sm transition shadow text-center whitespace-nowrap">
+            Ver Mis Citas →
+        </a>
+    </div>
+
+    <!-- Estadísticas principales -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div class="bg-white rounded-xl shadow p-6 border-l-4 border-blue-500">
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">📅 Total Citas</p>
+            <p class="text-5xl font-black text-gray-800">{{ total_citas }}</p>
+            <p class="text-xs text-gray-400 mt-1">históricas</p>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6 border-l-4 border-yellow-500">
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">⏳ Pendientes</p>
+            <p class="text-5xl font-black text-yellow-600">{{ pendientes }}</p>
+            <p class="text-xs text-gray-400 mt-1">por atender</p>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6 border-l-4 border-green-500">
+            <p class="text-xs font-semibold text-gray-500 uppercase mb-1">✅ Atendidas</p>
+            <p class="text-5xl font-black text-green-600">{{ atendidas }}</p>
+            <p class="text-xs text-gray-400 mt-1">completadas</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+        <!-- Gráfico de citas -->
+        <div class="bg-white rounded-xl shadow p-6">
+            <h3 class="font-black text-gray-800 mb-4">📊 Estado de mis Citas</h3>
+            {% if total_citas > 0 %}
+            <canvas id="graficoCitas" height="200"></canvas>
+            {% else %}
+            <div class="flex items-center justify-center h-40 text-gray-400">
+                <div class="text-center">
+                    <div class="text-4xl mb-2">📭</div>
+                    <p class="text-sm">Sin citas registradas aún</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Citas de hoy -->
+        <div class="bg-white rounded-xl shadow p-6">
+            <h3 class="font-black text-gray-800 mb-4">📋 Citas de Hoy
+                <span class="text-sm font-normal text-gray-500">({{ citas_hoy|length }})</span>
+            </h3>
+            {% if citas_hoy %}
+            <div class="space-y-3 max-h-52 overflow-y-auto">
+                {% for cita in citas_hoy %}
+                <div class="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2.5">
+                    <div>
+                        <p class="font-semibold text-sm text-gray-800">{{ cita[3] }}</p>
+                        <p class="text-xs text-gray-500">{{ cita[2] }} · {{ cita[5] or 'Sin motivo' }}</p>
+                    </div>
+                    <span class="text-xs px-2 py-0.5 rounded-full font-bold
+                        {% if cita[6]=='PENDIENTE' %}bg-yellow-100 text-yellow-700
+                        {% elif cita[6]=='ATENDIDA' %}bg-green-100 text-green-700
+                        {% elif cita[6]=='CANCELADA' %}bg-red-100 text-red-700
+                        {% else %}bg-blue-100 text-blue-700{% endif %}">
+                        {{ cita[6] }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="flex items-center justify-center h-40 text-gray-400">
+                <div class="text-center">
+                    <div class="text-4xl mb-2">🎉</div>
+                    <p class="text-sm font-semibold">Sin citas para hoy</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Acciones rápidas -->
+    <div class="bg-white rounded-xl shadow p-6">
+        <h2 class="text-lg font-black text-gray-800 mb-4">🚀 Acceso Rápido</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <a href="/doctor/citas"
+               class="flex flex-col items-center gap-2 p-4 bg-blue-50 hover:bg-blue-100 rounded-xl transition">
+                <span class="text-2xl">📅</span>
+                <span class="text-xs font-bold text-blue-700">Todas las Citas</span>
+            </a>
+            <a href="/doctor/agenda"
+               class="flex flex-col items-center gap-2 p-4 bg-amber-50 hover:bg-amber-100 rounded-xl transition">
+                <span class="text-2xl">📋</span>
+                <span class="text-xs font-bold text-amber-700">Mi Agenda</span>
+            </a>
+            <a href="/doctor/horarios"
+               class="flex flex-col items-center gap-2 p-4 bg-green-50 hover:bg-green-100 rounded-xl transition">
+                <span class="text-2xl">🕒</span>
+                <span class="text-xs font-bold text-green-700">Mis Horarios</span>
+            </a>
+            <a href="/perfil"
+               class="flex flex-col items-center gap-2 p-4 bg-purple-50 hover:bg-purple-100 rounded-xl transition">
+                <span class="text-2xl">👤</span>
+                <span class="text-xs font-bold text-purple-700">Mi Perfil</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if total_citas > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('graficoCitas'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Pendientes', 'Atendidas', 'Canceladas', 'Confirmadas'],
+        datasets: [{
+            data: [{{ pendientes }}, {{ atendidas }}, {{ canceladas }}, {{ confirmadas }}],
+            backgroundColor: ['#F59E0B','#10B981','#EF4444','#3B82F6'],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 11 } } }
+        },
+        cutout: '65%'
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

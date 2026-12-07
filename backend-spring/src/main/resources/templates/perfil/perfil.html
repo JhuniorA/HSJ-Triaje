@@ -1,141 +1,334 @@
-<!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mi perfil · Hospital San José</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>window.HOSPITAL_API_BASE = window.location.origin;</script>
-    <script th:src="@{/js/hospital-api.js}" defer></script>
-</head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-<main class="mx-auto max-w-3xl px-4 py-10">
-    <a href="/" class="font-semibold text-amber-700">← Inicio</a>
-    <h1 class="mt-4 text-3xl font-black">Mi perfil</h1>
-    <p id="profile-status" class="mt-4 hidden rounded-lg p-3 text-sm" role="status"></p>
-    <section class="mt-6 rounded-2xl bg-white p-6 shadow">
-        <h2 class="text-xl font-bold">Datos personales</h2>
-        <form id="profile-form" class="mt-5 grid gap-4 sm:grid-cols-2">
-            <label class="text-sm font-semibold">Nombres
-                <input id="nombres" name="nombres" required maxlength="100" class="mt-1 w-full rounded-lg border px-3 py-2">
-            </label>
-            <label class="text-sm font-semibold">Apellidos
-                <input id="apellidos" name="apellidos" required maxlength="100" class="mt-1 w-full rounded-lg border px-3 py-2">
-            </label>
-            <label class="text-sm font-semibold">Correo
-                <input id="correo" name="correo" type="email" required maxlength="120" class="mt-1 w-full rounded-lg border px-3 py-2">
-            </label>
-            <label class="text-sm font-semibold">Teléfono
-                <input id="telefono" name="telefono" maxlength="20" class="mt-1 w-full rounded-lg border px-3 py-2">
-            </label>
-            <label id="direccion-field" class="hidden text-sm font-semibold sm:col-span-2">Dirección
-                <input id="direccion" name="direccion" maxlength="200" class="mt-1 w-full rounded-lg border px-3 py-2">
-            </label>
-            <label id="insurance-field" class="hidden text-sm font-semibold">Número de seguro
-                <input id="numeroSeguro" name="numeroSeguro" maxlength="50" class="mt-1 w-full rounded-lg border px-3 py-2">
-            </label>
-            <p id="role-details" class="text-sm text-slate-600 sm:col-span-2"></p>
-            <button class="rounded-lg bg-amber-500 px-5 py-3 font-bold text-white sm:col-span-2">
-                Guardar cambios
-            </button>
-        </form>
-    </section>
-    <section class="mt-6 rounded-2xl bg-white p-6 shadow">
-        <h2 class="text-xl font-bold">Cambiar contraseña</h2>
-        <form id="password-form" class="mt-5 grid gap-4">
-            <label class="text-sm font-semibold">Contraseña actual
-                <input name="contrasenaActual" type="password" required autocomplete="current-password"
-                       class="mt-1 w-full rounded-lg border px-3 py-2">
-            </label>
-            <label class="text-sm font-semibold">Nueva contraseña
-                <input name="contrasenaNueva" type="password" required minlength="6" autocomplete="new-password"
-                       class="mt-1 w-full rounded-lg border px-3 py-2">
-            </label>
-            <label class="text-sm font-semibold">Confirmar nueva contraseña
-                <input name="confirmarContrasena" type="password" required minlength="6" autocomplete="new-password"
-                       class="mt-1 w-full rounded-lg border px-3 py-2">
-            </label>
-            <button class="rounded-lg border border-amber-600 px-5 py-3 font-bold text-amber-700">
-                Actualizar contraseña
-            </button>
-        </form>
-    </section>
-</main>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base_admin :: layout(~{::title}, ~{::pageContent})}">
+<head><meta charset="UTF-8"><title>Mi Perfil — Hospital San José</title></head>
+<body><th:block th:fragment="pageContent">
+
+<div class="max-w-4xl mx-auto px-4 py-10">
+
+    <!-- Encabezado -->
+    <div class="flex items-center gap-4 mb-8">
+        <!-- Avatar con inicial -->
+        <div class="w-16 h-16 rounded-full bg-[#D1A93E] flex items-center justify-center text-white text-2xl font-black shadow-md flex-shrink-0">
+            <th:block th:text="${#strings.toUpperCase(usuario[1][0])}"></th:block>
+        </div>
+        <div>
+            <h1 class="text-2xl font-black text-gray-800">
+                <th:block th:text="${usuario[1]}"></th:block> <th:block th:text="${usuario[2]}"></th:block>
+            </h1>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs font-bold px-3 py-0.5 rounded-full
+                    " th:class="${'text-xs font-bold px-3 py-0.5 rounded-full                     ' + (usuario[5] == 'ADMIN' ? 'bg-red-100   text-red-700                     ' : (usuario[5] == 'MEDICO' ? 'bg-blue-100  text-blue-700                     ' : '                       bg-green-100 text-green-700'))}">
+                    <th:block th:text="${usuario[5]}"></th:block>
+                </span>
+                <span class="text-xs px-3 py-0.5 rounded-full
+                    " th:class="${'text-xs px-3 py-0.5 rounded-full                     ' + (usuario[6] == 'ACTIVO' ? 'bg-emerald-100 text-emerald-700                     ' : 'bg-gray-100 text-gray-500')}">
+                    <th:block th:text="${usuario[6]}"></th:block>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- ── COLUMNA IZQUIERDA: Info extra según rol ── -->
+        <div class="lg:col-span-1 space-y-4">
+
+            <!-- Información adicional según rol -->
+            <th:block th:if="${rolUsuario == 'PACIENTE' and extra}">
+            <div class="bg-white rounded-2xl shadow p-5 border-l-4 border-green-400">
+                <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
+                    <span>🏥</span> Datos del Paciente
+                </h3>
+                <ul class="space-y-2 text-sm text-gray-600">
+                    <li><span class="font-semibold">DNI:</span> <th:block th:text="${(extra[0] != null ? extra[0] : '—')}"></th:block></li>
+                    <li><span class="font-semibold">Nacimiento:</span> <th:block th:text="${(extra[1] != null ? extra[1] : '—')}"></th:block></li>
+                    <li><span class="font-semibold">Sexo:</span> <th:block th:text="${(extra[2] != null ? extra[2] : '—')}"></th:block></li>
+                    <li><span class="font-semibold">Seguro:</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-bold
+                            " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold                             ' + (extra[4] == 'SIS' ? 'bg-blue-100 text-blue-700                             ' : 'bg-gray-100 text-gray-600')}">
+                            <th:block th:text="${(extra[4] != null ? extra[4] : 'PARTICULAR')}"></th:block>
+                        </span>
+                    </li>
+                    <th:block th:if="${extra[5]}">
+                    <li><span class="font-semibold">Nro Seguro:</span> <th:block th:text="${extra[5]}"></th:block></li>
+                    </th:block>
+                </ul>
+            </div>
+            </th:block><th:block th:if="${!((rolUsuario == 'PACIENTE' and extra)) and (rolUsuario == 'MEDICO' and extra)}">
+            <div class="bg-white rounded-2xl shadow p-5 border-l-4 border-blue-400">
+                <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
+                    <span>🩺</span> Datos Médicos
+                </h3>
+                <ul class="space-y-2 text-sm text-gray-600">
+                    <li><span class="font-semibold">CMP:</span> <th:block th:text="${(extra[0] != null ? extra[0] : '—')}"></th:block></li>
+                    <li><span class="font-semibold">Especialidad:</span> <th:block th:text="${(extra[1] != null ? extra[1] : '—')}"></th:block></li>
+                    <li><span class="font-semibold">Consultorio:</span> <th:block th:text="${(extra[2] != null ? extra[2] : '—')}"></th:block></li>
+                </ul>
+            </div>
+            </th:block><th:block th:if="${!((rolUsuario == 'PACIENTE' and extra) or (rolUsuario == 'MEDICO' and extra)) and (rolUsuario == 'ADMIN')}">
+            <div class="bg-white rounded-2xl shadow p-5 border-l-4 border-red-400">
+                <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
+                    <span>⚙️</span> Administrador
+                </h3>
+                <p class="text-sm text-gray-500">Acceso completo al sistema hospitalario.</p>
+            </div>
+            </th:block>
+
+            <!-- Acceso rápido al dashboard -->
+            <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200">
+                <p class="text-xs font-semibold text-amber-700 mb-2">Acceso rápido</p>
+                <th:block th:if="${rolUsuario == 'PACIENTE'}">
+                    <a th:href="@{/dashboard/paciente}" class="quick-link">🏠 Mi Panel</a>
+                    <a th:href="@{/mis-citas}"           class="quick-link">📅 Mis Citas</a>
+                    <a th:href="@{/historial}"           class="quick-link">📖 Historial</a>
+                    <a th:href="@{/chatbot}"             class="quick-link">🤖 Triaje IA</a>
+                </th:block><th:block th:if="${!((rolUsuario == 'PACIENTE')) and (rolUsuario == 'MEDICO')}">
+                    <a th:href="@{/dashboard/medico}" class="quick-link">🏠 Mi Panel</a>
+                    <a th:href="@{/doctor/citas}"     class="quick-link">📅 Mis Citas</a>
+                    <a th:href="@{/doctor/agenda}"    class="quick-link">📋 Agenda</a>
+                </th:block><th:block th:if="${!((rolUsuario == 'PACIENTE') or (rolUsuario == 'MEDICO')) and (rolUsuario == 'ADMIN')}">
+                    <a th:href="@{/dashboard/admin}"   class="quick-link">🏠 Mi Panel</a>
+                    <a th:href="@{/admin/usuarios}"    class="quick-link">👥 Usuarios</a>
+                    <a th:href="@{/admin/reportes}"    class="quick-link">📊 Reportes</a>
+                </th:block>
+            </div>
+        </div>
+
+        <!-- ── COLUMNA DERECHA: Formularios ── -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- FORMULARIO: Datos personales -->
+            <div class="bg-white rounded-2xl shadow p-6">
+                <h2 class="text-lg font-bold text-gray-800 mb-5 pb-3 border-b border-gray-100 flex items-center gap-2">
+                    <span>✏️</span> Información Personal
+                </h2>
+                <form id="form-perfil" th:action="@{/perfil/guardar}" method="POST" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label">Nombres</label>
+                            <input type="text" name="nombres" required
+                                    th:value="${usuario[1]}" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Apellidos</label>
+                            <input type="text" name="apellidos" required
+                                    th:value="${usuario[2]}" class="form-input">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label">Correo electrónico</label>
+                            <input type="email" name="correo" required
+                                    th:value="${usuario[3]}" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Teléfono</label>
+                            <input type="text" name="telefono"
+                                    th:value="${(usuario[4] != null ? usuario[4] : '')}" class="form-input"
+                                    placeholder="+51 999 999 999">
+                        </div>
+                    </div>
+
+                    <!-- Campos extra solo para PACIENTE -->
+                    <th:block th:if="${rolUsuario == 'PACIENTE' and extra}">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+                        <div>
+                            <label class="form-label">Dirección</label>
+                            <input type="text" name="direccion"
+                                    th:value="${(extra[3] != null ? extra[3] : '')}" class="form-input"
+                                    placeholder="Av. Principal 123, Chincha">
+                        </div>
+                        <div>
+                            <label class="form-label">Nro. de Seguro</label>
+                            <input type="text" name="nro_seguro"
+                                    th:value="${(extra[5] != null ? extra[5] : '')}" class="form-input"
+                                    placeholder="Solo si aplica">
+                        </div>
+                    </div>
+                    </th:block>
+
+                    <div class="pt-2">
+                        <button type="submit"
+                                class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold
+                                        px-6 py-2.5 rounded-xl transition shadow text-sm">
+                            💾 Guardar cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- FORMULARIO: Cambiar contraseña -->
+            <div class="bg-white rounded-2xl shadow p-6">
+                <h2 class="text-lg font-bold text-gray-800 mb-5 pb-3 border-b border-gray-100 flex items-center gap-2">
+                    <span>🔒</span> Cambiar Contraseña
+                </h2>
+                <form th:action="@{/perfil/password}" method="POST" class="space-y-4" id="form-pwd">
+                    <div>
+                        <label class="form-label">Contraseña actual</label>
+                        <div class="relative">
+                            <input type="password" name="password_actual" required
+                                    id="pwd-actual" class="form-input pr-10"
+                                    placeholder="Tu contraseña actual">
+                            <button type="button" onclick="togglePwd('pwd-actual','ojo-a')"
+                                    class="ojo-btn"><span id="ojo-a">👁</span></button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label">Nueva contraseña</label>
+                            <div class="relative">
+                                <input type="password" name="password_nueva" required
+                                        id="pwd-nueva" minlength="6" class="form-input pr-10"
+                                        placeholder="Mínimo 6 caracteres">
+                                <button type="button" onclick="togglePwd('pwd-nueva','ojo-n')"
+                                        class="ojo-btn"><span id="ojo-n">👁</span></button>
+                            </div>
+                            <!-- Barra de fortaleza -->
+                            <div class="mt-1.5 h-1 bg-gray-200 rounded-full overflow-hidden">
+                                <div id="barra" class="h-full rounded-full transition-all w-0"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label">Confirmar contraseña</label>
+                            <div class="relative">
+                                <input type="password" name="password_confirmar" required
+                                        id="pwd-conf" minlength="6" class="form-input pr-10"
+                                        placeholder="Repite la contraseña">
+                                <button type="button" onclick="togglePwd('pwd-conf','ojo-c')"
+                                        class="ojo-btn"><span id="ojo-c">👁</span></button>
+                            </div>
+                            <p id="match" class="text-xs mt-1"></p>
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <button type="submit"
+                                class="bg-slate-700 hover:bg-slate-900 text-white font-bold
+                                        px-6 py-2.5 rounded-xl transition shadow text-sm">
+                            🔑 Cambiar contraseña
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+.form-label  { display:block; font-size:.8rem; font-weight:600; color:#374151; margin-bottom:.25rem; }
+.form-input  { width:100%; border:1px solid #d1d5db; border-radius:.75rem; padding:.6rem 1rem;
+                font-size:.875rem; transition:.2s;
+                outline:none; }
+.form-input:focus { border-color:#D1A93E; box-shadow:0 0 0 3px rgba(209,169,62,.2); }
+.quick-link  { display:block; padding:.4rem .6rem; border-radius:.5rem; font-size:.8rem;
+                font-weight:600; color:#374151; transition:.15s; }
+.quick-link:hover { background:#fef3c7; color:#D1A93E; }
+.ojo-btn     { position:absolute; right:.6rem; top:.65rem; color:#9ca3af;
+                background:none; border:none; cursor:pointer; font-size:.85rem; }
+.ojo-btn:hover { color:#D1A93E; }
+</style>
+
+<script>window.HOSPITAL_API_BASE = window.location.origin;</script>
+<script th:src="@{/js/hospital-api.js}"></script>
 <script>
-const statusBox = document.getElementById('profile-status');
-function showStatus(text, success) {
-    statusBox.textContent = text;
-    statusBox.className = `mt-4 rounded-lg p-3 text-sm ${success
-        ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`;
+function togglePwd(id, ojoId) {
+    const inp = document.getElementById(id);
+    const ojo = document.getElementById(ojoId);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    ojo.textContent = inp.type === 'password' ? '👁' : '🙈';
 }
 
-async function loadProfile() {
-    try {
-        const profile = await window.hospitalApi.request('/api/perfil');
-        for (const field of ['nombres', 'apellidos', 'correo', 'telefono']) {
-            document.getElementById(field).value = profile[field] || '';
-        }
-        if (profile.paciente) {
-            document.getElementById('direccion-field').classList.remove('hidden');
-            document.getElementById('insurance-field').classList.remove('hidden');
-            document.getElementById('direccion').value = profile.paciente.direccion || '';
-            document.getElementById('numeroSeguro').value = profile.paciente.numeroSeguro || '';
-            document.getElementById('role-details').textContent =
-                `Paciente · DNI ${profile.paciente.dni || 'no registrado'} · Seguro ${profile.paciente.tipoSeguro || 'no registrado'}`;
-        } else if (profile.medico) {
-            document.getElementById('role-details').textContent =
-                `Médico · CMP ${profile.medico.cmp || 'no registrado'} · ${profile.medico.especialidad || ''}`;
-        } else {
-            document.getElementById('role-details').textContent = `Rol: ${profile.tipoUsuario}`;
-        }
-    } catch (error) {
-        showStatus(error.message || 'No se pudo cargar el perfil.', false);
+const pwdNueva = document.getElementById('pwd-nueva');
+const pwdConf  = document.getElementById('pwd-conf');
+const barra    = document.getElementById('barra');
+const matchEl  = document.getElementById('match');
+
+pwdNueva.addEventListener('input', function () {
+    const v = this.value;
+    let s = 0;
+    if (v.length >= 6)          s++;
+    if (v.length >= 10)         s++;
+    if (/[A-Z]/.test(v))        s++;
+    if (/[0-9]/.test(v))        s++;
+    if (/[^A-Za-z0-9]/.test(v)) s++;
+    const cols = ['','bg-red-400','bg-orange-400','bg-yellow-400','bg-blue-400','bg-green-500'];
+    const pcts = ['0%','25%','50%','75%','90%','100%'];
+    barra.style.width = pcts[s] || '0%';
+    barra.className   = `h-full rounded-full transition-all ${cols[s] || ''}`;
+    checkMatch();
+});
+
+pwdConf.addEventListener('input', checkMatch);
+
+function checkMatch() {
+    if (!pwdConf.value) { matchEl.textContent = ''; return; }
+    if (pwdNueva.value === pwdConf.value) {
+        matchEl.textContent = '✅ Coinciden';
+        matchEl.className   = 'text-xs mt-1 text-green-600';
+    } else {
+        matchEl.textContent = '❌ No coinciden';
+        matchEl.className   = 'text-xs mt-1 text-red-500';
     }
 }
 
-document.getElementById('profile-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
+document.getElementById('form-perfil').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const direccion = form.elements.namedItem('direccion');
+    const extra = direccion
+        ? {
+            direccion: direccion.value,
+            numeroSeguro: form.elements.namedItem('nro_seguro').value
+        }
+        : {};
     try {
         await window.hospitalApi.request('/api/perfil', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                nombres: form.elements.nombres.value.trim(),
-                apellidos: form.elements.apellidos.value.trim(),
-                correo: form.elements.correo.value.trim(),
-                telefono: form.elements.telefono.value.trim(),
-                direccion: form.elements.direccion.value.trim(),
-                numeroSeguro: form.elements.numeroSeguro.value.trim()
+                nombres: form.elements.nombres.value,
+                apellidos: form.elements.apellidos.value,
+                correo: form.elements.correo.value,
+                telefono: form.elements.telefono.value,
+                ...extra
             })
         });
-        showStatus('Perfil actualizado correctamente.', true);
+        alert('Perfil actualizado correctamente.');
+        window.location.reload();
     } catch (error) {
-        showStatus(error.message || 'No se pudo actualizar el perfil.', false);
+        console.error(error);
+        alert(error.message || 'No se pudo actualizar el perfil.');
     }
 });
 
-document.getElementById('password-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
+document.getElementById('form-pwd').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (pwdNueva.value !== pwdConf.value) {
+        checkMatch();
+        pwdConf.focus();
+        return;
+    }
+    const form = e.currentTarget;
     try {
         await window.hospitalApi.request('/api/perfil/password', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                contrasenaActual: form.elements.contrasenaActual.value,
-                contrasenaNueva: form.elements.contrasenaNueva.value,
-                confirmarContrasena: form.elements.confirmarContrasena.value
+                contrasenaActual: form.elements.namedItem('password_actual').value,
+                contrasenaNueva: form.elements.namedItem('password_nueva').value,
+                confirmarContrasena: form.elements.namedItem('password_confirmar').value
             })
         });
         form.reset();
-        showStatus('Contraseña actualizada correctamente.', true);
+        barra.style.width = '0%';
+        barra.className = 'h-full rounded-full transition-all w-0';
+        matchEl.textContent = '';
+        alert('Contraseña actualizada correctamente.');
     } catch (error) {
-        showStatus(error.message || 'No se pudo cambiar la contraseña.', false);
+        console.error(error);
+        alert(error.message || 'No se pudo actualizar la contraseña.');
     }
 });
-
-loadProfile();
 </script>
-</body>
-</html>
+
+</th:block></body></html>
