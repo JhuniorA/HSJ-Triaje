@@ -1,9 +1,9 @@
-Flask
-oracledb
+fastapi
+uvicorn
+mysql-connector-python
 python-dotenv
-Werkzeug
-reportlab
-openpyxl
+bcrypt
+httpx
 
 # Motor de Triaje Inteligente (ia/)
 scikit-learn

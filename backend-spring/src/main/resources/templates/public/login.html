@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión · Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>window.HOSPITAL_API_BASE = window.location.origin;</script>
+    <script th:src="@{/js/hospital-api.js}" defer></script>
+</head>
+<body class="flex min-h-screen items-center justify-center bg-gradient-to-br from-amber-50 to-yellow-100 px-4">
+<main class="w-full max-w-md">
+    <div class="mb-8 text-center">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-500 text-2xl font-black text-white">
+            HS
+        </div>
+        <h1 class="text-3xl font-black text-gray-800">Iniciar sesión</h1>
+        <p class="mt-1 text-sm text-gray-500">Hospital San José de Chincha</p>
+    </div>
+    <section class="rounded-2xl bg-white p-8 shadow-xl">
+        <p th:if="${registroExitoso}" th:text="${registroExitoso}"
+           class="mb-5 rounded-xl border border-green-300 bg-green-50 px-4 py-3 text-center text-sm font-semibold text-green-700"></p>
+        <p id="login-error" class="mb-5 hidden rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-center text-sm font-semibold text-red-700" role="alert"></p>
+        <form id="login-form" class="space-y-5">
+            <div>
+                <label for="correo" class="mb-1 block text-sm font-semibold">Correo electrónico</label>
+                <input id="correo" name="correo" type="email" autocomplete="username" required
+                       class="w-full rounded-xl border border-gray-300 px-4 py-3">
+            </div>
+            <div>
+                <label for="clave" class="mb-1 block text-sm font-semibold">Contraseña</label>
+                <input id="clave" name="clave" type="password" autocomplete="current-password" required
+                       class="w-full rounded-xl border border-gray-300 px-4 py-3">
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-amber-500 py-3 font-bold text-white">
+                Ingresar al sistema
+            </button>
+        </form>
+        <div class="mt-5 flex justify-between text-sm">
+            <a href="/registro" class="font-semibold text-amber-700">Crear cuenta de paciente</a>
+            <a href="/recuperar" class="text-slate-500 hover:text-amber-700">¿Olvidaste tu contraseña?</a>
+        </div>
+        <a href="/" class="mt-5 block text-center text-sm text-slate-500 hover:text-amber-700">
+            Volver al inicio
+        </a>
+    </section>
+</main>
+<script>
+    document.getElementById('login-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        const errorBox = document.getElementById('login-error');
+        errorBox.classList.add('hidden');
+        button.disabled = true;
+        try {
+            await window.hospitalApi.request('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    correo: form.elements.correo.value.trim(),
+                    clave: form.elements.clave.value
+                })
+            });
+            window.location.assign('/');
+        } catch (error) {
+            errorBox.textContent = error.message || 'No se pudo iniciar sesión.';
+            errorBox.classList.remove('hidden');
+        } finally {
+            button.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

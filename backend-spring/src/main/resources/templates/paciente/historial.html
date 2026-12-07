@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Historial · Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<main class="mx-auto max-w-6xl px-4 py-8">
+    <a href="/mis-citas" class="font-semibold text-amber-700">← Mis citas</a>
+    <h1 class="mt-3 text-3xl font-black">Mi historial</h1>
+    <section class="mt-8">
+        <h2 class="text-xl font-bold">Atenciones médicas</h2>
+        <div th:if="${#lists.isEmpty(atenciones)}" class="mt-3 rounded-xl bg-white p-5 text-slate-600">
+            Aún no hay atenciones registradas.
+        </div>
+        <article th:each="atencion : ${atenciones}" class="mt-4 rounded-xl bg-white p-5 shadow-sm">
+            <p class="font-semibold">
+                Cita #<span th:text="${atencion.citaId}"></span> ·
+                <span th:text="${atencion.fecha}"></span>
+                <span th:text="${atencion.hora}"></span>
+            </p>
+            <p class="mt-2"><strong>Diagnóstico:</strong> <span th:text="${atencion.diagnostico}"></span></p>
+            <p class="mt-1"><strong>Tratamiento:</strong> <span th:text="${atencion.tratamiento}"></span></p>
+            <p th:if="${atencion.observaciones}" class="mt-1">
+                <strong>Observaciones:</strong> <span th:text="${atencion.observaciones}"></span>
+            </p>
+        </article>
+    </section>
+    <section class="mt-10">
+        <h2 class="text-xl font-bold">Historial de triaje</h2>
+        <div th:if="${#lists.isEmpty(triajes)}" class="mt-3 rounded-xl bg-white p-5 text-slate-600">
+            Aún no hay triajes registrados.
+        </div>
+        <article th:each="triaje : ${triajes}" class="mt-4 rounded-xl bg-white p-5 shadow-sm">
+            <div class="flex flex-wrap justify-between gap-2">
+                <strong th:text="${triaje.prioridad}">Prioridad</strong>
+                <time th:text="${triaje.fechaInteraccion}">Fecha</time>
+            </div>
+            <p class="mt-2"><strong>Especialidad:</strong> <span th:text="${triaje.derivacion}"></span></p>
+            <p class="mt-1"><strong>Síntomas clave:</strong> <span th:text="${triaje.sintomasClave}"></span></p>
+            <details class="mt-3">
+                <summary class="cursor-pointer font-semibold text-amber-700">Ver conversación</summary>
+                <pre class="mt-2 whitespace-pre-wrap text-sm" th:text="${triaje.transcripcion}"></pre>
+            </details>
+        </article>
+    </section>
+    <section class="mt-10">
+        <h2 class="text-xl font-bold">Citas</h2>
+        <ul class="mt-3 divide-y rounded-xl bg-white px-5">
+            <li th:each="cita : ${citas}" class="py-3">
+                <span th:text="${cita.fecha}"></span> · <span th:text="${cita.persona}"></span> ·
+                <span th:text="${cita.estado}"></span> · <span th:text="${cita.motivo}"></span>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

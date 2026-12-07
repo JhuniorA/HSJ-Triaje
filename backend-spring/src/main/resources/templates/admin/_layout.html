@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header(section)" class="bg-slate-900 text-white">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+        <a href="/admin/reportes" class="font-black tracking-wide">Hospital San José · Administración</a>
+        <nav class="flex flex-wrap gap-3 text-sm">
+            <a href="/admin/usuarios" class="hover:text-amber-300">Usuarios</a>
+            <a href="/admin/medicos" class="hover:text-amber-300">Médicos</a>
+            <a href="/admin/especialidades" class="hover:text-amber-300">Especialidades</a>
+            <a href="/admin/consultorios" class="hover:text-amber-300">Consultorios</a>
+            <a href="/admin/disponibilidad" class="hover:text-amber-300">Disponibilidad</a>
+            <a href="/admin/citas" class="hover:text-amber-300">Citas</a>
+            <a href="/admin/facturas" class="hover:text-amber-300">Facturas</a>
+            <a href="/admin/reportes" class="hover:text-amber-300">Reportes</a>
+            <a href="/admin/sqlgpt" class="hover:text-amber-300">SQL-GPT</a>
+            <a href="/admin/auditoria" class="hover:text-amber-300">Auditoría</a>
+            <a href="/perfil" class="hover:text-amber-300">Mi perfil</a>
+        </nav>
+    </div>
+</header>
+<div th:fragment="messages" class="mx-auto max-w-7xl px-4 pt-5">
+    <p th:if="${success}" th:text="${success}" class="rounded-lg bg-emerald-100 p-3 text-emerald-900"></p>
+    <p th:if="${error}" th:text="${error}" class="rounded-lg bg-red-100 p-3 text-red-900"></p>
+</div>
+<footer th:fragment="form-footer(cancelUrl)" class="flex gap-3 pt-2">
+    <button class="rounded-lg bg-amber-500 px-5 py-2 font-bold text-white">Guardar</button>
+    <a th:href="${cancelUrl}" class="rounded-lg bg-slate-100 px-5 py-2 font-semibold">Cancelar</a>
+</footer>
+<section th:fragment="report-table(title, rows)" class="rounded-xl bg-white p-4 shadow">
+    <h2 class="mb-3 font-bold" th:text="${title}">Reporte</h2>
+    <table class="w-full text-sm"><tbody>
+    <tr th:each="item : ${rows}" class="border-t">
+        <td class="py-2" th:text="${item.key}">Categoría</td>
+        <td class="py-2 text-right" th:text="${item.value}">0</td>
+    </tr>
+    <tr th:if="${#maps.isEmpty(rows)}"><td class="py-2 text-slate-500">Sin datos</td></tr>
+    </tbody></table>
+</section>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Horarios médicos · Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<main class="mx-auto max-w-5xl px-4 py-8">
+    <nav class="mb-6 flex flex-wrap gap-4 text-sm font-semibold">
+        <a href="/doctor/agenda">Agenda próxima</a>
+        <a href="/doctor/citas">Todas las citas</a>
+        <a href="/doctor/horarios" class="text-amber-700">Mis horarios</a>
+    </nav>
+    <h1 class="mb-5 text-2xl font-black">Disponibilidad registrada</h1>
+    <div class="overflow-x-auto rounded-xl bg-white shadow">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-slate-800 text-white">
+            <tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Inicio</th>
+                <th class="px-4 py-3">Fin</th><th class="px-4 py-3">Estado</th></tr>
+            </thead>
+            <tbody class="divide-y">
+            <tr th:each="h : ${horarios}">
+                <td class="px-4 py-3" th:text="${h.fecha}">2026-01-01</td>
+                <td class="px-4 py-3" th:text="${h.horaInicio}">09:00</td>
+                <td class="px-4 py-3" th:text="${h.horaFin}">10:00</td>
+                <td class="px-4 py-3" th:text="${h.estado}">DISPONIBLE</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(horarios)}">
+                <td colspan="4" class="px-4 py-12 text-center text-slate-500">No tienes horarios registrados.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

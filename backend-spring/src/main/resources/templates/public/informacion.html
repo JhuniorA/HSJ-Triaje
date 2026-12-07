@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Hospital San José'">Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<header class="border-b-4 border-amber-500 bg-white">
+    <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+        <a class="text-xl font-bold" href="/">Hospital San José</a>
+        <div class="flex flex-wrap gap-4 text-sm font-semibold">
+            <a href="/nosotros">Nosotros</a>
+            <a href="/especialidades">Especialidades</a>
+            <a href="/servicios">Servicios</a>
+            <a href="/contacto">Contacto</a>
+            <a href="/login" class="text-amber-700">Iniciar sesión</a>
+        </div>
+    </nav>
+</header>
+<main class="mx-auto max-w-5xl px-6 py-16">
+    <h1 class="text-4xl font-black" th:text="${titulo}">Información</h1>
+    <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-600" th:text="${descripcion}"></p>
+    <section class="mt-10 grid gap-5">
+        <p th:each="parrafo : ${parrafos}" th:text="${parrafo}"
+           class="rounded-xl bg-white p-6 leading-relaxed shadow-sm"></p>
+    </section>
+    <a href="/" class="mt-8 inline-block font-semibold text-amber-700">Volver al inicio</a>
+</main>
+</body>
+</html>

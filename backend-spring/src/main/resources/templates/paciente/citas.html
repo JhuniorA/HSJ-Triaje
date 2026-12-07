@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mis citas · Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<main class="mx-auto max-w-6xl px-4 py-8">
+    <div class="mb-6 flex items-center justify-between gap-4">
+        <div>
+            <a href="/" class="text-sm font-semibold text-amber-700">← Inicio</a>
+            <h1 class="mt-2 text-2xl font-black">Mis citas</h1>
+        </div>
+        <a href="/reservar" class="rounded-lg bg-amber-500 px-4 py-2 font-bold text-white">Reservar cita</a>
+    </div>
+    <div class="overflow-x-auto rounded-xl bg-white shadow">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-slate-800 text-white">
+            <tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Hora</th>
+                <th class="px-4 py-3">Médico</th><th class="px-4 py-3">Especialidad</th>
+                <th class="px-4 py-3">Estado</th><th class="px-4 py-3">Acción</th></tr>
+            </thead>
+            <tbody class="divide-y">
+            <tr th:each="cita : ${citas}">
+                <td class="px-4 py-3" th:text="${cita.fecha}">2026-01-01</td>
+                <td class="px-4 py-3" th:text="${cita.hora}">09:00</td>
+                <td class="px-4 py-3" th:text="${cita.persona}">Médico</td>
+                <td class="px-4 py-3" th:text="${cita.especialidad}">Especialidad</td>
+                <td class="px-4 py-3" th:text="${cita.estado}">PENDIENTE</td>
+                <td class="px-4 py-3">
+                    <form th:if="${cita.estado == 'PENDIENTE' or cita.estado == 'CONFIRMADA'}"
+                          method="post" th:action="@{/cancelar-cita/{id}(id=${cita.id})}">
+                        <button class="rounded bg-red-100 px-3 py-1 text-red-700">Cancelar</button>
+                    </form>
+                    <span th:unless="${cita.estado == 'PENDIENTE' or cita.estado == 'CONFIRMADA'}">—</span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(citas)}">
+                <td colspan="6" class="px-4 py-12 text-center text-slate-500">No tienes citas registradas.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

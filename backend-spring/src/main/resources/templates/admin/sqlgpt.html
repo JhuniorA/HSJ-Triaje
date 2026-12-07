@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SQL-GPT · Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>window.HOSPITAL_API_BASE = window.location.origin;</script>
+    <script th:src="@{/js/hospital-api.js}" defer></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+<main class="mx-auto max-w-6xl px-4 py-8">
+    <a href="/admin/auditoria" class="font-semibold text-amber-700">← Administración</a>
+    <h1 class="mt-3 text-3xl font-black">SQL-GPT</h1>
+    <p class="mt-2 text-slate-600">Consulta datos analíticos del hospital en lenguaje natural.</p>
+    <form id="sqlgpt-form" class="mt-6 rounded-xl bg-white p-5 shadow">
+        <label for="pregunta" class="block font-semibold">Pregunta</label>
+        <textarea id="pregunta" name="pregunta" maxlength="2000" required rows="3"
+                  class="mt-2 w-full rounded-lg border p-3"
+                  placeholder="Ejemplo: ¿Cuántas citas hay por especialidad?"></textarea>
+        <button class="mt-3 rounded-lg bg-amber-500 px-5 py-3 font-bold text-white">Consultar</button>
+    </form>
+    <p id="sqlgpt-status" class="mt-4 hidden rounded-lg p-3 text-sm" role="status"></p>
+    <section id="sqlgpt-result" class="mt-5 hidden space-y-4 rounded-xl bg-white p-5 shadow">
+        <div>
+            <h2 class="font-bold">Consulta generada</h2>
+            <pre id="sqlgpt-sql" class="mt-2 overflow-x-auto rounded bg-slate-100 p-3 text-sm"></pre>
+        </div>
+        <div id="sqlgpt-insights" class="hidden">
+            <h2 class="font-bold">Análisis</h2>
+            <p id="sqlgpt-insights-text" class="mt-2"></p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead id="sqlgpt-head" class="bg-slate-800 text-white"></thead>
+                <tbody id="sqlgpt-body" class="divide-y"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script>
+const resultBox = document.getElementById('sqlgpt-result');
+const statusBox = document.getElementById('sqlgpt-status');
+document.getElementById('sqlgpt-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    resultBox.classList.add('hidden');
+    statusBox.classList.add('hidden');
+    try {
+        const response = await window.hospitalApi.request('/admin/sqlgpt/consultar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pregunta: event.currentTarget.elements.pregunta.value.trim() })
+        });
+        if (response.status !== 'success') {
+            throw new Error(response.mensaje || 'La consulta no se pudo completar.');
+        }
+        document.getElementById('sqlgpt-sql').textContent = response.sql || '';
+        const insights = document.getElementById('sqlgpt-insights');
+        insights.classList.toggle('hidden', !response.insights);
+        document.getElementById('sqlgpt-insights-text').textContent = response.insights || '';
+        const head = document.getElementById('sqlgpt-head');
+        const body = document.getElementById('sqlgpt-body');
+        head.replaceChildren();
+        body.replaceChildren();
+        const headRow = document.createElement('tr');
+        for (const column of response.columnas || []) {
+            const cell = document.createElement('th');
+            cell.className = 'px-3 py-2';
+            cell.textContent = column;
+            headRow.append(cell);
+        }
+        head.append(headRow);
+        for (const row of response.filas || []) {
+            const tableRow = document.createElement('tr');
+            for (const value of row) {
+                const cell = document.createElement('td');
+                cell.className = 'px-3 py-2';
+                cell.textContent = value == null ? '' : String(value);
+                tableRow.append(cell);
+            }
+            body.append(tableRow);
+        }
+        resultBox.classList.remove('hidden');
+    } catch (error) {
+        statusBox.textContent = error.message || 'No se pudo consultar SQL-GPT.';
+        statusBox.className = 'mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800';
+    }
+});
+</script>
+</body>
+</html>

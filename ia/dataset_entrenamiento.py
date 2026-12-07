@@ -8,7 +8,8 @@ que reemplaza la búsqueda literal de palabras clave por un modelo entrenado
 capaz de generalizar a frases nuevas, sinónimos y redacciones distintas
 a las que el paciente pueda usar en el chatbot.
 
-IMPORTANTE: los IDs deben coincidir con la tabla ESPECIALIDAD de Oracle.
+Los IDs son etiquetas internas del modelo y se resuelven por nombre contra
+la tabla especialidad al guardar cada triaje.
 """
 
 DATASET = [
