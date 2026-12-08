@@ -6,22 +6,64 @@
 <div class="max-w-7xl mx-auto px-4 py-8">
 
     <!-- Bienvenida -->
-    <div class="bg-gradient-to-r from-[#D1A93E] to-yellow-500 text-white rounded-2xl p-8 shadow-lg mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="relative mb-7 flex flex-col justify-between gap-5 overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 p-6 text-white shadow-xl shadow-slate-900/10 sm:flex-row sm:items-center sm:p-8">
         <div>
-            <h1 class="text-3xl sm:text-4xl font-black">👋 Bienvenido, <th:block th:text="${#strings.arraySplit(nombre, ' ')[0]}"></th:block></h1>
-            <p class="mt-1 text-yellow-100 text-sm">Hospital San José de Chincha · <th:block th:text="${fecha_hoy}"></th:block></p>
+            <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Portal del paciente</p>
+            <h1 class="text-3xl font-black sm:text-4xl">Bienvenido, <th:block th:text="${#strings.arraySplit(nombre, ' ')[0]}"></th:block></h1>
+            <p class="mt-2 text-sm text-slate-300">Hospital San José de Chincha · <th:block th:text="${fecha_hoy}"></th:block></p>
         </div>
         <a th:href="@{/reservar}"
-            class="bg-white text-[#D1A93E] font-black px-6 py-3 rounded-xl text-sm
-                    hover:bg-yellow-50 transition shadow text-center whitespace-nowrap">
-            + Reservar Cita
+            class="inline-flex items-center justify-center rounded-xl bg-amber-400 px-5 py-3 text-sm font-black text-slate-950 shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            + Reservar una cita
         </a>
     </div>
 
-    <!-- Estadísticas -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <section aria-labelledby="acciones-paciente" class="mb-8">
+        <div class="mb-4">
+            <h2 id="acciones-paciente" class="text-xl font-black text-slate-900">¿Qué necesitas hacer?</h2>
+            <p class="mt-1 text-sm text-slate-500">Accesos directos a tus servicios y datos de atención.</p>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <a th:href="@{/mis-citas}" class="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-2xl" aria-hidden="true">📅</span>
+                <span>
+                    <span class="block font-bold text-slate-900 group-hover:text-blue-700">Mis Citas</span>
+                    <span class="mt-1 block text-sm leading-5 text-slate-500">Consulta fechas, horarios y estados.</span>
+                </span>
+            </a>
+            <a th:href="@{/reservar}" class="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-2xl" aria-hidden="true">＋</span>
+                <span>
+                    <span class="block font-bold text-slate-900 group-hover:text-amber-700">Reservar Cita</span>
+                    <span class="mt-1 block text-sm leading-5 text-slate-500">Encuentra un horario disponible.</span>
+                </span>
+            </a>
+            <a th:href="@{/historial}" class="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-2xl" aria-hidden="true">📖</span>
+                <span>
+                    <span class="block font-bold text-slate-900 group-hover:text-violet-700">Historial</span>
+                    <span class="mt-1 block text-sm leading-5 text-slate-500">Revisa tus atenciones y triajes.</span>
+                </span>
+            </a>
+            <a th:href="@{/chatbot}" class="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-2xl" aria-hidden="true">🤖</span>
+                <span>
+                    <span class="block font-bold text-slate-900 group-hover:text-emerald-700">Consulta de Triaje IA</span>
+                    <span class="mt-1 block text-sm leading-5 text-slate-500">Orienta tu consulta antes de reservar.</span>
+                </span>
+            </a>
+        </div>
+    </section>
 
-        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-blue-500">
+    <!-- Estadísticas -->
+    <section aria-labelledby="resumen-paciente" class="mb-8">
+    <div class="mb-4">
+        <h2 id="resumen-paciente" class="text-xl font-black text-slate-900">Resumen de tu atención</h2>
+        <p class="mt-1 text-sm text-slate-500">Un vistazo a tus citas, atenciones y triajes.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+
+        <div class="rounded-2xl border border-slate-200 border-l-4 border-l-blue-500 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold text-gray-500 uppercase mb-1">📅 Próxima Cita</p>
             <th:block th:if="${proxima_cita}">
                 <p class="text-lg font-black text-gray-800 leading-tight">
@@ -34,36 +76,37 @@
             </th:block>
         </div>
 
-        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-green-500">
+        <div class="rounded-2xl border border-slate-200 border-l-4 border-l-green-500 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold text-gray-500 uppercase mb-1">🩺 Total Citas</p>
             <p class="text-4xl font-black text-gray-800"><th:block th:text="${total_citas}"></th:block></p>
             <p class="text-xs text-gray-400 mt-1">histórico</p>
         </div>
 
-        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-purple-500">
+        <div class="rounded-2xl border border-slate-200 border-l-4 border-l-violet-500 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold text-gray-500 uppercase mb-1">📖 Historial</p>
             <p class="text-4xl font-black text-gray-800"><th:block th:text="${total_historial}"></th:block></p>
             <p class="text-xs text-gray-400 mt-1">atenciones</p>
         </div>
 
-        <div class="bg-white rounded-xl shadow p-5 border-l-4 border-red-500">
+        <div class="rounded-2xl border border-slate-200 border-l-4 border-l-rose-500 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold text-gray-500 uppercase mb-1">🤖 Triajes IA</p>
             <p class="text-4xl font-black text-gray-800"><th:block th:text="${total_triajes}"></th:block></p>
             <p class="text-xs text-gray-400 mt-1">realizados</p>
         </div>
+        </section>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
 
         <!-- Prioridad IA + gráfico de estados -->
-        <div class="bg-white rounded-xl shadow p-5 border-l-4
-            " th:class="${'bg-white rounded-xl shadow p-5 border-l-4             ' + (prioridad_actual == 'CRITICA' ? 'border-red-600             ' : (prioridad_actual == 'ALTA' ? 'border-orange-500             ' : (prioridad_actual == 'MEDIA' ? 'border-yellow-500             ' : 'border-green-500')))}">
+        <div class="rounded-2xl border border-slate-200 border-l-4 bg-white p-5 shadow-sm"
+            th:classappend="${prioridad_actual == 'CRITICA' ? 'border-l-red-600' : (prioridad_actual == 'ALTA' ? 'border-l-orange-500' : (prioridad_actual == 'MEDIA' ? 'border-l-amber-500' : 'border-l-green-500'))}">
             <p class="text-xs font-semibold text-gray-500 uppercase mb-2">🚨 Última Prioridad IA</p>
             <p class="text-3xl font-black
                 " th:class="${'text-3xl font-black                 ' + (prioridad_actual == 'CRITICA' ? 'text-red-600                 ' : (prioridad_actual == 'ALTA' ? 'text-orange-500                 ' : (prioridad_actual == 'MEDIA' ? 'text-yellow-600                 ' : 'text-green-600')))}">
                 <th:block th:text="${prioridad_actual}"></th:block>
             </p>
-            <th:block th:if="${T(java.util.Arrays).asList('ALTA','CRITICA').contains(prioridad_actual)}">
+            <th:block th:if="${prioridad_actual == 'ALTA' or prioridad_actual == 'CRITICA'}">
             <p class="text-xs text-red-500 mt-2 font-semibold">
                 ⚠️ Se recomienda atención prioritaria
             </p>
@@ -71,7 +114,7 @@
         </div>
 
         <!-- Estado de citas -->
-        <div class="bg-white rounded-xl shadow p-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold text-gray-500 uppercase mb-3">📊 Estado de Citas</p>
             <th:block th:if="${!#lists.isEmpty(estados_citas)}">
                 <div class="space-y-2">
@@ -86,7 +129,7 @@
                     <div class="w-full bg-gray-100 rounded-full h-1.5">
                         <div class="h-1.5 rounded-full
                             " th:class="${'h-1.5 rounded-full                             ' + (estado=='PENDIENTE' ? 'bg-yellow-400                             ' : (estado=='CONFIRMADA' ? 'bg-blue-400                             ' : (estado=='ATENDIDA' ? 'bg-green-400                             ' : (estado=='CANCELADA' ? 'bg-red-400                             ' : 'bg-gray-400'))))}"
-                            th:style="'width: ' + ((total_citas > 0 ? T(java.lang.Math).round((cnt / total_citas * 100)) : 0)) + '%'">
+                            th:style="'width: ' + (total_citas > 0 ? (cnt * 100.0 / total_citas) : 0) + '%'">
                         </div>
                     </div>
                 </th:block>
@@ -97,7 +140,7 @@
         </div>
 
         <!-- Seguro -->
-        <div class="bg-white rounded-xl shadow p-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold text-gray-500 uppercase mb-3">🏥 Mi Cobertura</p>
             <div class="flex items-center gap-3 mb-3">
                 <span class="text-3xl">
@@ -122,39 +165,8 @@
         </div>
     </div>
 
-    <!-- Acciones rápidas -->
-    <div class="bg-white rounded-xl shadow p-6 mb-6">
-        <h2 class="text-lg font-black text-gray-800 mb-4">🚀 Acciones Rápidas</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <a th:href="@{/reservar}"
-                class="flex flex-col items-center gap-2 p-4 bg-blue-50 hover:bg-blue-100
-                        rounded-xl transition text-center group">
-                <span class="text-2xl">📅</span>
-                <span class="text-xs font-bold text-blue-700">Reservar Cita</span>
-            </a>
-            <a th:href="@{/mis-citas}"
-                class="flex flex-col items-center gap-2 p-4 bg-green-50 hover:bg-green-100
-                        rounded-xl transition text-center">
-                <span class="text-2xl">🩺</span>
-                <span class="text-xs font-bold text-green-700">Mis Citas</span>
-            </a>
-            <a th:href="@{/historial}"
-                class="flex flex-col items-center gap-2 p-4 bg-purple-50 hover:bg-purple-100
-                        rounded-xl transition text-center">
-                <span class="text-2xl">📖</span>
-                <span class="text-xs font-bold text-purple-700">Historial</span>
-            </a>
-            <a th:href="@{/chatbot}"
-                class="flex flex-col items-center gap-2 p-4 bg-red-50 hover:bg-red-100
-                        rounded-xl transition text-center">
-                <span class="text-2xl">🤖</span>
-                <span class="text-xs font-bold text-red-700">Triaje IA</span>
-            </a>
-        </div>
-    </div>
-
     <!-- Recomendaciones -->
-    <div class="bg-amber-50 border border-amber-200 rounded-xl p-6">
+    <div class="rounded-2xl border border-amber-200 bg-amber-50/80 p-5 sm:p-6">
         <h2 class="text-lg font-black text-amber-800 mb-3">💡 Recomendaciones</h2>
         <ul class="space-y-2 text-sm text-amber-900">
             <li class="flex items-start gap-2"><span>✔</span> Llegar 15 minutos antes de su cita médica.</li>

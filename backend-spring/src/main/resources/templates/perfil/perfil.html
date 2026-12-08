@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{base_admin :: layout(~{::title}, ~{::pageContent})}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="${rolUsuario == 'PACIENTE'}
+          ? ~{perfil/layout-paciente :: layout(~{::title}, ~{::pageContent})}
+          : ~{base_admin :: layout(~{::title}, ~{::pageContent})}">
 <head><meta charset="UTF-8"><title>Mi Perfil — Hospital San José</title></head>
 <body><th:block th:fragment="pageContent">
 
@@ -34,7 +37,7 @@
         <div class="lg:col-span-1 space-y-4">
 
             <!-- Información adicional según rol -->
-            <th:block th:if="${rolUsuario == 'PACIENTE' and extra}">
+            <th:block th:if="${rolUsuario == 'PACIENTE' and extra != null}">
             <div class="bg-white rounded-2xl shadow p-5 border-l-4 border-green-400">
                 <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
                     <span>🏥</span> Datos del Paciente
@@ -49,12 +52,12 @@
                             <th:block th:text="${(extra[4] != null ? extra[4] : 'PARTICULAR')}"></th:block>
                         </span>
                     </li>
-                    <th:block th:if="${extra[5]}">
+                    <th:block th:if="${extra[5] != null and !#strings.isEmpty(extra[5])}">
                     <li><span class="font-semibold">Nro Seguro:</span> <th:block th:text="${extra[5]}"></th:block></li>
                     </th:block>
                 </ul>
             </div>
-            </th:block><th:block th:if="${!((rolUsuario == 'PACIENTE' and extra)) and (rolUsuario == 'MEDICO' and extra)}">
+            </th:block><th:block th:if="${rolUsuario == 'MEDICO' and extra != null}">
             <div class="bg-white rounded-2xl shadow p-5 border-l-4 border-blue-400">
                 <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
                     <span>🩺</span> Datos Médicos
@@ -65,7 +68,7 @@
                     <li><span class="font-semibold">Consultorio:</span> <th:block th:text="${(extra[2] != null ? extra[2] : '—')}"></th:block></li>
                 </ul>
             </div>
-            </th:block><th:block th:if="${!((rolUsuario == 'PACIENTE' and extra) or (rolUsuario == 'MEDICO' and extra)) and (rolUsuario == 'ADMIN')}">
+            </th:block><th:block th:if="${rolUsuario == 'ADMIN'}">
             <div class="bg-white rounded-2xl shadow p-5 border-l-4 border-red-400">
                 <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
                     <span>⚙️</span> Administrador
@@ -82,11 +85,11 @@
                     <a th:href="@{/mis-citas}"           class="quick-link">📅 Mis Citas</a>
                     <a th:href="@{/historial}"           class="quick-link">📖 Historial</a>
                     <a th:href="@{/chatbot}"             class="quick-link">🤖 Triaje IA</a>
-                </th:block><th:block th:if="${!((rolUsuario == 'PACIENTE')) and (rolUsuario == 'MEDICO')}">
+                </th:block><th:block th:if="${rolUsuario == 'MEDICO'}">
                     <a th:href="@{/dashboard/medico}" class="quick-link">🏠 Mi Panel</a>
                     <a th:href="@{/doctor/citas}"     class="quick-link">📅 Mis Citas</a>
                     <a th:href="@{/doctor/agenda}"    class="quick-link">📋 Agenda</a>
-                </th:block><th:block th:if="${!((rolUsuario == 'PACIENTE') or (rolUsuario == 'MEDICO')) and (rolUsuario == 'ADMIN')}">
+                </th:block><th:block th:if="${rolUsuario == 'ADMIN'}">
                     <a th:href="@{/dashboard/admin}"   class="quick-link">🏠 Mi Panel</a>
                     <a th:href="@{/admin/usuarios}"    class="quick-link">👥 Usuarios</a>
                     <a th:href="@{/admin/reportes}"    class="quick-link">📊 Reportes</a>
@@ -130,7 +133,7 @@
                     </div>
 
                     <!-- Campos extra solo para PACIENTE -->
-                    <th:block th:if="${rolUsuario == 'PACIENTE' and extra}">
+                    <th:block th:if="${rolUsuario == 'PACIENTE' and extra != null}">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
                         <div>
                             <label class="form-label">Dirección</label>

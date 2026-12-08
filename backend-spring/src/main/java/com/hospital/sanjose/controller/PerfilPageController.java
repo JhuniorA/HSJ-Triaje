@@ -19,7 +19,7 @@ public class PerfilPageController {
     }
 
     @GetMapping("/perfil")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MEDICO', 'PACIENTE')")
     public String perfil(
             @AuthenticationPrincipal UsuarioUserDetails usuario,
             Model model) {

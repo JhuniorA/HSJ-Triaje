@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(pageTitle, pageContent)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:replace="${pageTitle}">Mi Perfil — Hospital San José</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+    <header class="border-b border-slate-200 bg-white shadow-sm">
+        <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <a th:href="@{/dashboard/paciente}" class="flex items-center gap-3">
+                <img th:src="@{/img/logo.png}" alt="Hospital San José"
+                     class="h-12 w-12 rounded-xl border border-slate-200 bg-white object-contain p-1">
+                <span>
+                    <span class="block text-base font-black text-slate-900">Hospital San José</span>
+                    <span class="block text-xs font-medium text-slate-500">Chincha · Mi perfil</span>
+                </span>
+            </a>
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="text-sm text-slate-600">
+                    Hola, <span class="font-semibold text-slate-900" th:text="${nombreUsuario}">Paciente</span>
+                </span>
+                <a th:href="@{/dashboard/paciente}"
+                   class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500">
+                    Volver a mi panel
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <div th:if="${success != null or error != null or registroExitoso != null}" class="mb-5 space-y-2">
+            <div th:if="${success != null}" class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" th:text="${success}"></div>
+            <div th:if="${error != null}" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800" th:text="${error}"></div>
+            <div th:if="${registroExitoso != null}" class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" th:text="${registroExitoso}"></div>
+        </div>
+        <th:block th:replace="${pageContent}"></th:block>
+    </main>
+</body>
+</html>

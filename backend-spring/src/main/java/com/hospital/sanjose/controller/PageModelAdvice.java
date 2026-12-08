@@ -25,8 +25,8 @@ public class PageModelAdvice {
         model.addAttribute("nombreUsuario", usuario.nombres());
         model.addAttribute("rolUsuario", usuario.rol());
         model.addAttribute("rutaPanel", switch (usuario.rol()) {
-            case "PACIENTE" -> "/mis-citas";
-            case "MEDICO" -> "/doctor/agenda";
+            case "PACIENTE" -> "/dashboard/paciente";
+            case "MEDICO", "DOCTOR" -> "/dashboard/medico";
             case "ADMIN" -> "/dashboard/admin";
             default -> "/";
         });

@@ -1,8 +1,10 @@
 package com.hospital.sanjose.controller;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -123,6 +125,22 @@ class AdminTemplatesTest {
         }
         context.setVariable("requestUri", "/");
         assertDoesNotThrow(() -> engine.process("public/index", context), "public/index");
+        context.setVariable("nombre", "Ana");
+        context.setVariable("fecha_hoy", LocalDate.now().toString());
+        context.setVariable("proxima_cita", null);
+        context.setVariable("total_citas", 0);
+        context.setVariable("total_historial", 0);
+        context.setVariable("total_triajes", 0);
+        context.setVariable("prioridad_actual", "BAJA");
+        context.setVariable("estados_citas", List.of());
+        context.setVariable("tipo_seguro", "PARTICULAR");
+        assertDoesNotThrow(() -> engine.process("paciente/dashboard", context), "paciente/dashboard");
+        context.setVariable("pendientes", 0);
+        context.setVariable("atendidas", 0);
+        context.setVariable("canceladas", 0);
+        context.setVariable("confirmadas", 0);
+        context.setVariable("citas_hoy", List.of());
+        assertDoesNotThrow(() -> engine.process("doctor/dashboard", context), "doctor/dashboard");
 
         Usuario usuario = new Usuario(
                 "Ana", "Médica", "ana@example.test", "hash", "123", TipoUsuario.MEDICO,
@@ -157,5 +175,38 @@ class AdminTemplatesTest {
                 "admin/consultorio-form", "admin/disponibilidad-form", "admin/cita-form")) {
             assertDoesNotThrow(() -> engine.process(view, context), view);
         }
+
+        context.setVariable("requestUri", "/perfil");
+        context.setVariable("nombreUsuario", "Ana");
+        context.setVariable("usuario", new Object[] {
+                1, "Ana", "Paciente", "ana@example.test", "999000111", "PACIENTE", "ACTIVO"
+        });
+        context.setVariable("rolUsuario", "PACIENTE");
+        context.setVariable("extra", new Object[] {
+                "12345678", LocalDate.of(1990, 1, 1), "F", "Chincha", "SIS", "SIS-1"
+        });
+        String perfilPaciente = engine.process("perfil/perfil", context);
+        assertTrue(perfilPaciente.contains("Volver a mi panel"));
+        assertFalse(perfilPaciente.contains("admin-sidebar"));
+        assertFalse(perfilPaciente.contains("sidebar-toggle"));
+        assertFalse(perfilPaciente.contains("mobile-menu-button"));
+
+        context.setVariable("usuario", new Object[] {
+                2, "Ana", "Medica", "ana@example.test", "999000111", "MEDICO", "ACTIVO"
+        });
+        context.setVariable("rolUsuario", "MEDICO");
+        context.setVariable("extra", new Object[] {"CMP-1", "General", "C-1"});
+        String perfilMedico = engine.process("perfil/perfil", context);
+        assertTrue(perfilMedico.contains("admin-sidebar"));
+        assertTrue(perfilMedico.contains("sidebar-toggle"));
+
+        context.setVariable("usuario", new Object[] {
+                3, "Ana", "Admin", "ana@example.test", "999000111", "ADMIN", "ACTIVO"
+        });
+        context.setVariable("rolUsuario", "ADMIN");
+        context.setVariable("extra", null);
+        String perfilAdmin = engine.process("perfil/perfil", context);
+        assertTrue(perfilAdmin.contains("admin-sidebar"));
+        assertTrue(perfilAdmin.contains("sidebar-toggle"));
     }
 }

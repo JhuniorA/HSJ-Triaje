@@ -69,9 +69,9 @@ def entrenar():
     y_pred = pipeline.predict(X_test)
     acc = accuracy_score(y_test, y_pred)
 
-    print("═" * 60)
+    print("=" * 60)
     print(f"Accuracy en set de prueba: {acc:.2%}")
-    print("═" * 60)
+    print("=" * 60)
     print(classification_report(y_test, y_pred, zero_division=0))
 
     # Reentrenamos con el 100% del dataset para maximizar el modelo final
@@ -79,8 +79,14 @@ def entrenar():
     pipeline_final.fit(textos, labels)
 
     os.makedirs(os.path.dirname(RUTA_MODELO), exist_ok=True)
-    joblib.dump(pipeline_final, RUTA_MODELO)
-    print(f"\n✅ Modelo guardado en: {RUTA_MODELO}")
+    ruta_temporal = f"{RUTA_MODELO}.tmp"
+    try:
+        joblib.dump(pipeline_final, ruta_temporal)
+        os.replace(ruta_temporal, RUTA_MODELO)
+    finally:
+        if os.path.exists(ruta_temporal):
+            os.remove(ruta_temporal)
+    print(f"\nModelo guardado en: {RUTA_MODELO}")
 
 
 if __name__ == "__main__":

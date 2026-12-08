@@ -1,16 +1,20 @@
 import os
+from pathlib import Path
 
 import uvicorn
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from routes.ai_api import ai_api_router
+load_dotenv(Path(__file__).resolve().with_name(".env"), override=False)
 
 MAX_CONTENT_LENGTH = 20 * 1024
 
 
 def create_app() -> FastAPI:
+    from routes.ai_api import ai_api_router
+
     app = FastAPI(
         title="Hospital San Jose AI Service",
         docs_url=None,

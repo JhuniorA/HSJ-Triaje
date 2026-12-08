@@ -1,7 +1,14 @@
 package com.hospital.sanjose.service;
 
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -9,6 +16,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
@@ -29,6 +37,25 @@ import com.hospital.sanjose.repository.TriajeChatbotRepository;
 @Service
 @Validated
 public class TriajeAiService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(TriajeAiService.class);
+    private static final Pattern NORMALIZAR_TILDES = Pattern.compile("\\p{M}+");
+    private static final Pattern NEGACION_ANTERIOR =
+            Pattern.compile("\\b(?:no|sin|niega|niego)\\b(?:\\s+\\w+){0,2}\\s*$");
+    private static final Pattern[] BANDERAS_ROJAS = {
+        Pattern.compile("\\b(?:no puedo respirar|me ahogo|me falta el aire)\\b"),
+        Pattern.compile("\\b(?:dolor|opresion|presion|aprieta)\\b.{0,40}\\b(?:pecho|torax)\\b"),
+        Pattern.compile("\\b(?:convulsion|convulsiones|inconsciente|perdi el conocimiento|desmayo)\\b"),
+        Pattern.compile("\\b(?:sangrado|hemorragia)\\b.{0,30}\\b(?:abundante|mucho|mucha|no para|incontrolable)\\b"),
+        Pattern.compile("\\b(?:vomito|vomitando)\\b.{0,20}\\b(?:sangre|negro)\\b"),
+        Pattern.compile("\\b(?:no quiero vivir|quitarme la vida|hacerme dano|suicid\\w*)\\b")
+    };
+    private static final Pattern SINTOMA_GRAVE =
+            Pattern.compile("\\b(?:dolor|fiebre)\\b.{0,25}\\b(?:intenso|fuerte|severo|insoportable|39|40)\\b");
+    private static final List<String> SINTOMAS_COMUNES = List.of(
+            "dolor", "fiebre", "tos", "asma", "bronquitis", "diarrea", "vomito",
+            "nauseas", "mareo", "sangrado", "fractura", "golpe", "ardor",
+            "ansiedad", "vision borrosa", "embarazo", "orinar");
+
     private final TriajeAiClient client;
     private final PacienteRepository pacientes;
     private final EspecialidadRepository especialidades;
@@ -47,8 +74,139 @@ public class TriajeAiService {
 
     @PreAuthorize("hasRole('PACIENTE')")
     public TriajeAiResponse analizar(@Valid TriajeAiRequest request) {
-        return client.analizar(request);
+        try {
+            return client.analizar(request);
+        } catch (RestClientException | IllegalStateException exception) {
+            LOGGER.warn("No se pudo usar el servicio externo de triaje; se aplicara orientacion local: {}",
+                    exception.getMessage());
+            return analizarConRespaldo(request);
+        }
     }
+
+    private static TriajeAiResponse analizarConRespaldo(TriajeAiRequest request) {
+        String texto = normalizar((request.historial() == null ? "" : request.historial())
+                + " " + request.mensaje());
+        boolean critico = contieneAlguno(texto, BANDERAS_ROJAS);
+        boolean grave = !critico && contiene(texto, SINTOMA_GRAVE);
+        List<String> sintomas = sintomasDetectados(texto);
+        String prioridad = critico ? "CRITICA" : grave ? "ALTA" : "MEDIA";
+        Recomendacion recomendacion = recomendarEspecialidad(texto);
+
+        String indicacion = switch (prioridad) {
+            case "CRITICA" -> "Busca atención de Emergencia de inmediato o llama a los servicios de emergencia.";
+            case "ALTA" -> "Busca una valoración médica presencial lo antes posible.";
+            case "MEDIA" -> sintomas.isEmpty()
+                    ? "No se identificaron síntomas suficientes; descríbelos para orientarte mejor "
+                            + "y busca atención presencial si te preocupa tu estado."
+                    : "Solicita una valoración médica si los síntomas persisten o empeoran.";
+            default -> "Si aparece algún síntoma nuevo o empeora tu estado, solicita atención médica.";
+        };
+        String respuesta = "El motor de análisis avanzado no está disponible. "
+                + "Esta orientación preliminar basada en reglas locales estima una prioridad "
+                + prioridad + ". Especialidad sugerida: " + recomendacion.nombre() + ". "
+                + indicacion + " No es un diagnóstico y no reemplaza la evaluación de un profesional.";
+
+        return new TriajeAiResponse(
+                "success",
+                respuesta,
+                prioridad,
+                recomendacion.nombre(),
+                recomendacion.id(),
+                0.0,
+                sintomas,
+                critico ? List.of("Se detectó una posible señal de alarma; requiere evaluación urgente.")
+                        : List.of());
+    }
+
+    private static Recomendacion recomendarEspecialidad(String texto) {
+        if (contienePalabras(texto, "nino", "nina", "bebe", "hijo", "infantil")) {
+            return new Recomendacion(1, "Pediatría");
+        }
+        if (contienePalabras(texto, "pecho", "torax", "palpitaciones", "corazon", "taquicardia")) {
+            return new Recomendacion(13, "Cardiología");
+        }
+        if (contienePalabras(texto, "tos", "asma", "bronquitis", "pulmon", "falta de aire",
+                "falta el aire", "dificultad para respirar", "dificultad respiratoria",
+                "no puedo respirar", "me ahogo", "respirar")) {
+            return new Recomendacion(2, "Neumología");
+        }
+        if (contienePalabras(texto, "diarrea", "vomito", "dolor abdominal", "gastritis", "estomago", "nauseas")) {
+            return new Recomendacion(6, "Gastroenterología");
+        }
+        if (contienePalabras(texto, "fractura", "golpe", "esguince", "rodilla", "tobillo", "caida")) {
+            return new Recomendacion(10, "Traumatología");
+        }
+        if (contienePalabras(texto, "garganta", "oido", "nariz", "sinusitis", "ronquera", "otitis")) {
+            return new Recomendacion(4, "Otorrinolaringología");
+        }
+        if (contienePalabras(texto, "ansiedad", "depresion", "estres", "panico", "insomnio",
+                "suicida", "suicidio")) {
+            return new Recomendacion(14, "Psiquiatría");
+        }
+        if (contienePalabras(texto, "ojo", "ojos", "vision", "vista borrosa", "lagrimeo")) {
+            return new Recomendacion(17, "Oftalmología");
+        }
+        if (contienePalabras(texto, "convulsion", "desmayo", "mareo", "hormigueo", "migrena")) {
+            return new Recomendacion(18, "Neurología");
+        }
+        if (contienePalabras(texto, "orinar", "prostata", "ardor al orinar", "renal")) {
+            return new Recomendacion(20, "Urología");
+        }
+        if (contienePalabras(texto, "embarazo", "menstruacion", "ovarios", "flujo vaginal")) {
+            return new Recomendacion(21, "Ginecología");
+        }
+        if (contienePalabras(texto, "fiebre", "virus", "infeccion", "covid", "gripe", "resfrio")) {
+            return new Recomendacion(5, "Infectología");
+        }
+        return new Recomendacion(8, "Medicina General");
+    }
+
+    private static List<String> sintomasDetectados(String texto) {
+        List<String> detectados = new ArrayList<>();
+        for (String sintoma : SINTOMAS_COMUNES) {
+            if (contienePalabras(texto, sintoma)) {
+                detectados.add(sintoma);
+            }
+        }
+        return List.copyOf(detectados);
+    }
+
+    private static boolean contienePalabras(String texto, String... palabras) {
+        for (String palabra : palabras) {
+            Pattern termino = Pattern.compile("\\b" + Pattern.quote(palabra) + "\\b");
+            if (contiene(texto, termino)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean contieneAlguno(String texto, Pattern[] patrones) {
+        for (Pattern patron : patrones) {
+            if (contiene(texto, patron)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean contiene(String texto, Pattern patron) {
+        Matcher matcher = patron.matcher(texto);
+        while (matcher.find()) {
+            String prefijo = texto.substring(Math.max(0, matcher.start() - 30), matcher.start());
+            if (!NEGACION_ANTERIOR.matcher(prefijo).find()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String normalizar(String texto) {
+        String descompuesto = Normalizer.normalize(texto.toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
+        return NORMALIZAR_TILDES.matcher(descompuesto).replaceAll("").replaceAll("[^a-z0-9]+", " ").trim();
+    }
+
+    private record Recomendacion(int id, String nombre) {}
 
     @Transactional
     @PreAuthorize("hasRole('PACIENTE')")

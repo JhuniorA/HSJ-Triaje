@@ -1,11 +1,12 @@
 package com.hospital.sanjose.client;
 
-import java.util.Objects;
+import java.util.List;
 
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import com.hospital.sanjose.dto.TriajeAiRequest;
@@ -32,7 +33,18 @@ public class TriajeAiClient {
                         new HttpEntity<>(request, headers),
                         TriajeAiResponse.class)
                 .getBody();
-        return Objects.requireNonNull(response, "El servicio Python devolvio una respuesta vacia.");
+        if (response == null
+                || !"success".equalsIgnoreCase(response.status())
+                || response.respuestaBot() == null || response.respuestaBot().isBlank()
+                || response.prioridad() == null
+                || !List.of("BAJA", "MEDIA", "ALTA", "CRITICA")
+                        .contains(response.prioridad().toUpperCase(java.util.Locale.ROOT))
+                || response.derivacion() == null || response.derivacion().isBlank()
+                || response.idEspecialidad() == null || response.idEspecialidad() < 1) {
+            throw new RestClientException(
+                    "El servicio Python de triaje devolvió una respuesta incompleta.");
+        }
+        return response;
     }
 
     private String requireToken() {

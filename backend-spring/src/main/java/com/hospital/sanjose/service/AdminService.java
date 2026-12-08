@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -327,13 +330,33 @@ public class AdminService {
 
     @Transactional(readOnly = true)
     public Reporte reportes() {
-        Map<String, Long> citasEspecialidad = longMap(citas.contarPorEspecialidad());
+        Map<String, Long> conteosCitasEspecialidad = longMap(citas.contarPorEspecialidad());
+        String especialidadTop = conteosCitasEspecialidad.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse("Sin datos");
+        Map<String, Long> citasEspecialidad = new LinkedHashMap<>();
+        especialidades.findAll().stream()
+                .sorted(Comparator.comparing(Especialidad::getId))
+                .forEach(especialidad -> {
+                    Long cantidad = conteosCitasEspecialidad.get(especialidad.getNombre());
+                    if (cantidad != null) {
+                        citasEspecialidad.put(especialidad.getNombre(), cantidad);
+                    }
+                });
+        conteosCitasEspecialidad.forEach(citasEspecialidad::putIfAbsent);
         Map<String, BigDecimal> ingresosEspecialidad = decimalMap(facturas.ingresosPorEspecialidad());
         Map<String, Long> prioridades = longMap(triajes.contarPorPrioridad());
         Map<String, Long> medicosEspecialidad = longMap(medicos.contarPorEspecialidad());
         Map<String, Long> estadosDisponibilidad = longMap(disponibilidades.contarPorEstado());
         Map<String, Long> citasPorMedico = longMap(citas.contarPorMedico());
-        Map<String, Long> tendencia = longMap(citas.tendenciaMensual());
+        Map<String, Long> tendencia = new LinkedHashMap<>();
+        longMap(citas.tendenciaMensual()).entrySet().stream()
+                .sorted(Comparator.comparing(entry -> YearMonth.parse(entry.getKey())))
+                .forEach(entry -> tendencia.put(
+                        YearMonth.parse(entry.getKey())
+                                .format(DateTimeFormatter.ofPattern("MM/yyyy")),
+                        entry.getValue()));
         long totalSlots = estadosDisponibilidad.values().stream().mapToLong(Long::longValue).sum();
         long disponibles = estadosDisponibilidad.getOrDefault("DISPONIBLE", 0L);
         double porcentaje = totalSlots == 0 ? 0
@@ -345,7 +368,7 @@ public class AdminService {
                 usuarios.count(), medicos.count(), citas.count(), facturas.count(), triajes.count(),
                 citasEspecialidad, ingresosEspecialidad, prioridades, medicosEspecialidad,
                 estadosDisponibilidad, citasPorMedico, tendencia,
-                primer(citasEspecialidad), primer(citasPorMedico), primer(prioridades),
+                especialidadTop, primer(citasPorMedico), primer(prioridades),
                 porcentaje, estado, casosCriticos, LocalDate.now());
     }
 

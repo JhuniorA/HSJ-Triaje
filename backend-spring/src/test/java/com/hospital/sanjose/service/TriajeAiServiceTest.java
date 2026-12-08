@@ -2,6 +2,8 @@ package com.hospital.sanjose.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 
 import java.lang.reflect.Proxy;
 import java.util.Optional;
@@ -10,11 +12,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.hospital.sanjose.client.TriajeAiClient;
 import com.hospital.sanjose.dto.GuardarTriajeRequest;
+import com.hospital.sanjose.dto.TriajeAiRequest;
 import com.hospital.sanjose.model.Especialidad;
 import com.hospital.sanjose.model.Paciente;
 import com.hospital.sanjose.model.TipoUsuario;
@@ -96,6 +102,59 @@ class TriajeAiServiceTest {
                         "Conversacion", "fiebre", "ALTA", "Medicina General")));
 
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+    }
+
+    @Test
+    void returnsUrgentFallbackWhenTheAiServiceIsUnavailable() {
+        RestTemplate restTemplate = new RestTemplate();
+        restTemplate.setUriTemplateHandler(new DefaultUriBuilderFactory("http://python.test"));
+        MockRestServiceServer server = MockRestServiceServer.bindTo(restTemplate).build();
+        server.expect(requestTo("http://python.test/internal/ai/v1/triaje"))
+                .andRespond(request -> {
+                    throw new ResourceAccessException("Connection refused");
+                });
+        TriajeAiService fallbackService = new TriajeAiService(
+                new TriajeAiClient(restTemplate, "test-token"), pacientes, especialidades, triajes);
+
+        var response = fallbackService.analizar(new TriajeAiRequest(
+                "Tengo dolor fuerte en el pecho y me falta el aire", ""));
+
+        assertEquals("success", response.status());
+        assertEquals("CRITICA", response.prioridad());
+        assertEquals("Cardiología", response.derivacion());
+        assertTrue(response.respuestaBot().contains("Emergencia"));
+        assertEquals(1, response.banderasRojas().size());
+        server.verify();
+    }
+
+    @Test
+    void givesAControlledSpecialtyRecommendationWhenTheAiTokenIsMissing() {
+        TriajeAiService fallbackService = new TriajeAiService(
+                new TriajeAiClient(new RestTemplate(), " "),
+                pacientes,
+                especialidades,
+                triajes);
+
+        var response = fallbackService.analizar(new TriajeAiRequest("Tengo tos", ""));
+
+        assertEquals("success", response.status());
+        assertEquals("MEDIA", response.prioridad());
+        assertEquals("Neumología", response.derivacion());
+        assertTrue(response.respuestaBot().contains("no está disponible"));
+    }
+
+    @Test
+    void avoidsAssigningLowUrgencyWhenThereAreNotEnoughSymptomsToAssess() {
+        TriajeAiService fallbackService = new TriajeAiService(
+                new TriajeAiClient(new RestTemplate(), " "),
+                pacientes,
+                especialidades,
+                triajes);
+
+        var response = fallbackService.analizar(new TriajeAiRequest("Hola", ""));
+
+        assertEquals("MEDIA", response.prioridad());
+        assertTrue(response.respuestaBot().contains("No se identificaron síntomas suficientes"));
     }
 
     private static <T> T proxy(

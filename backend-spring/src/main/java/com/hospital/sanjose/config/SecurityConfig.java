@@ -2,6 +2,8 @@ package com.hospital.sanjose.config;
 
 import java.util.List;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,10 +16,12 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsPasswordService;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -71,13 +75,20 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             SecurityContextRepository contextRepository) throws Exception {
+        AccessDeniedHandlerImpl apiAccessDeniedHandler = new AccessDeniedHandlerImpl();
+        AccessDeniedHandlerImpl pageAccessDeniedHandler = new AccessDeniedHandlerImpl();
+        pageAccessDeniedHandler.setErrorPage("/error/403");
+
         http
             .cors(Customizer.withDefaults())
             .securityContext(context -> context.securityContextRepository(contextRepository))
             .authorizeHttpRequests(authorize -> authorize
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(
-                        "/", "/login", "/css/**", "/js/**", "/img/**",
-                        "/favicon.ico", "/nosotros", "/especialidades", "/servicios",
+                        "/", "/login", "/error", "/error/**",
+                        "/css/**", "/js/**", "/img/**", "/images/**", "/assets/**",
+                        "/fonts/**", "/webjars/**", "/favicon.ico", "/robots.txt",
+                        "/nosotros", "/especialidades", "/servicios",
                         "/contacto", "/registro", "/recuperar", "/nueva-password",
                         "/nueva_password", "/verificar_codigo").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
@@ -85,6 +96,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST,
                         "/api/auth/recovery/request",
                         "/api/auth/recovery/complete").permitAll()
+                .requestMatchers("/perfil", "/perfil/**").authenticated()
                 .requestMatchers("/api/perfil/**").authenticated()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
@@ -94,6 +106,16 @@ public class SecurityConfig {
                 .requestMatchers("/api/medico/**").hasRole("MEDICO")
                 .requestMatchers("/api/paciente/**").hasRole("PACIENTE")
                 .anyRequest().authenticated())
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+            .exceptionHandling(exceptions -> exceptions.accessDeniedHandler(
+                (request, response, exception) -> {
+                    if (request.getServletPath().startsWith("/api/")) {
+                        apiAccessDeniedHandler.handle(request, response, exception);
+                    } else {
+                        pageAccessDeniedHandler.handle(request, response, exception);
+                    }
+                }))
             .logout(logout -> logout
                 .logoutUrl("/api/auth/logout")
                 .logoutSuccessHandler(
