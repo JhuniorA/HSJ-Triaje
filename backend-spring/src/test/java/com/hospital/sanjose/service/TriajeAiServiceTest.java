@@ -1,6 +1,7 @@
 package com.hospital.sanjose.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -11,8 +12,10 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.test.web.client.response.MockRestResponseCreators;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.DefaultUriBuilderFactory;
@@ -122,7 +125,9 @@ class TriajeAiServiceTest {
         assertEquals("success", response.status());
         assertEquals("CRITICA", response.prioridad());
         assertEquals("Cardiología", response.derivacion());
-        assertTrue(response.respuestaBot().contains("Emergencia"));
+        assertTrue(response.respuestaBot().contains("Síntomas detectados"));
+        assertFalse(response.respuestaBot().contains("disponible"));
+        assertFalse(response.respuestaBot().contains("confianza"));
         assertEquals(1, response.banderasRojas().size());
         server.verify();
     }
@@ -140,7 +145,30 @@ class TriajeAiServiceTest {
         assertEquals("success", response.status());
         assertEquals("MEDIA", response.prioridad());
         assertEquals("Neumología", response.derivacion());
-        assertTrue(response.respuestaBot().contains("no está disponible"));
+        assertTrue(response.respuestaBot().contains("Síntomas detectados"));
+        assertFalse(response.respuestaBot().contains("confianza"));
+    }
+
+    @Test
+    void returnsManualContingencyWhenPythonReturnsMalformedJson() {
+        RestTemplate restTemplate = new RestTemplate();
+        restTemplate.setUriTemplateHandler(new DefaultUriBuilderFactory("http://python.test"));
+        MockRestServiceServer server = MockRestServiceServer.bindTo(restTemplate).build();
+        server.expect(requestTo("http://python.test/internal/ai/v1/triaje"))
+                .andRespond(MockRestResponseCreators.withSuccess(
+                        "{invalid-json", MediaType.APPLICATION_JSON));
+        TriajeAiService fallbackService = new TriajeAiService(
+                new TriajeAiClient(restTemplate, "test-token"), pacientes, especialidades, triajes);
+
+        var response = fallbackService.analizar(new TriajeAiRequest("Tengo tos", ""));
+
+        assertEquals("success", response.status());
+        assertEquals("MEDIA", response.prioridad());
+        assertTrue(response.respuestaBot().contains("Síntomas detectados"));
+        assertFalse(response.respuestaBot().contains("motor"));
+        assertFalse(response.respuestaBot().contains("valoración manual"));
+        assertFalse(response.respuestaBot().contains("confianza"));
+        server.verify();
     }
 
     @Test
@@ -154,7 +182,7 @@ class TriajeAiServiceTest {
         var response = fallbackService.analizar(new TriajeAiRequest("Hola", ""));
 
         assertEquals("MEDIA", response.prioridad());
-        assertTrue(response.respuestaBot().contains("No se identificaron síntomas suficientes"));
+        assertTrue(response.respuestaBot().contains("No se identificaron síntomas claros"));
     }
 
     private static <T> T proxy(

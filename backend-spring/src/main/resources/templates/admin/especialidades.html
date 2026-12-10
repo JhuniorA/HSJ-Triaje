@@ -23,22 +23,27 @@
           <th class="px-4 py-3 text-left">Nombre</th>
           <th class="px-4 py-3 text-left">Descripción</th>
           <th class="px-4 py-3 text-right">Precio Base</th>
+          <th class="px-4 py-3 text-left">Estado</th>
           <th class="px-4 py-3 text-center">Acciones</th>
         </tr></thead>
         <tbody class="divide-y divide-gray-100">
           <th:block th:each="e : ${especialidades}">
-          <tr class="hover:bg-amber-50 transition fila">
+          <tr class="hover:bg-amber-50 transition fila" th:classappend="${e[4] == 'INACTIVO' ? 'bg-gray-50 opacity-70' : ''}">
             <td class="px-4 py-3 text-gray-400 font-mono text-xs"><th:block th:text="${e[0]}"></th:block></td>
             <td class="px-4 py-3 font-semibold text-gray-800"><th:block th:text="${e[1]}"></th:block></td>
             <td class="px-4 py-3 text-gray-500 text-xs max-w-xs truncate"><th:block th:text="${(e[2] != null ? e[2] : '—')}"></th:block></td>
             <td class="px-4 py-3 text-right font-bold text-emerald-700">S/. <th:block th:text="${#numbers.formatDecimal(e[3], 1, 2)}"></th:block></td>
+            <td class="px-4 py-3">
+              <span th:class="${e[4] == 'ACTIVO' ? 'px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700' : 'px-2 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-600 ring-1 ring-gray-200'}" th:text="${e[4]}"></span>
+            </td>
             <td class="px-4 py-3"><div class="flex justify-center gap-2">
               <a th:href="@{/admin/especialidades/editar/{id}(id=${e[0]})}" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">✏️ Editar</a>
-              <button th:data-url="@{/admin/especialidades/eliminar/{id}(id=${e[0]})}" th:data-description="${'la especialidad ' + (e[1])}" onclick="confirmarEliminar(this.dataset.url, this.dataset.description)" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">🗑 Eliminar</button>
+              <button th:if="${e[4] == 'ACTIVO'}" th:data-url="@{/admin/especialidades/inactivar/{id}(id=${e[0]})}" th:data-description="${'la especialidad ' + e[1]}" onclick="confirmarEliminar(this.dataset.url, this.dataset.description, 'inactivar')" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">🚫 Inactivar</button>
+              <button th:unless="${e[4] == 'ACTIVO'}" th:data-url="@{/admin/especialidades/activar/{id}(id=${e[0]})}" th:data-description="${'la especialidad ' + e[1]}" onclick="confirmarEliminar(this.dataset.url, this.dataset.description, 'activar')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition">✅ Activar</button>
             </div></td>
           </tr>
           </th:block><th:block th:if="${#lists.isEmpty(especialidades)}">
-          <tr><td colspan="5" class="text-center py-12 text-gray-400"><div class="text-4xl mb-2">🏥</div><p>No hay especialidades registradas</p></td></tr>
+          <tr><td colspan="6" class="text-center py-12 text-gray-400"><div class="text-4xl mb-2">🏥</div><p>No hay especialidades registradas</p></td></tr>
           </th:block>
         </tbody>
       </table>

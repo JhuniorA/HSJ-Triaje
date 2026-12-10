@@ -96,7 +96,7 @@ public class PacientePageController {
                 .orElse(null);
         PerfilResponse perfil = perfiles.obtener(usuario.id());
 
-        model.addAttribute("nombre", usuario.nombres());
+        model.addAttribute("nombre", nombreORespaldo(usuario.nombres(), "Paciente"));
         model.addAttribute("fecha_hoy", hoy.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         model.addAttribute("proxima_cita", proximaCita == null
                 ? null
@@ -140,5 +140,9 @@ public class PacientePageController {
                 triaje.fechaInteraccion(), triaje.id(), triaje.sintomasClave(),
                 triaje.prioridad(), triaje.derivacion()
         };
+    }
+
+    private static String nombreORespaldo(String nombre, String respaldo) {
+        return nombre == null || nombre.isBlank() ? respaldo : nombre;
     }
 }

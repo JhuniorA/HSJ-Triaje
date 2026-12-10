@@ -48,8 +48,7 @@ Pregunta del usuario:
 
 def generar_prompt_insights(pregunta: str, datos: str) -> str:
     return f"""
-Actúa como Consultor Senior en Analítica de Datos e Inteligencia Artificial
-aplicada a la gestión hospitalaria.
+Analiza los resultados para responder de forma directa a la pregunta.
 
 Pregunta original del usuario:
 {pregunta}
@@ -57,13 +56,16 @@ Pregunta original del usuario:
 Resultados obtenidos desde la base de datos MySQL del hospital:
 {datos}
 
-Genera una respuesta profesional con esta estructura:
-1. Resumen Ejecutivo
-2. Hallazgos Clave
-3. Recomendaciones Estratégicas
+Devuelve solo hallazgos concretos y recomendaciones prácticas en Markdown:
+### Hallazgos
+- Indica qué muestran los datos, con cifras cuando estén disponibles.
+### Recomendaciones
+- Propón acciones concretas que se desprendan de esos resultados.
 
 Condiciones:
-- Máximo 200 palabras.
-- Lenguaje claro, ejecutivo y orientado a la gestión hospitalaria (dirección médica / administración).
-- No inventes datos que no aparezcan en los resultados.
+- Máximo 120 palabras, frases breves y lenguaje claro.
+- Omite una sección si los resultados no permiten sustentarla.
+- No agregues introducciones, conclusiones genéricas ni explicaciones técnicas.
+- No incluyas SQL ni bloques de código.
+- No inventes datos ni recomendaciones que no se desprendan de los resultados.
 """

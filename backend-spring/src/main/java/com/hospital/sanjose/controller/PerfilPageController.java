@@ -1,5 +1,7 @@
 package com.hospital.sanjose.controller;
 
+import java.util.Locale;
+
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -24,10 +26,14 @@ public class PerfilPageController {
             @AuthenticationPrincipal UsuarioUserDetails usuario,
             Model model) {
         PerfilResponse perfil = perfiles.obtener(usuario.id());
+        String nombres = perfil.nombres() == null ? "" : perfil.nombres().trim();
         model.addAttribute("usuario", new Object[] {
                 perfil.id(), perfil.nombres(), perfil.apellidos(), perfil.correo(),
                 perfil.telefono(), perfil.tipoUsuario(), perfil.estado()
         });
+        model.addAttribute("inicialUsuario", nombres.isEmpty()
+                ? "?"
+                : nombres.substring(0, 1).toUpperCase(Locale.ROOT));
         Object[] extra = null;
         if (perfil.paciente() != null) {
             PerfilResponse.DatosPaciente paciente = perfil.paciente();

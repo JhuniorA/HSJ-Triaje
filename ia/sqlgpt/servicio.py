@@ -4,6 +4,7 @@
 import pandas as pd
 
 from .executor import ejecutar_sql
+from .formato_insights import formatear_insights
 from .motor_ia import generar_texto
 from .prompts import generar_prompt_insights, generar_prompt_sql
 from .seguridad import (
@@ -54,14 +55,15 @@ def consultar_pregunta(pregunta: str):
             "sql": sql_limpio,
             "columnas": list(df.columns),
             "filas": [],
-            "insights": "La consulta no devolvió resultados para generar un análisis.",
+            "insights": formatear_insights("No se encontraron resultados para esta consulta."),
         }, 200
 
     columnas, filas = _df_a_json(df)
-    insights = generar_texto(generar_prompt_insights(
+    insights_markdown = generar_texto(generar_prompt_insights(
         pregunta=pregunta,
         datos=df.to_string(index=False),
     ))
+    insights = formatear_insights(insights_markdown)
     return {
         "status": "success",
         "sql": sql_limpio,

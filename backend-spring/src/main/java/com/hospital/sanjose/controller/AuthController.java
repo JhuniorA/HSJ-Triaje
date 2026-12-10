@@ -101,7 +101,8 @@ public class AuthController {
 
     public record RecoveryRequest(
             @jakarta.validation.constraints.NotBlank
-            @jakarta.validation.constraints.Email String correo) {}
+            @jakarta.validation.constraints.Email
+            @jakarta.validation.constraints.Size(max = 120) String correo) {}
 
     public record CsrfResponse(String token, String headerName) {}
     public record ApiMessage(String mensaje) {}

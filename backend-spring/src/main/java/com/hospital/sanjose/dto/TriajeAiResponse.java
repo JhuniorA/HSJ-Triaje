@@ -10,6 +10,8 @@ public record TriajeAiResponse(
         String prioridad,
         String derivacion,
         @JsonProperty("id_especialidad") Integer idEspecialidad,
-        double confianza,
+        @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) double confianza,
         @JsonProperty("sintomas_detectados") List<String> sintomasDetectados,
-        @JsonProperty("banderas_rojas") List<String> banderasRojas) {}
+        @JsonProperty(
+                value = "banderas_rojas",
+                access = JsonProperty.Access.WRITE_ONLY) List<String> banderasRojas) {}

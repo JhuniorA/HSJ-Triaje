@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS especialidad (
     nombre VARCHAR(100) NOT NULL,
     descripcion VARCHAR(200),
     precio_base DECIMAL(10, 2) DEFAULT 0.00,
+    estado ENUM('ACTIVO', 'INACTIVO') NOT NULL DEFAULT 'ACTIVO',
     PRIMARY KEY (id_especialidad),
     UNIQUE KEY uq_especialidad_nombre (nombre)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

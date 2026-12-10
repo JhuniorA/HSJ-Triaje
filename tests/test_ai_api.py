@@ -12,6 +12,20 @@ class InternalAiApiTests(unittest.TestCase):
         self.client = TestClient(app)
         self.headers = {"X-AI-Service-Token": "test-service-token"}
 
+    def test_health_is_available_when_the_service_token_is_configured(self):
+        with patch.dict(os.environ, {"AI_SERVICE_TOKEN": "test-service-token"}):
+            response = self.client.get("/health")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
+    def test_health_reports_missing_service_configuration(self):
+        with patch.dict(os.environ, {"AI_SERVICE_TOKEN": ""}):
+            response = self.client.get("/health")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["status"], "error")
+
     def test_requires_configured_service_token(self):
         with patch.dict(os.environ, {"AI_SERVICE_TOKEN": ""}):
             response = self.client.post(

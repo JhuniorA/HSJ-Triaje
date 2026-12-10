@@ -101,6 +101,7 @@ public class AdminController {
     @GetMapping("/admin/usuarios/editar/{id}")
     public String editarUsuario(@PathVariable Integer id, Model model) {
         model.addAttribute("usuario", usuarioRow(service.usuario(id)));
+        model.addAttribute("roles", List.of("PACIENTE", "MEDICO", "ADMIN"));
         model.addAttribute("modo", "editar");
         return "admin/editar_usuario";
     }
@@ -137,13 +138,24 @@ public class AdminController {
         }
     }
 
-    @PostMapping("/admin/usuarios/eliminar/{id}")
-    public String eliminarUsuario(
+    @PostMapping("/admin/usuarios/inactivar/{id}")
+    public String inactivarUsuario(
             @PathVariable Integer id, @AuthenticationPrincipal UsuarioUserDetails actor,
             HttpServletRequest request, RedirectAttributes flash) {
         try {
-            service.eliminarUsuario(id, actor.id(), request.getRemoteAddr());
-            flash.addFlashAttribute("success", "Usuario eliminado correctamente.");
+            service.inactivarUsuario(id, actor.id(), request.getRemoteAddr());
+            flash.addFlashAttribute("success", "Usuario inactivado correctamente.");
+        } catch (IllegalArgumentException ex) { addError(flash, ex); }
+        return "redirect:/admin/usuarios";
+    }
+
+    @PostMapping("/admin/usuarios/activar/{id}")
+    public String activarUsuario(
+            @PathVariable Integer id, @AuthenticationPrincipal UsuarioUserDetails actor,
+            HttpServletRequest request, RedirectAttributes flash) {
+        try {
+            service.activarUsuario(id, actor.id(), request.getRemoteAddr());
+            flash.addFlashAttribute("success", "Usuario activado correctamente.");
         } catch (IllegalArgumentException ex) { addError(flash, ex); }
         return "redirect:/admin/usuarios";
     }
@@ -197,11 +209,20 @@ public class AdminController {
         }
     }
 
-    @PostMapping("/admin/medicos/eliminar/{id}")
-    public String eliminarMedico(@PathVariable Integer id, RedirectAttributes flash) {
+    @PostMapping("/admin/medicos/inactivar/{id}")
+    public String inactivarMedico(@PathVariable Integer id, RedirectAttributes flash) {
         try {
-            service.eliminarMedico(id);
-            flash.addFlashAttribute("success", "Médico eliminado correctamente.");
+            service.inactivarMedico(id);
+            flash.addFlashAttribute("success", "Médico inactivado correctamente.");
+        } catch (IllegalArgumentException ex) { addError(flash, ex); }
+        return "redirect:/admin/medicos";
+    }
+
+    @PostMapping("/admin/medicos/activar/{id}")
+    public String activarMedico(@PathVariable Integer id, RedirectAttributes flash) {
+        try {
+            service.activarMedico(id);
+            flash.addFlashAttribute("success", "Médico activado correctamente.");
         } catch (IllegalArgumentException ex) { addError(flash, ex); }
         return "redirect:/admin/medicos";
     }
@@ -250,11 +271,20 @@ public class AdminController {
         }
     }
 
-    @PostMapping("/admin/especialidades/eliminar/{id}")
-    public String eliminarEspecialidad(@PathVariable Integer id, RedirectAttributes flash) {
+    @PostMapping("/admin/especialidades/inactivar/{id}")
+    public String inactivarEspecialidad(@PathVariable Integer id, RedirectAttributes flash) {
         try {
-            service.eliminarEspecialidad(id);
-            flash.addFlashAttribute("success", "Especialidad eliminada correctamente.");
+            service.inactivarEspecialidad(id);
+            flash.addFlashAttribute("success", "Especialidad inactivada correctamente.");
+        } catch (IllegalArgumentException ex) { addError(flash, ex); }
+        return "redirect:/admin/especialidades";
+    }
+
+    @PostMapping("/admin/especialidades/activar/{id}")
+    public String activarEspecialidad(@PathVariable Integer id, RedirectAttributes flash) {
+        try {
+            service.activarEspecialidad(id);
+            flash.addFlashAttribute("success", "Especialidad activada correctamente.");
         } catch (IllegalArgumentException ex) { addError(flash, ex); }
         return "redirect:/admin/especialidades";
     }
@@ -304,11 +334,20 @@ public class AdminController {
         }
     }
 
-    @PostMapping("/admin/consultorios/eliminar/{id}")
-    public String eliminarConsultorio(@PathVariable Integer id, RedirectAttributes flash) {
+    @PostMapping("/admin/consultorios/deshabilitar/{id}")
+    public String deshabilitarConsultorio(@PathVariable Integer id, RedirectAttributes flash) {
         try {
-            service.eliminarConsultorio(id);
-            flash.addFlashAttribute("success", "Consultorio eliminado correctamente.");
+            service.deshabilitarConsultorio(id);
+            flash.addFlashAttribute("success", "Consultorio deshabilitado correctamente.");
+        } catch (IllegalArgumentException ex) { addError(flash, ex); }
+        return "redirect:/admin/consultorios";
+    }
+
+    @PostMapping("/admin/consultorios/habilitar/{id}")
+    public String habilitarConsultorio(@PathVariable Integer id, RedirectAttributes flash) {
+        try {
+            service.habilitarConsultorio(id);
+            flash.addFlashAttribute("success", "Consultorio habilitado correctamente.");
         } catch (IllegalArgumentException ex) { addError(flash, ex); }
         return "redirect:/admin/consultorios";
     }
@@ -561,7 +600,8 @@ public class AdminController {
                 medico.getId(), medico.getUsuario().getNombres(),
                 medico.getUsuario().getApellidos(), medico.getEspecialidad().getNombre(),
                 medico.getConsultorio() == null ? null : medico.getConsultorio().getNombre(),
-                medico.getCmp()
+                medico.getCmp(), medico.getUsuario().getEstado() == null
+                        ? "INACTIVO" : medico.getUsuario().getEstado().name()
         };
     }
 
@@ -587,7 +627,8 @@ public class AdminController {
     private static Object[] especialidadRow(Especialidad especialidad) {
         return new Object[] {
                 especialidad.getId(), especialidad.getNombre(),
-                especialidad.getDescripcion(), especialidad.getPrecioBase()
+                especialidad.getDescripcion(), especialidad.getPrecioBase(),
+                especialidad.getEstado()
         };
     }
 

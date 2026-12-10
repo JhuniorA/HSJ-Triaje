@@ -1,11 +1,10 @@
 package com.hospital.sanjose.client;
 
-import java.util.Objects;
-
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import com.hospital.sanjose.dto.SqlGptRequest;
@@ -32,7 +31,10 @@ public class SqlGptClient {
                         new HttpEntity<>(request, headers),
                         SqlGptResponse.class)
                 .getBody();
-        return Objects.requireNonNull(response, "El servicio Python devolvio una respuesta vacia.");
+        if (response == null) {
+            throw new RestClientException("El servicio Python devolvió una respuesta vacía.");
+        }
+        return response;
     }
 
     private String requireToken() {

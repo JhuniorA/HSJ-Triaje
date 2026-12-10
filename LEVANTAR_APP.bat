@@ -8,6 +8,10 @@ echo ========================================
 echo       HOSPITAL SAN JOSE - PANEL
 echo ========================================
 echo.
+echo Backend Spring Boot: http://127.0.0.1:8080
+echo Servicio IA (interno): http://127.0.0.1:5001
+echo Salud IA: http://127.0.0.1:5001/health
+echo.
 
 if not exist "%ROOT%panel_control.py" (
     echo [ERROR] No se encontro panel_control.py en la raiz del proyecto.

@@ -4,11 +4,13 @@ import java.util.List;
 
 import jakarta.servlet.DispatcherType;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -74,8 +76,8 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            SecurityContextRepository contextRepository) throws Exception {
-        AccessDeniedHandlerImpl apiAccessDeniedHandler = new AccessDeniedHandlerImpl();
+            SecurityContextRepository contextRepository,
+            ObjectMapper objectMapper) throws Exception {
         AccessDeniedHandlerImpl pageAccessDeniedHandler = new AccessDeniedHandlerImpl();
         pageAccessDeniedHandler.setErrorPage("/error/403");
 
@@ -100,6 +102,13 @@ public class SecurityConfig {
                 .requestMatchers("/api/perfil/**").authenticated()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/paciente/**").hasRole("PACIENTE")
+                .requestMatchers(
+                        "/api/ia/sqlgpt/**", "/api/ai/sqlgpt/**",
+                        "/sqlgpt/**", "/admin/sqlgpt/**").hasRole("ADMIN")
+                .requestMatchers(
+                        "/api/ia/triaje/**", "/api/ai/triaje/**").hasRole("PACIENTE")
+                .requestMatchers("/api/ai/**").hasRole("ADMIN")
                 .requestMatchers("/dashboard/paciente", "/reservar", "/mis-citas",
                         "/cancelar-cita/**").hasRole("PACIENTE")
                 .requestMatchers("/dashboard/medico", "/doctor/**").hasRole("MEDICO")
@@ -110,8 +119,16 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .exceptionHandling(exceptions -> exceptions.accessDeniedHandler(
                 (request, response, exception) -> {
-                    if (request.getServletPath().startsWith("/api/")) {
-                        apiAccessDeniedHandler.handle(request, response, exception);
+                    if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
+                    if (response.isCommitted()) {
+                        return;
+                    }
+                        response.setStatus(HttpStatus.FORBIDDEN.value());
+                        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                        response.setCharacterEncoding("UTF-8");
+                        objectMapper.writeValue(
+                                response.getOutputStream(),
+                                new com.hospital.sanjose.dto.ApiError("Acceso denegado."));
                     } else {
                         pageAccessDeniedHandler.handle(request, response, exception);
                     }

@@ -81,13 +81,13 @@
               </span>
             </td>
             <td class="px-4 py-3 text-center">
-              <th:block th:if="${!T(java.util.Arrays).asList('CANCELADA', 'ATENDIDA').contains(cita[5])}">
+              <th:block th:if="${cita[5] != 'CANCELADA' and cita[5] != 'ATENDIDA'}">
               <button type="button" th:data-url="@{/cancelar-cita/{id}(id=${cita[0]})}" onclick="confirmarCancelar(this.dataset.url)"
                       class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1.5
                              rounded-lg text-xs font-bold transition">
                 Cancelar
               </button>
-              </th:block><th:block th:unless="${(!T(java.util.Arrays).asList('CANCELADA', 'ATENDIDA').contains(cita[5]))}">
+              </th:block><th:block th:unless="${cita[5] != 'CANCELADA' and cita[5] != 'ATENDIDA'}">
               <span class="text-xs text-gray-400">—</span>
               </th:block>
             </td>

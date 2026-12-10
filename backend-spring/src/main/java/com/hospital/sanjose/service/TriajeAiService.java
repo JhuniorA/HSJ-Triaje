@@ -92,19 +92,9 @@ public class TriajeAiService {
         String prioridad = critico ? "CRITICA" : grave ? "ALTA" : "MEDIA";
         Recomendacion recomendacion = recomendarEspecialidad(texto);
 
-        String indicacion = switch (prioridad) {
-            case "CRITICA" -> "Busca atención de Emergencia de inmediato o llama a los servicios de emergencia.";
-            case "ALTA" -> "Busca una valoración médica presencial lo antes posible.";
-            case "MEDIA" -> sintomas.isEmpty()
-                    ? "No se identificaron síntomas suficientes; descríbelos para orientarte mejor "
-                            + "y busca atención presencial si te preocupa tu estado."
-                    : "Solicita una valoración médica si los síntomas persisten o empeoran.";
-            default -> "Si aparece algún síntoma nuevo o empeora tu estado, solicita atención médica.";
-        };
-        String respuesta = "El motor de análisis avanzado no está disponible. "
-                + "Esta orientación preliminar basada en reglas locales estima una prioridad "
-                + prioridad + ". Especialidad sugerida: " + recomendacion.nombre() + ". "
-                + indicacion + " No es un diagnóstico y no reemplaza la evaluación de un profesional.";
+        String respuesta = sintomas.isEmpty()
+                ? "No se identificaron síntomas claros. Describe qué sientes para orientarte."
+                : "<strong>Síntomas detectados:</strong> " + String.join(", ", sintomas) + ".";
 
         return new TriajeAiResponse(
                 "success",

@@ -1,6 +1,7 @@
 package com.hospital.sanjose.controller;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
@@ -17,6 +18,8 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
@@ -26,8 +29,10 @@ import org.springframework.security.core.userdetails.UserDetailsPasswordService;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.servlet.ModelAndView;
 
 import com.hospital.sanjose.config.SecurityConfig;
+import com.hospital.sanjose.exception.GlobalExceptionHandler;
 
 @WebMvcTest(
         controllers = {AppErrorController.class, ErrorPageController.class},
@@ -42,6 +47,12 @@ class ErrorPagesHttpTest {
 
     @MockitoBean
     private UserDetailsPasswordService userDetailsPasswordService;
+
+    @Autowired
+    private AppErrorController appErrorController;
+
+    @Autowired
+    private GlobalExceptionHandler globalExceptionHandler;
 
     @Test
     void rendersTheNotFoundViewWithTheHomeLink() throws Exception {
@@ -90,6 +101,20 @@ class ErrorPagesHttpTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().string(containsString("Error 500")))
                 .andExpect(content().string(containsString("Volver al inicio")));
+    }
+
+    @Test
+    void committedResponsesAreNotRenderedAgainByErrorHandlers() throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        response.flushBuffer();
+
+        ModelAndView errorView = appErrorController.handleError(
+                new MockHttpServletRequest(), response);
+        ModelAndView exceptionView = (ModelAndView) globalExceptionHandler.handleNotFound(
+                new MockHttpServletRequest(), response);
+
+        assertTrue(errorView.isEmpty());
+        assertTrue(exceptionView.isEmpty());
     }
 
     private static MockHttpSession patientSession() {

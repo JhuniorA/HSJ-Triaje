@@ -48,7 +48,8 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                 <th:block th:each="u : ${usuarios}">
-                <tr class="hover:bg-amber-50 transition fila">
+                <tr class="hover:bg-amber-50 transition fila"
+                    th:classappend="${u[6] == 'INACTIVO' ? 'bg-gray-50 opacity-70' : ''}">
                     <td class="px-4 py-3 text-gray-400 font-mono text-xs"><th:block th:text="${u[0]}"></th:block></td>
                     <td class="px-4 py-3 font-semibold text-gray-800"><th:block th:text="${u[1]}"></th:block> <th:block th:text="${u[2]}"></th:block></td>
                     <td class="px-4 py-3 text-gray-600"><th:block th:text="${u[3]}"></th:block></td>
@@ -60,8 +61,10 @@
                     </span>
                     </td>
                     <td class="px-4 py-3">
-                    <span class="px-2 py-0.5 rounded-full text-xs font-bold
-                        " th:class="${'px-2 py-0.5 rounded-full text-xs font-bold                         ' + (u[6]=='ACTIVO' ? 'bg-emerald-100 text-emerald-700                         ' : 'bg-gray-100 text-gray-500')}">
+                    <span class="px-2 py-0.5 rounded-full text-xs font-bold"
+                          th:classappend="${u[6] == 'ACTIVO'
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-gray-100 text-gray-600 ring-1 ring-gray-200'}">
                         <th:block th:text="${u[6]}"></th:block>
                     </span>
                     </td>
@@ -72,11 +75,24 @@
                                 rounded-lg text-xs font-semibold transition">
                         ✏️ Editar
                         </a>
-                        <button th:data-url="@{/admin/usuarios/eliminar/{id}(id=${u[0]})}" th:data-description="${'al usuario ' + (u[1]) + ' ' + (u[2])}" onclick="confirmarEliminar(this.dataset.url, this.dataset.description)"
-                                class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5
-                                    rounded-lg text-xs font-semibold transition">
-                        🗑 Eliminar
-                        </button>
+                        <th:block th:if="${u[6] == 'ACTIVO'}">
+                            <button th:data-url="@{/admin/usuarios/inactivar/{id}(id=${u[0]})}"
+                                    th:data-description="${'al usuario ' + u[1] + ' ' + u[2]}"
+                                    onclick="confirmarEliminar(this.dataset.url, this.dataset.description, 'inactivar')"
+                                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5
+                                           rounded-lg text-xs font-semibold transition">
+                                🚫 Inactivar
+                            </button>
+                        </th:block>
+                        <th:block th:unless="${u[6] == 'ACTIVO'}">
+                            <button th:data-url="@{/admin/usuarios/activar/{id}(id=${u[0]})}"
+                                    th:data-description="${'al usuario ' + u[1] + ' ' + u[2]}"
+                                    onclick="confirmarEliminar(this.dataset.url, this.dataset.description, 'activar')"
+                                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5
+                                           rounded-lg text-xs font-semibold transition">
+                                ✅ Activar
+                            </button>
+                        </th:block>
                     </div>
                     </td>
                 </tr>

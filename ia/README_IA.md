@@ -44,14 +44,11 @@ depende de la especialidad, depende del riesgo vital inmediato):
   palabras de severidad presentes (fiebre, dolor, vómito, mareo, etc.)
   y se traduce a `BAJA / MEDIA / ALTA`.
 
-### 3. Explicabilidad
-El motor no solo devuelve una etiqueta: devuelve también
-`confianza` (probabilidad del modelo para la clase elegida),
-`sintomas_detectados` (con manejo simple de negación: "no tengo
-fiebre" no cuenta como síntoma) y `banderas_rojas` (motivo clínico de
-cada alarma activada). Todo esto se muestra en el chat
-(`backend-spring/src/main/resources/templates/paciente/chatbot.html`) para que el paciente entienda
-*por qué* el sistema recomienda lo que recomienda.
+### 3. Datos para orientar al paciente
+El motor identifica `sintomas_detectados` (con manejo simple de negación:
+"no tengo fiebre" no cuenta como síntoma), estima la prioridad y recomienda
+una especialidad. El chat presenta únicamente esos datos de forma clara;
+los indicadores internos no se exponen al paciente.
 
 ### 4. Contexto conversacional
 El frontend ahora envía el historial de mensajes previos del paciente

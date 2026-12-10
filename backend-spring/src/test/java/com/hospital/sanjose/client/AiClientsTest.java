@@ -1,18 +1,23 @@
 package com.hospital.sanjose.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import org.junit.jupiter.api.Test;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
@@ -21,7 +26,7 @@ import com.hospital.sanjose.dto.TriajeAiRequest;
 
 class AiClientsTest {
     @Test
-    void sendsAuthenticatedTriageRequestAndMapsPythonResponse() {
+    void sendsAuthenticatedTriageRequestAndMapsPythonResponse() throws Exception {
         RestTemplate restTemplate = testRestTemplate();
         MockRestServiceServer server = MockRestServiceServer.bindTo(restTemplate).build();
         TriajeAiClient client = new TriajeAiClient(restTemplate, "test-token");
@@ -51,6 +56,10 @@ class AiClientsTest {
         assertEquals("ALTA", response.prioridad());
         assertEquals(8, response.idEspecialidad());
         assertEquals("fiebre", response.sintomasDetectados().getFirst());
+        assertEquals(0.5, response.confianza());
+        String json = new ObjectMapper().writeValueAsString(response);
+        assertFalse(json.contains("confianza"));
+        assertFalse(json.contains("banderas_rojas"));
         server.verify();
     }
 
@@ -92,6 +101,34 @@ class AiClientsTest {
                 () -> client.analizar(new TriajeAiRequest("Tengo fiebre", "")));
 
         assertTrue(error.getMessage().contains("AI_SERVICE_TOKEN"));
+    }
+
+    @Test
+    void reportsPythonTimeoutAsAClientFailure() {
+        RestTemplate restTemplate = testRestTemplate();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(restTemplate).build();
+        TriajeAiClient client = new TriajeAiClient(restTemplate, "test-token");
+        server.expect(requestTo("http://python.test/internal/ai/v1/triaje"))
+                .andRespond(withException(new java.io.IOException("Connection timed out")));
+
+        assertThrows(
+                RestClientException.class,
+                () -> client.analizar(new TriajeAiRequest("Tengo fiebre", "")));
+        server.verify();
+    }
+
+    @Test
+    void rejectsMalformedPythonJson() {
+        RestTemplate restTemplate = testRestTemplate();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(restTemplate).build();
+        TriajeAiClient client = new TriajeAiClient(restTemplate, "test-token");
+        server.expect(requestTo("http://python.test/internal/ai/v1/triaje"))
+                .andRespond(withSuccess("{invalid-json", MediaType.APPLICATION_JSON));
+
+        assertThrows(
+                RestClientException.class,
+                () -> client.analizar(new TriajeAiRequest("Tengo fiebre", "")));
+        server.verify();
     }
 
     private static RestTemplate testRestTemplate() {

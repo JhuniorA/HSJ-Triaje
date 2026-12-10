@@ -64,13 +64,13 @@
               </span>
             </td>
             <td class="px-4 py-3 text-center">
-              <th:block th:if="${T(java.util.Arrays).asList('PENDIENTE', 'CONFIRMADA').contains(cita[6])}">
+              <th:block th:if="${cita[6] == 'PENDIENTE' or cita[6] == 'CONFIRMADA'}">
                 <a th:href="@{/doctor/atender/{id}(id=${cita[0]})}"
                    class="bg-emerald-500 hover:bg-emerald-600 text-white
                           px-3 py-1.5 rounded-lg text-xs font-bold transition">
                   🩺 Atender
                 </a>
-              </th:block><th:block th:unless="${(T(java.util.Arrays).asList('PENDIENTE', 'CONFIRMADA').contains(cita[6]))}">
+              </th:block><th:block th:unless="${cita[6] == 'PENDIENTE' or cita[6] == 'CONFIRMADA'}">
                 <span class="text-xs text-gray-400 font-semibold">Finalizada</span>
               </th:block>
             </td>

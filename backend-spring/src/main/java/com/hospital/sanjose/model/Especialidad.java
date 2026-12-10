@@ -25,6 +25,9 @@ public class Especialidad {
     @Column(name = "precio_base", precision = 10, scale = 2)
     private BigDecimal precioBase;
 
+    @Column(name = "estado", nullable = false, columnDefinition = "ENUM('ACTIVO','INACTIVO')")
+    private String estado = "ACTIVO";
+
     protected Especialidad() {}
 
     public Especialidad(String nombre) {
@@ -51,6 +54,18 @@ public class Especialidad {
 
     public BigDecimal getPrecioBase() {
         return precioBase;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void inactivar() {
+        this.estado = "INACTIVO";
+    }
+
+    public void activar() {
+        this.estado = "ACTIVO";
     }
 
     public void actualizar(String nombre, String descripcion, BigDecimal precioBase) {

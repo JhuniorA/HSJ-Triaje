@@ -2,7 +2,8 @@ package com.hospital.sanjose.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public record LoginRequest(
-        @NotBlank @Email String correo,
-        @NotBlank String clave) {}
+        @NotBlank @Email @Size(max = 120) String correo,
+        @NotBlank @Size(max = 128) String clave) {}

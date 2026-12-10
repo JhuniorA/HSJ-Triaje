@@ -1,3 +1,5 @@
+USE hospital_san_jose;
+
 CREATE TABLE password_reset_token (
     user_id INT NOT NULL,
     token_hash CHAR(64) NOT NULL,

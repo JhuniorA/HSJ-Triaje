@@ -15,12 +15,14 @@ public record RegistroPacienteRequest(
         @NotBlank @Size(max = 100) String apellidos,
         @NotBlank @Email @Size(max = 120) String correo,
         @NotBlank @Size(min = 6, max = 72) String clave,
-        @NotBlank String confirmarClave,
+        @NotBlank @Size(max = 72) String confirmarClave,
         @Size(max = 20) String telefono,
         @NotBlank @Size(max = 15) String dni,
         @NotNull @Past @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
         LocalDate fechaNacimiento,
-        @NotBlank String sexo,
+        @NotBlank @jakarta.validation.constraints.Pattern(regexp = "MASCULINO|FEMENINO|OTRO")
+        String sexo,
         @NotBlank @Size(max = 200) String direccion,
-        @NotBlank String tipoSeguro,
+        @NotBlank @jakarta.validation.constraints.Pattern(regexp = "SIS|PARTICULAR")
+        String tipoSeguro,
         @Size(max = 50) String nroSeguro) {}

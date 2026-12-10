@@ -4,6 +4,7 @@ import java.util.Map;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.boot.web.servlet.error.ErrorController;
 import org.springframework.http.HttpStatus;
@@ -14,7 +15,12 @@ import org.springframework.web.servlet.ModelAndView;
 @Controller
 public class AppErrorController implements ErrorController {
     @RequestMapping("/error")
-    public ModelAndView handleError(HttpServletRequest request) {
+    public ModelAndView handleError(
+            HttpServletRequest request, HttpServletResponse response) {
+        if (response.isCommitted()) {
+            return new ModelAndView();
+        }
+
         Object statusAttribute = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         int statusCode = statusAttribute instanceof Number status
                 ? status.intValue()

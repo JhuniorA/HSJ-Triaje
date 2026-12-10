@@ -15,13 +15,13 @@ un problema distinto, tal como se haría en un sistema experto real):
     hospitalario real (tipo Manchester / ESI), independiente de la
     especialidad.
 
-Ambos combinados producen una recomendación con nivel de confianza,
-en vez de una respuesta binaria de "coincide o no coincide".
+Ambos combinados producen una recomendación de prioridad y especialidad.
 """
 
 import os
 import re
 import json
+import html
 import joblib
 
 from .urgencia import normalizar, calcular_prioridad
@@ -136,35 +136,13 @@ def analizar_triaje(mensaje: str, historial: str = ""):
 
     sintomas_detectados = _extraer_sintomas_detectados(texto_normalizado)
 
-    # ── 3) Construcción de la respuesta conversacional del bot ─────
-    if banderas:
-        motivos = ", ".join(b['motivo'] for b in banderas)
-        respuesta_bot = (
-            f"⚠️ <strong>He detectado señales de alarma</strong> ({motivos}). "
-            f"Te recomiendo <strong>buscar atención de emergencia inmediata</strong>, "
-            f"no esperes una cita programada."
-        )
-    elif sintomas_detectados:
-        lista = ", ".join(f"<strong>{s}</strong>" for s in sintomas_detectados[:4])
-        pct = f"{confianza:.0%}" if confianza else "moderada"
-        UMBRAL_CONFIANZA_BAJA = 0.35
-        if confianza and confianza < UMBRAL_CONFIANZA_BAJA:
-            respuesta_bot = (
-                f"He detectado: {lista}, pero no tengo suficiente certeza "
-                f"({pct}) para recomendarte una especialidad todavía. "
-                f"¿Puedes contarme un poco más sobre cómo empezó y si tienes "
-                f"otras molestias asociadas?"
-            )
-        else:
-            respuesta_bot = (
-                f"He detectado: {lista}. Según el análisis, te recomiendo "
-                f"<strong>{nombre_especialidad}</strong> (confianza del modelo: {pct})."
-            )
+    # La respuesta visible se limita a los síntomas; prioridad y especialidad
+    # se presentan como datos estructurados en la interfaz.
+    if sintomas_detectados:
+        lista = ", ".join(html.escape(s) for s in sintomas_detectados[:4])
+        respuesta_bot = f"<strong>Síntomas detectados:</strong> {lista}."
     else:
-        respuesta_bot = (
-            "Entendido. Por favor, descríbeme si presentas algún otro síntoma "
-            "o malestar para poder orientarte mejor."
-        )
+        respuesta_bot = "No se identificaron síntomas claros. Describe qué sientes para orientarte."
 
     return {
         'respuesta_bot': respuesta_bot,

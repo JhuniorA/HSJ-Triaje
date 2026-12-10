@@ -1,4 +1,8 @@
+import json
+import logging
 import os
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import uvicorn
@@ -10,6 +14,29 @@ from fastapi.responses import JSONResponse
 load_dotenv(Path(__file__).resolve().with_name(".env"), override=False)
 
 MAX_CONTENT_LENGTH = 20 * 1024
+logger = logging.getLogger("hospital.ai")
+
+
+class JsonLogFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        entry = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
+        for field in ("method", "path", "status_code", "duration_ms"):
+            if hasattr(record, field):
+                entry[field] = getattr(record, field)
+        return json.dumps(entry, ensure_ascii=False)
+
+
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(JsonLogFormatter())
+    logger.addHandler(handler)
+    logger.propagate = False
+logger.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
 
 
 def create_app() -> FastAPI:
@@ -22,6 +49,21 @@ def create_app() -> FastAPI:
         openapi_url=None,
     )
     app.include_router(ai_api_router)
+
+    @app.middleware("http")
+    async def log_requests(request: Request, call_next):
+        started = time.perf_counter()
+        response = await call_next(request)
+        logger.info(
+            "request_completed",
+            extra={
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": response.status_code,
+                "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+            },
+        )
+        return response
 
     @app.middleware("http")
     async def enforce_content_length(request: Request, call_next):
@@ -80,4 +122,5 @@ if __name__ == "__main__":
         host=os.getenv("AI_SERVICE_HOST", "127.0.0.1"),
         port=int(os.getenv("AI_SERVICE_PORT", "5001")),
         log_level="info",
+        log_config=None,
     )

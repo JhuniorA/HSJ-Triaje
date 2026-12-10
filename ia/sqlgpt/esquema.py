@@ -23,6 +23,9 @@ Tabla especialidad:
 Tabla consultorio:
 - id_consultorio INT (PK), nombre, ubicacion, capacidad, estado
 
+Tabla servicio:
+- id_servicio INT (PK), nombre, descripcion, precio
+
 Tabla disponibilidad:
 - id_disponibilidad INT (PK), id_medico INT (FK -> medico)
 - fecha, hora_inicio, hora_fin, estado
@@ -31,14 +34,26 @@ Tabla cita:
 - id_cita INT (PK), id_paciente INT (FK -> paciente)
 - id_medico INT (FK -> medico), fecha_cita, hora_cita, motivo, estado
 
+Tabla cita_servicio:
+- id_cita_servicio INT (PK), id_cita INT (FK -> cita)
+- id_servicio INT (FK -> servicio)
+
 Tabla factura:
 - id_factura INT (PK), id_cita INT (FK -> cita, unique)
 - fecha_factura, tipo_cobertura, monto_total, monto_cubierto,
   monto_paciente, estado
 
+Tabla pago:
+- id_pago INT (PK), id_factura INT (FK -> factura)
+- fecha_pago, metodo_pago, monto_pagado, estado_pago
+
 Tabla historial_cita:
 - id_historial INT (PK), id_cita INT (FK -> cita, unique)
 - diagnostico, tratamiento, observaciones, calificacion, comentarios
+
+Tabla solicitud_informacion:
+- id_solicitud INT (PK), nombres, apellidos, correo, telefono, mensaje
+- fecha_envio, estado
 
 Tabla triaje_chatbot:
 - id_triaje INT (PK), id_paciente INT (FK -> paciente)
@@ -52,6 +67,9 @@ Tabla notificacion:
 Tabla log_sistema:
 - id_log INT (PK), id_usuario INT (FK -> usuario, nullable)
 - accion, detalle, ip, fecha
+
+La tabla password_reset_token es interna de autenticación y no forma parte
+del contexto de consultas SQL-GPT.
 
 La vista vw_citas_detalle contiene:
 id_cita, fecha_cita, hora_cita, paciente, dni_paciente, tipo_seguro,

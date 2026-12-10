@@ -42,6 +42,9 @@ public class Consultorio {
     public Integer getCapacidad() { return capacidad; }
     public String getEstado() { return estado; }
 
+    public void deshabilitar() { this.estado = "INACTIVO"; }
+    public void habilitar() { this.estado = "ACTIVO"; }
+
     public void actualizar(String nombre, String ubicacion, Integer capacidad, String estado) {
         this.nombre = nombre;
         this.ubicacion = ubicacion;

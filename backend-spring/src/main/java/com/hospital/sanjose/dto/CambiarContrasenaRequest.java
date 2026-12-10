@@ -4,6 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record CambiarContrasenaRequest(
-        @NotBlank String contrasenaActual,
+        @NotBlank @Size(max = 128) String contrasenaActual,
         @NotBlank @Size(min = 6, max = 128) String contrasenaNueva,
-        @NotBlank String confirmarContrasena) {}
+        @NotBlank @Size(max = 128) String confirmarContrasena) {}

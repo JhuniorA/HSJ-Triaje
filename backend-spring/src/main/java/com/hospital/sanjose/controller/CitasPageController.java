@@ -153,7 +153,9 @@ public class CitasPageController {
                 .filter(cita -> hoy.equals(cita.fecha()))
                 .map(CitasPageController::citaMedicoRow)
                 .toList();
-        model.addAttribute("nombre", usuario.nombres());
+        model.addAttribute("nombre", usuario.nombres() == null || usuario.nombres().isBlank()
+                ? "Médico"
+                : usuario.nombres());
         model.addAttribute("fecha_hoy", hoy.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         model.addAttribute("total_citas", citas.size());
         model.addAttribute("pendientes", conteos.getOrDefault("PENDIENTE", 0L));

@@ -12,9 +12,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.hospital.sanjose.model.Cita;
 import com.hospital.sanjose.model.Consultorio;
@@ -166,14 +168,17 @@ public class AdminService {
     }
 
     @Transactional
-    public void eliminarUsuario(Integer id, Integer actorId, String ip) {
+    public void inactivarUsuario(Integer id, Integer actorId, String ip) {
         Usuario usuario = usuario(id);
-        if (pacientes.findByUsuario_Id(id).isPresent() || medicos.findByUsuario_Id(id).isPresent()) {
-            throw new IllegalArgumentException(
-                    "No se puede eliminar un usuario con perfil clínico asociado.");
-        }
-        usuarios.delete(usuario);
-        auditoria.registrar("ELIMINAR_USUARIO", actorId, "ID eliminado: " + id, ip);
+        usuario.inactivar();
+        auditoria.registrar("INACTIVAR_USUARIO", actorId, "ID usuario: " + id, ip);
+    }
+
+    @Transactional
+    public void activarUsuario(Integer id, Integer actorId, String ip) {
+        Usuario usuario = usuario(id);
+        usuario.activar();
+        auditoria.registrar("ACTIVAR_USUARIO", actorId, "ID usuario: " + id, ip);
     }
 
     @Transactional
@@ -206,7 +211,14 @@ public class AdminService {
     }
 
     @Transactional
-    public void eliminarMedico(Integer id) { medicos.delete(medico(id)); }
+    public void inactivarMedico(Integer id) {
+        medico(id).getUsuario().inactivar();
+    }
+
+    @Transactional
+    public void activarMedico(Integer id) {
+        medico(id).getUsuario().activar();
+    }
 
     @Transactional
     public void crearEspecialidad(String nombre, String descripcion, BigDecimal precio) {
@@ -228,7 +240,14 @@ public class AdminService {
     }
 
     @Transactional
-    public void eliminarEspecialidad(Integer id) { especialidades.delete(especialidad(id)); }
+    public void inactivarEspecialidad(Integer id) {
+        especialidad(id).inactivar();
+    }
+
+    @Transactional
+    public void activarEspecialidad(Integer id) {
+        especialidad(id).activar();
+    }
 
     @Transactional
     public void crearConsultorio(String nombre, String ubicacion, Integer capacidad, String estado) {
@@ -252,7 +271,14 @@ public class AdminService {
     }
 
     @Transactional
-    public void eliminarConsultorio(Integer id) { consultorios.delete(consultorio(id)); }
+    public void deshabilitarConsultorio(Integer id) {
+        consultorio(id).deshabilitar();
+    }
+
+    @Transactional
+    public void habilitarConsultorio(Integer id) {
+        consultorio(id).habilitar();
+    }
 
     @Transactional
     public void crearDisponibilidad(
@@ -373,7 +399,7 @@ public class AdminService {
     }
 
     private static <T> T require(java.util.Optional<T> value, String message) {
-        return value.orElseThrow(() -> new IllegalArgumentException(message));
+        return value.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, message));
     }
 
     private static String obligatorio(String value, String label) {

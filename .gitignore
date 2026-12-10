@@ -1,12 +1,20 @@
-# Entornos virtuales
+# Entornos virtuales y artefactos de compilación
 .venv/
+venv/
+target/
 
-# Caché compilada de Python
+# Cachés y archivos compilados de Python
 __pycache__/
-*.pyc
+.pytest_cache/
+.mypy_cache/
+*.py[cod]
 
-# Variables de entorno (¡CRÍTICO!)
+# Configuración local; solo se versionan las plantillas
 .env
+.env.*
+!.env.example
 
-# Modelos entrenados de IA (Opcional, descomentar si son pesados)
-# ia/model/
+# Logs y archivos temporales
+logs/
+*.log
+*.tmp

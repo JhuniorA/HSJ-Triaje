@@ -26,7 +26,10 @@
       <div><label class="block text-sm font-semibold text-gray-700 mb-1">Motivo</label><textarea name="motivo" rows="3" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition"><th:block th:text="${(cita[5] != null ? cita[5] : '')}"></th:block></textarea></div>
       <div><label class="block text-sm font-semibold text-gray-700 mb-1">Estado</label>
         <select name="estado" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition">
-          <th:block th:each="op : ${T(java.util.Arrays).asList('PENDIENTE','CONFIRMADA','ATENDIDA','CANCELADA')}"><option th:value="${op}" th:selected="${cita[6]==op}"><th:block th:text="${op}"></th:block></option></th:block>
+          <option value="PENDIENTE" th:selected="${cita[6] == 'PENDIENTE'}">PENDIENTE</option>
+          <option value="CONFIRMADA" th:selected="${cita[6] == 'CONFIRMADA'}">CONFIRMADA</option>
+          <option value="ATENDIDA" th:selected="${cita[6] == 'ATENDIDA'}">ATENDIDA</option>
+          <option value="CANCELADA" th:selected="${cita[6] == 'CANCELADA'}">CANCELADA</option>
         </select></div>
       <div class="flex gap-3 pt-2 border-t border-gray-100">
         <button type="submit" class="bg-[#D1A93E] hover:bg-yellow-500 text-white font-bold px-6 py-2.5 rounded-xl transition shadow text-sm">💾 Guardar cambios</button>

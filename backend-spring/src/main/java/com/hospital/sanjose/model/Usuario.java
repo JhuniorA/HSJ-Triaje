@@ -113,6 +113,14 @@ public class Usuario {
         this.clave = clave;
     }
 
+    public void inactivar() {
+        this.estado = EstadoUsuario.INACTIVO;
+    }
+
+    public void activar() {
+        this.estado = EstadoUsuario.ACTIVO;
+    }
+
     public void actualizarAdministracion(
             String nombres, String apellidos, String correo, String telefono,
             TipoUsuario tipoUsuario, EstadoUsuario estado) {

@@ -47,10 +47,6 @@
                         Resume el desempeño del hospital para la dirección médica.
                     </button>
                 </div>
-                <p class="text-xs text-gray-400 mt-4">
-                    ⚠️ Solo se permiten consultas de lectura (SELECT). La IA no puede
-                    modificar ni borrar datos.
-                </p>
             </div>
         </div>
 
@@ -79,12 +75,6 @@
                 <div id="error-box" class="hidden mt-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3"></div>
             </div>
 
-            <!-- SQL generado -->
-            <div id="panel-sql" class="hidden bg-white rounded-xl shadow p-4">
-                <p class="text-xs font-bold text-gray-500 uppercase mb-2">SQL generado por IA</p>
-                <pre id="sql-code" class="bg-gray-900 text-green-300 text-xs rounded-lg p-4 overflow-x-auto"></pre>
-            </div>
-
             <!-- Resultados -->
             <div id="panel-resultados" class="hidden bg-white rounded-xl shadow p-4">
                 <p class="text-xs font-bold text-gray-500 uppercase mb-2">Resultados</p>
@@ -103,10 +93,18 @@
             </div>
 
             <!-- Insights IA -->
-            <div id="panel-insights" class="hidden bg-white rounded-xl shadow p-4 border-l-4 border-amber-400">
-                <p class="text-xs font-bold text-gray-500 uppercase mb-2">Insights generados por IA</p>
-                <div id="insights-texto" class="text-sm text-gray-700 whitespace-pre-line"></div>
-            </div>
+            <section id="panel-insights"
+                     class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700
+                                 flex items-center justify-center" aria-hidden="true">✦</span>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-800">Hallazgos y recomendaciones</h2>
+                        <p class="text-xs text-slate-500">Resumen basado en los resultados</p>
+                    </div>
+                </div>
+                <div id="insights-texto" class="p-5 space-y-3 text-sm text-slate-700"></div>
+            </section>
 
         </div>
     </div>
@@ -135,7 +133,7 @@ async function consultar() {
 
     document.getElementById('loading').classList.remove('hidden');
     document.getElementById('error-box').classList.add('hidden');
-    ['panel-sql', 'panel-resultados', 'panel-dashboard', 'panel-insights'].forEach(id =>
+    ['panel-resultados', 'panel-dashboard', 'panel-insights'].forEach(id =>
         document.getElementById(id).classList.add('hidden')
     );
 
@@ -145,11 +143,6 @@ async function consultar() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ pregunta })
         });
-
-        if (data.sql) {
-            document.getElementById('sql-code').textContent = data.sql;
-            document.getElementById('panel-sql').classList.remove('hidden');
-        }
 
         if (data.status === 'error') {
             document.getElementById('error-box').textContent = data.mensaje;
@@ -162,7 +155,7 @@ async function consultar() {
 
         renderDashboard(data.columnas, data.filas);
 
-        document.getElementById('insights-texto').textContent = data.insights || '';
+        document.getElementById('insights-texto').innerHTML = data.insights || '';
         document.getElementById('panel-insights').classList.remove('hidden');
 
     } catch (err) {

@@ -45,7 +45,12 @@ class AdminTemplatesTest {
     void destructiveAdminActionsRequirePostAndAdminRole() {
         assertNotNull(AdminController.class.getAnnotation(PreAuthorize.class));
         for (Method method : AdminController.class.getDeclaredMethods()) {
-            if (method.getName().startsWith("eliminar") || method.getName().startsWith("anular")) {
+            if (method.getName().startsWith("eliminar")
+                    || method.getName().startsWith("inactivar")
+                    || method.getName().startsWith("activar")
+                    || method.getName().startsWith("deshabilitar")
+                    || method.getName().startsWith("habilitar")
+                    || method.getName().startsWith("anular")) {
                 assertNotNull(method.getAnnotation(PostMapping.class), method.getName());
                 assertNull(method.getAnnotation(GetMapping.class), method.getName());
             }
@@ -114,7 +119,7 @@ class AdminTemplatesTest {
                 "admin/usuarios", "admin/usuario-form", "admin/medicos",
                 "admin/medico-form", "admin/especialidades", "admin/especialidad-form",
                 "admin/consultorios", "admin/consultorio-form", "admin/disponibilidad",
-                "admin/disponibilidad-form", "admin/citas", "admin/cita-form",
+                "admin/disponibilidad-form", "admin/citas", "admin/cita-form", "admin/sqlgpt",
                 "admin/facturas", "admin/reportes")) {
             if (view.equals("admin/disponibilidad")) {
                 context.setVariable("disponibilidad", List.of());
@@ -123,6 +128,44 @@ class AdminTemplatesTest {
             }
             assertDoesNotThrow(() -> engine.process(view, context), view);
         }
+        String sqlGptHtml = engine.process("admin/sqlgpt", context);
+        assertFalse(sqlGptHtml.contains("SQL generado por IA"));
+        assertFalse(sqlGptHtml.contains("Solo se permiten consultas de lectura"));
+        assertFalse(sqlGptHtml.contains("panel-sql"));
+        assertTrue(sqlGptHtml.contains("Hallazgos y recomendaciones"));
+        context.setVariable("usuarios", List.<Object[]>of(
+                new Object[] {1, "Ana", "Paciente", "ana@example.test", "999", "PACIENTE", "ACTIVO"},
+                new Object[] {2, "Luis", "Médico", "luis@example.test", null, "MEDICO", "INACTIVO"}));
+        String usuariosHtml = engine.process("admin/usuarios", context);
+        assertTrue(usuariosHtml.contains("bg-gray-50 opacity-70"));
+        assertTrue(usuariosHtml.contains("bg-emerald-100 text-emerald-700"));
+        assertTrue(usuariosHtml.contains("bg-gray-100 text-gray-600 ring-1 ring-gray-200"));
+        assertTrue(usuariosHtml.contains("/admin/usuarios/inactivar/1"));
+        assertTrue(usuariosHtml.contains("/admin/usuarios/activar/2"));
+        assertTrue(usuariosHtml.contains("🚫 Inactivar"));
+        assertTrue(usuariosHtml.contains("✅ Activar"));
+        context.setVariable("medicos", List.<Object[]>of(
+                new Object[] {11, "Luis", "Medico", "Cardiología", "C-1", "CMP-1", "ACTIVO"},
+                new Object[] {12, "Ana", "Medica", "Pediatría", "C-2", "CMP-2", "INACTIVO"}));
+        String medicosHtml = engine.process("admin/medicos", context);
+        assertTrue(medicosHtml.contains("/admin/medicos/inactivar/11"));
+        assertTrue(medicosHtml.contains("/admin/medicos/activar/12"));
+        assertTrue(medicosHtml.contains("Inactivar"));
+        assertTrue(medicosHtml.contains("Activar"));
+        context.setVariable("especialidades", List.<Object[]>of(
+                new Object[] {21, "Cardiología", "Atención cardiaca", new BigDecimal("50.00"), "ACTIVO"},
+                new Object[] {22, "Pediatría", "Atención infantil", new BigDecimal("40.00"), "INACTIVO"}));
+        String especialidadesHtml = engine.process("admin/especialidades", context);
+        assertTrue(especialidadesHtml.contains("/admin/especialidades/inactivar/21"));
+        assertTrue(especialidadesHtml.contains("/admin/especialidades/activar/22"));
+        context.setVariable("consultorios", List.<Object[]>of(
+                new Object[] {31, "C-1", "Piso 1", 1, "ACTIVO"},
+                new Object[] {32, "C-2", "Piso 2", 2, "INACTIVO"},
+                new Object[] {33, "C-3", "Piso 3", 1, "MANTENIMIENTO"}));
+        String consultoriosHtml = engine.process("admin/consultorios", context);
+        assertTrue(consultoriosHtml.contains("/admin/consultorios/deshabilitar/31"));
+        assertTrue(consultoriosHtml.contains("/admin/consultorios/habilitar/32"));
+        assertTrue(consultoriosHtml.contains("/admin/consultorios/habilitar/33"));
         context.setVariable("requestUri", "/");
         assertDoesNotThrow(() -> engine.process("public/index", context), "public/index");
         context.setVariable("nombre", "Ana");
@@ -135,6 +178,11 @@ class AdminTemplatesTest {
         context.setVariable("estados_citas", List.of());
         context.setVariable("tipo_seguro", "PARTICULAR");
         assertDoesNotThrow(() -> engine.process("paciente/dashboard", context), "paciente/dashboard");
+        context.setVariable("proxima_cita", new Object[] {LocalDate.now(), "Dr. Ana"});
+        assertDoesNotThrow(
+                () -> engine.process("paciente/dashboard", context),
+                "paciente/dashboard with a next appointment");
+        context.setVariable("proxima_cita", null);
         context.setVariable("pendientes", 0);
         context.setVariable("atendidas", 0);
         context.setVariable("canceladas", 0);
@@ -208,5 +256,60 @@ class AdminTemplatesTest {
         String perfilAdmin = engine.process("perfil/perfil", context);
         assertTrue(perfilAdmin.contains("admin-sidebar"));
         assertTrue(perfilAdmin.contains("sidebar-toggle"));
+    }
+
+    @Test
+    void rendersLiveTemplatesWithoutRestrictedStaticTypeExpressions() {
+        ClassLoaderTemplateResolver resolver = new ClassLoaderTemplateResolver();
+        resolver.setPrefix("templates/");
+        resolver.setSuffix(".html");
+        resolver.setTemplateMode(TemplateMode.HTML);
+        resolver.setCacheable(false);
+        TemplateEngine engine = new SpringTemplateEngine();
+        engine.setTemplateResolver(resolver);
+
+        MockServletContext servletContext = new MockServletContext();
+        MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+        request.setRequestURI("/doctor/citas");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        WebContext context = new WebContext(
+                JakartaServletWebApplication.buildApplication(servletContext)
+                        .buildExchange(request, response),
+                Locale.getDefault());
+        context.setVariable("requestUri", "/doctor/citas");
+        context.setVariable("nombreUsuario", "Ana");
+        context.setVariable("rolUsuario", "MEDICO");
+
+        LocalDate fecha = LocalDate.now();
+        LocalTime hora = LocalTime.NOON;
+        context.setVariable("citas", List.<Object[]>of(new Object[] {
+                14, fecha, hora, "Ana Paciente", "12345678", "Control", "PENDIENTE"
+        }));
+        assertDoesNotThrow(() -> engine.process("doctor/agenda", context), "doctor/agenda");
+        assertDoesNotThrow(() -> engine.process("doctor/citas", context), "doctor/citas");
+
+        context.setVariable("citas", List.<Object[]>of(new Object[] {
+                14, fecha, hora, "Dr. Ana", "General", "PENDIENTE", "Control"
+        }));
+        context.setVariable("requestUri", "/mis-citas");
+        context.setVariable("rolUsuario", "PACIENTE");
+        assertDoesNotThrow(() -> engine.process("paciente/citas", context), "paciente/citas");
+
+        context.setVariable("requestUri", "/admin/citas/editar/14");
+        context.setVariable("rolUsuario", "ADMIN");
+        context.setVariable("cita", new Object[] {14, 2, 3, fecha, hora, "Control", "PENDIENTE"});
+        context.setVariable("pacientes", List.<Object[]>of(new Object[] {2, "Ana Paciente"}));
+        context.setVariable("medicos", List.<Object[]>of(new Object[] {3, "Dr. Ana"}));
+        assertDoesNotThrow(() -> engine.process("admin/editar_cita", context), "admin/editar_cita");
+
+        context.setVariable("consultorio", new Object[] {2, "Consultorio 2", "Piso 1", 2, "ACTIVO"});
+        assertDoesNotThrow(
+                () -> engine.process("admin/editar_consultorio", context),
+                "admin/editar_consultorio");
+
+        context.setVariable("horario", new Object[] {3, 3, fecha, hora, hora.plusHours(1), "DISPONIBLE"});
+        assertDoesNotThrow(
+                () -> engine.process("admin/editar_disponibilidad", context),
+                "admin/editar_disponibilidad");
     }
 }
