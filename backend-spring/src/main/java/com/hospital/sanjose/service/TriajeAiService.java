@@ -92,13 +92,14 @@ public class TriajeAiService {
         String prioridad = critico ? "CRITICA" : grave ? "ALTA" : "MEDIA";
         Recomendacion recomendacion = recomendarEspecialidad(texto);
 
-        String respuesta = sintomas.isEmpty()
-                ? "No se identificaron síntomas claros. Describe qué sientes para orientarte."
-                : "<strong>Síntomas detectados:</strong> " + String.join(", ", sintomas) + ".";
+        String respuesta = "Gracias por compartirlo. Aquí tienes una orientación inicial.";
+        boolean sintomasActuales = !sintomasDetectados(normalizar(request.mensaje())).isEmpty();
+        String orientacion = orientacion(prioridad, !sintomasActuales);
 
         return new TriajeAiResponse(
                 "success",
                 respuesta,
+                orientacion,
                 prioridad,
                 recomendacion.nombre(),
                 recomendacion.id(),
@@ -106,6 +107,24 @@ public class TriajeAiService {
                 sintomas,
                 critico ? List.of("Se detectó una posible señal de alarma; requiere evaluación urgente.")
                         : List.of());
+    }
+
+    private static String orientacion(String prioridad, boolean necesitaMasDetalle) {
+        String paso = switch (prioridad) {
+            case "BAJA" -> "Puedes coordinar una consulta regular. Si el malestar empeora o persiste, "
+                    + "busca atención médica.";
+            case "ALTA" -> "Busca una evaluación médica hoy. Si el malestar se intensifica, acude a urgencias.";
+            case "CRITICA" -> "Busca atención de urgencia ahora o llama a los servicios de emergencia locales. "
+                    + "No esperes a continuar por este chat.";
+            default -> "Te recomendamos coordinar una consulta médica pronto. Si empeoras o aparecen síntomas "
+                    + "nuevos, busca atención antes.";
+        };
+        String aclaracion = necesitaMasDetalle ? " Aún necesito un poco más de detalle para orientarte: "
+                + "describe dónde te molesta y desde cuándo (por ejemplo, dolor de cabeza, fiebre o dolor en un dedo)."
+                : "";
+        return "CRITICA".equals(prioridad) || "ALTA".equals(prioridad)
+                ? paso + aclaracion
+                : necesitaMasDetalle ? aclaracion.trim() + " " + paso : paso;
     }
 
     private static Recomendacion recomendarEspecialidad(String texto) {

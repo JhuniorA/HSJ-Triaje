@@ -60,6 +60,7 @@ def analyze_triage(data: Any = Body(...)):
     return {
         "status": "success",
         "respuesta_bot": resultado["respuesta_bot"],
+        "orientacion": resultado["orientacion"],
         "prioridad": resultado["prioridad"],
         "derivacion": resultado["nombre_especialidad"],
         "id_especialidad": resultado["id_especialidad"],

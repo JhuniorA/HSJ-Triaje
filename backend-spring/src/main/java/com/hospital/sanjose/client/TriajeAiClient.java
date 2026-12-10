@@ -36,6 +36,7 @@ public class TriajeAiClient {
         if (response == null
                 || !"success".equalsIgnoreCase(response.status())
                 || response.respuestaBot() == null || response.respuestaBot().isBlank()
+                || response.orientacion() == null || response.orientacion().isBlank()
                 || response.prioridad() == null
                 || !List.of("BAJA", "MEDIA", "ALTA", "CRITICA")
                         .contains(response.prioridad().toUpperCase(java.util.Locale.ROOT))

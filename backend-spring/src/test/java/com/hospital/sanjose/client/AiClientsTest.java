@@ -41,6 +41,7 @@ class AiClientsTest {
                         {
                           "status":"success",
                           "respuesta_bot":"Atencion",
+                          "orientacion":"Busca una evaluación médica pronto.",
                           "prioridad":"ALTA",
                           "derivacion":"Medicina General",
                           "id_especialidad":8,
@@ -53,6 +54,7 @@ class AiClientsTest {
         var response = client.analizar(new TriajeAiRequest("Tengo fiebre", ""));
 
         assertEquals("Atencion", response.respuestaBot());
+        assertEquals("Busca una evaluación médica pronto.", response.orientacion());
         assertEquals("ALTA", response.prioridad());
         assertEquals(8, response.idEspecialidad());
         assertEquals("fiebre", response.sintomasDetectados().getFirst());

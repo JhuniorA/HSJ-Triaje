@@ -21,7 +21,6 @@ Ambos combinados producen una recomendación de prioridad y especialidad.
 import os
 import re
 import json
-import html
 import joblib
 
 from .urgencia import normalizar, calcular_prioridad
@@ -83,6 +82,37 @@ def _extraer_sintomas_detectados(texto_normalizado: str):
     return detectados
 
 
+def _crear_orientacion(prioridad: str, necesita_mas_detalle: bool) -> str:
+    pasos = {
+        "BAJA": (
+            "Puedes coordinar una consulta regular. Si el malestar empeora o persiste, "
+            "busca atención médica."
+        ),
+        "MEDIA": (
+            "Te recomendamos coordinar una consulta médica pronto. Si empeoras o aparecen "
+            "síntomas nuevos, busca atención antes."
+        ),
+        "ALTA": (
+            "Busca una evaluación médica hoy. Si el malestar se intensifica, acude a urgencias."
+        ),
+        "CRITICA": (
+            "Busca atención de urgencia ahora o llama a los servicios de emergencia locales. "
+            "No esperes a continuar por este chat."
+        ),
+    }
+    paso = pasos.get(prioridad, pasos["MEDIA"])
+    if necesita_mas_detalle:
+        aclaracion = (
+            "Aún necesito un poco más de detalle para orientarte: describe dónde te molesta "
+            "y desde cuándo (por ejemplo, dolor de cabeza, fiebre o dolor en un dedo)."
+        )
+        orientacion = f"{paso} {aclaracion}" if prioridad in {"ALTA", "CRITICA"} else f"{aclaracion} {paso}"
+    else:
+        orientacion = paso
+
+    return orientacion
+
+
 def analizar_triaje(mensaje: str, historial: str = ""):
     """
     Analiza el mensaje (y opcionalmente el historial acumulado de la
@@ -135,17 +165,13 @@ def analizar_triaje(mensaje: str, historial: str = ""):
                     break
 
     sintomas_detectados = _extraer_sintomas_detectados(texto_normalizado)
-
-    # La respuesta visible se limita a los síntomas; prioridad y especialidad
-    # se presentan como datos estructurados en la interfaz.
-    if sintomas_detectados:
-        lista = ", ".join(html.escape(s) for s in sintomas_detectados[:4])
-        respuesta_bot = f"<strong>Síntomas detectados:</strong> {lista}."
-    else:
-        respuesta_bot = "No se identificaron síntomas claros. Describe qué sientes para orientarte."
+    sintomas_mensaje = _extraer_sintomas_detectados(normalizar(mensaje))
+    respuesta_bot = "Gracias por compartirlo. Aquí tienes una orientación inicial."
+    orientacion = _crear_orientacion(prioridad, not sintomas_mensaje)
 
     return {
         'respuesta_bot': respuesta_bot,
+        'orientacion': orientacion,
         'prioridad': prioridad,
         'nombre_especialidad': nombre_especialidad,
         'id_especialidad': id_especialidad,

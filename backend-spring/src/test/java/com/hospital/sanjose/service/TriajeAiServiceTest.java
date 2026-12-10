@@ -125,7 +125,8 @@ class TriajeAiServiceTest {
         assertEquals("success", response.status());
         assertEquals("CRITICA", response.prioridad());
         assertEquals("Cardiología", response.derivacion());
-        assertTrue(response.respuestaBot().contains("Síntomas detectados"));
+        assertTrue(response.respuestaBot().contains("Gracias por compartirlo"));
+        assertTrue(response.orientacion().contains("urgencia ahora"));
         assertFalse(response.respuestaBot().contains("disponible"));
         assertFalse(response.respuestaBot().contains("confianza"));
         assertEquals(1, response.banderasRojas().size());
@@ -145,7 +146,8 @@ class TriajeAiServiceTest {
         assertEquals("success", response.status());
         assertEquals("MEDIA", response.prioridad());
         assertEquals("Neumología", response.derivacion());
-        assertTrue(response.respuestaBot().contains("Síntomas detectados"));
+        assertTrue(response.respuestaBot().contains("Gracias por compartirlo"));
+        assertTrue(response.orientacion().contains("consulta médica pronto"));
         assertFalse(response.respuestaBot().contains("confianza"));
     }
 
@@ -164,10 +166,36 @@ class TriajeAiServiceTest {
 
         assertEquals("success", response.status());
         assertEquals("MEDIA", response.prioridad());
-        assertTrue(response.respuestaBot().contains("Síntomas detectados"));
+        assertTrue(response.respuestaBot().contains("Gracias por compartirlo"));
         assertFalse(response.respuestaBot().contains("motor"));
         assertFalse(response.respuestaBot().contains("valoración manual"));
         assertFalse(response.respuestaBot().contains("confianza"));
+        server.verify();
+    }
+
+    @Test
+    void usesLocalGuidanceWhenPythonResponseOmitsTheOrientacionField() {
+        RestTemplate restTemplate = new RestTemplate();
+        restTemplate.setUriTemplateHandler(new DefaultUriBuilderFactory("http://python.test"));
+        MockRestServiceServer server = MockRestServiceServer.bindTo(restTemplate).build();
+        server.expect(requestTo("http://python.test/internal/ai/v1/triaje"))
+                .andRespond(MockRestResponseCreators.withSuccess("""
+                        {
+                          "status":"success",
+                          "respuesta_bot":"Gracias por compartirlo.",
+                          "prioridad":"MEDIA",
+                          "derivacion":"Medicina General",
+                          "id_especialidad":8,
+                          "sintomas_detectados":[]
+                        }
+                        """, MediaType.APPLICATION_JSON));
+        TriajeAiService fallbackService = new TriajeAiService(
+                new TriajeAiClient(restTemplate, "test-token"), pacientes, especialidades, triajes);
+
+        var response = fallbackService.analizar(new TriajeAiRequest("me duele la cabesa", ""));
+
+        assertTrue(response.orientacion().contains("dolor de cabeza"));
+        assertTrue(response.orientacion().contains("consulta médica pronto"));
         server.verify();
     }
 
@@ -182,7 +210,8 @@ class TriajeAiServiceTest {
         var response = fallbackService.analizar(new TriajeAiRequest("Hola", ""));
 
         assertEquals("MEDIA", response.prioridad());
-        assertTrue(response.respuestaBot().contains("No se identificaron síntomas claros"));
+        assertTrue(response.orientacion().contains("dolor de cabeza"));
+        assertTrue(response.orientacion().contains("consulta médica pronto"));
     }
 
     private static <T> T proxy(

@@ -49,6 +49,7 @@ class InternalAiApiTests(unittest.TestCase):
     def test_triage_returns_the_shared_engine_result(self):
         expected = {
             "respuesta_bot": "Respuesta de prueba",
+            "orientacion": "Busca atención médica pronto.",
             "prioridad": "BAJA",
             "nombre_especialidad": "Medicina General",
             "id_especialidad": 8,
@@ -68,6 +69,7 @@ class InternalAiApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["respuesta_bot"], "Respuesta de prueba")
+        self.assertEqual(response.json()["orientacion"], "Busca atención médica pronto.")
         analyze.assert_called_once_with("Tengo fiebre", "")
 
     def test_rejects_oversized_triage_input_before_calling_engine(self):

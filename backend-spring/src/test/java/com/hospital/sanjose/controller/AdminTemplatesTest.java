@@ -177,6 +177,19 @@ class AdminTemplatesTest {
         context.setVariable("prioridad_actual", "BAJA");
         context.setVariable("estados_citas", List.of());
         context.setVariable("tipo_seguro", "PARTICULAR");
+        context.setVariable("nombreUsuario", "Ana");
+        context.setVariable("rolUsuario", "PACIENTE");
+        context.setVariable("rutaPanel", "/dashboard/paciente");
+        context.setVariable("requestUri", "/chatbot");
+        String chatbotHtml = engine.process("paciente/chatbot", context);
+        assertTrue(chatbotHtml.contains("Resumen de tu orientación"));
+        assertTrue(chatbotHtml.contains("Síntomas que mencionas"));
+        assertTrue(chatbotHtml.contains("Especialidad recomendada"));
+        assertTrue(chatbotHtml.contains("Qué puedes hacer ahora"));
+        assertFalse(chatbotHtml.toLowerCase(Locale.ROOT).contains("confianza"));
+        assertFalse(chatbotHtml.toLowerCase(Locale.ROOT).contains("nlp"));
+        assertFalse(chatbotHtml.toLowerCase(Locale.ROOT).contains("modelo"));
+        context.setVariable("requestUri", "/dashboard/paciente");
         assertDoesNotThrow(() -> engine.process("paciente/dashboard", context), "paciente/dashboard");
         context.setVariable("proxima_cita", new Object[] {LocalDate.now(), "Dr. Ana"});
         assertDoesNotThrow(

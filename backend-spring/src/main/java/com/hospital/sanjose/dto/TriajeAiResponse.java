@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public record TriajeAiResponse(
         String status,
         @JsonProperty("respuesta_bot") String respuestaBot,
+        String orientacion,
         String prioridad,
         String derivacion,
         @JsonProperty("id_especialidad") Integer idEspecialidad,
